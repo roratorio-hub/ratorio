@@ -32,6 +32,17 @@ class GroupSetListTest(unittest.TestCase):
         self.assertEqual(len(groups), 2)
         self.assertEqual([len(c) for _, c in groups], [1, 1])
 
+    def test_separate_を付けたエントリは同じ効果でも別々の効果になる(self):
+        caps = [{'name': 'スタン耐性', 'value': 50}]
+        set_list = [
+            {'entity_list': [{'item_name': 'ガーディアンオブアビス'}], 'capabilities': caps, 'separate': True},
+            {'entity_list': [{'item_name': 'アビスセイバーガーブ'}], 'capabilities': caps, 'separate': True},
+            {'entity_list': [{'item_name': '覇王のアミュレット'}], 'capabilities': caps},
+            {'entity_list': [{'item_name': '別のアイテム'}], 'capabilities': caps},
+        ]
+        groups = groupSetList(set_list)
+        self.assertEqual([len(c) for _, c in groups], [1, 1, 2])
+
     def test_entity_list_any_は候補ごとの条件に展開される(self):
         set_list = [{
             'entity_list_any': [{'card_name': '豪傑'}, {'card_name': '真理の解放'}],

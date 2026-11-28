@@ -161,6 +161,15 @@ class PlanTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             sem.verifyPlan(self.state, broken)
 
+    def test_意図的に個別にした効果レコードは統合も再利用もしない(self):
+        with mock.patch.object(sem, 'INTENTIONALLY_SEPARATE', {(sem.KIND_ITEM, 111)}):
+            state = sem.SetEffectState(self.engine)
+            plan = sem.planMerges(state)
+            self.assertNotIn((sem.KIND_ITEM, 111), plan)
+            self.assertEqual(plan[(sem.KIND_ITEM, 112)], (sem.KIND_ITEM, 110))
+            table = sem.loadReusableEffects(self.engine)
+            self.assertNotIn(111, set(table.values()))
+
     def test_生成スクリプト用の再利用表は対象のレコードだけを持つ(self):
         table = sem.loadReusableEffects(self.engine)
         self.assertEqual(table[(sem.KIND_ITEM, '0,0,0,0,0,0,0,0,"",15,40,80,30,0')], 110)
