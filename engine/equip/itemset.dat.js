@@ -7593,6 +7593,23 @@ CardIdToSetIdMap[4463] = [3610,];
 	CardIdToSetIdMap[2475] = CardIdToSetIdMap[2475].concat([3863]);
 	CardIdToSetIdMap[4262] = CardIdToSetIdMap[4262].concat([3853]);
 	CardIdToSetIdMap[4264] = CardIdToSetIdMap[4264].concat([3854]);
+	w_SE[3867] = [5911,5910,-1381,];
+	w_SE[3868] = [5912,5910,-1678,];
+	w_SE[3869] = [5913,5910,-2098,];
+	w_SE[3870] = [5914,5910,-2643,];
+	w_SE[3871] = [5915,5910,-4652,];
+	ItemIdToSetIdMap[5910] = [3867,3868,3869,3870,3871,];
+	w_SE[3872] = [5918,5917,-2890,];
+	ItemIdToSetIdMap[5917] = [3872,];
+	w_SE[3873] = [5921,5920,-4564,];
+	ItemIdToSetIdMap[5920] = [3873,];
+	CardIdToSetIdMap[1381] = CardIdToSetIdMap[1381].concat([3867]);
+	CardIdToSetIdMap[1678] = CardIdToSetIdMap[1678].concat([3868]);
+	CardIdToSetIdMap[2098] = CardIdToSetIdMap[2098].concat([3869]);
+	CardIdToSetIdMap[2643] = CardIdToSetIdMap[2643].concat([3870]);
+	CardIdToSetIdMap[2890] = CardIdToSetIdMap[2890].concat([3872]);
+	CardIdToSetIdMap[4564] = CardIdToSetIdMap[4564].concat([3873]);
+	CardIdToSetIdMap[4652] = CardIdToSetIdMap[4652].concat([3871]);
 	// <<< INSERT NEW DATA ABOVE THIS LINE >>>
 
 	// itemset はセーブデータに書き出されないので
