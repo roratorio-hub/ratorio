@@ -1,27 +1,509 @@
 card_list:
-  - name: 潜在解放(アリテアXXIV)
-    yomi: センザイカイホウアリテア24
-    type: エンチャント
-    set_list:
-      - set:
-        entity_list:
-          - card_name: 豪傑
-        capabilities:
-          - name: 再使用待機時間減少
-            skill: プルームピアサー
-            value: 100
-
-  - name: スタン耐性
-    yomi: スタンタイセイ
-    type: エンチャント
+- name: 最悪の番犬
+  yomi: サイアクノバンケン
+  desc: '[ヘルジャッジメント]、[デモニックヘルジャッジメント]で受けるダメージ - 50%'
+  type: エンチャント
+- name: アナザーアルカナ
+  yomi: アナザーアルカナ
+  type: エンチャント
+  set_list:
+  - set:
+    entity_list:
+    - card_name: 正義のカード
     capabilities:
-      - name: スタン耐性
-        value: 100
-
-  - name: 魔力障壁
-    yomi: マリョクショウヘキ
-    desc: 物理・魔法攻撃命中時、一定確率で30秒間、[エナジーコート]状態になる
-    type: エンチャント
+    - name: STA加算
+      value: 3
+    - name: RES加算
+      value: 50
+    - name: スキルダメージ増加
+      skill: ドラゴニックピアース
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 正義のカード(逆位置)
     capabilities:
-      - name: MDEF加算
-        value: 30
+    - name: CRT加算
+      value: 3
+    - name: RES無視
+      value: 10
+    - name: スキルダメージ増加
+      skill: マッドネスクラッシャー
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 皇帝のカード
+    capabilities:
+    - name: STA加算
+      value: 3
+    - name: MAXHP増加
+      value: 10
+    - name: スキルダメージ増加
+      skill: オーバースラッシュ
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 皇帝のカード(逆位置)
+    capabilities:
+    - name: CRT加算
+      value: 3
+    - name: 近距離物理攻撃反射
+      value: 5
+    - name: スキルダメージ増加
+      skill: クロスレイン
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 星のカード
+    capabilities:
+    - name: SPL加算
+      value: 3
+    - name: S.MATK加算
+      value: 5
+    - name: スキルダメージ増加
+      skill: ソウルバルカンストライク
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 星のカード(逆位置)
+    desc: 魔法攻撃でモンスターを倒した時、HP + 800
+    capabilities:
+    - name: CON加算
+      value: 3
+    - name: スキルダメージ増加
+      skill: ミステリーイリュージョン
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 月のカード
+    capabilities:
+    - name: SPL加算
+      value: 3
+    - name: スキル固定詠唱割合減少
+      skill: ファイアーボルト
+      value: -100
+    - name: スキル固定詠唱割合減少
+      skill: コールドボルト
+      value: -100
+    - name: スキル固定詠唱割合減少
+      skill: ライトニングボルト
+      value: -100
+    - name: スキルダメージ増加
+      skill: ダイヤモンドストーム
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 月のカード(逆位置)
+    capabilities:
+    - name: CON加算
+      value: 3
+    - name: 固定詠唱割合減少
+      value: 70
+    - name: スキルダメージ増加
+      skill: ライトニングランド
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 節制のカード
+    capabilities:
+    - name: CON加算
+      value: 3
+    - name: ASPD加算
+      value: 1
+    - name: スキルダメージ増加
+      skill: ゲイルストーム
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 節制のカード(逆位置)
+    capabilities:
+    - name: SPL加算
+      value: 3
+    - name: スキルディレイ減少
+      value: 10
+    - name: スキルダメージ増加
+      skill: クレッシブボルト
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 恋人のカード
+    capabilities:
+    - name: CON加算
+      value: 3
+    - name: MRES加算
+      value: 50
+    - name: スキルダメージ増加
+      skill: ロゼブロッサム
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 恋人のカード(逆位置)
+    capabilities:
+    - name: SPL加算
+      value: 3
+    - name: MRES無視
+      value: 10
+    - name: スキルダメージ増加
+      skill: リズミカルウェーブ
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 戦車のカード
+    capabilities:
+    - name: CRT加算
+      value: 3
+    - name: 遠距離ダメージ増加
+      value: 5
+    - name: スキルダメージ増加
+      skill: トリプルレーザー
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 戦車のカード(逆位置)
+    capabilities:
+    - name: STA加算
+      value: 3
+    - name: ボスへの物理ダメージ増加
+      value: 5
+    - name: スキルダメージ増加
+      skill: マイティスマッシュ
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 法王のカード
+    desc: 一部の回復アイテムによるHP回復量 + 10%
+    capabilities:
+    - name: CRT加算
+      value: 3
+    - name: ヒール系スキルを受けた時のHP回復量増加
+      value: 10
+    - name: スキルダメージ増加
+      skill: エクスプロッシブパウダー
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 法王のカード(逆位置)
+    desc: '[プロンテラ軍ポーション]のHP回復量 + 200%'
+    capabilities:
+    - name: STA加算
+      value: 3
+    - name: スキルダメージ増加
+      skill: メイヘミックソーンズ
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 死神のカード
+    capabilities:
+    - name: WIS加算
+      value: 3
+    - name: FLEE加算
+      value: 50
+    - name: スキルダメージ増加
+      skill: インパクトクレーター
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 死神のカード(逆位置)
+    desc: 敵から通常攻撃を受けた時、SP + 20
+    capabilities:
+    - name: STA加算
+      value: 3
+    - name: スキルダメージ増加
+      skill: エターナルスラッシュ
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 悪魔のカード
+    capabilities:
+    - name: WIS加算
+      value: 3
+    - name: CRI加算
+      value: 25
+    - name: スキルダメージ増加
+      skill: フレンジショット
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 悪魔のカード(逆位置)
+    desc: 攻撃命中時、SP + 3
+    capabilities:
+    - name: POW加算
+      value: 3
+    - name: スキルダメージ増加
+      skill: アビスダガー
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 隠者のカード
+    desc: 3秒毎にSP + 1%
+    capabilities:
+    - name: H.PLUS加算
+      value: 5
+    - name: スキルダメージ増加
+      skill: ニューマティックプロセラ
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 隠者のカード(逆位置)
+    desc: 5秒毎にSP + 200
+    capabilities:
+    - name: H.PLUS加算
+      value: 5
+    - name: スキルダメージ増加
+      skill: アルビトリウム
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 力のカード
+    capabilities:
+    - name: POW加算
+      value: 3
+    - name: P.ATK加算
+      value: 5
+    - name: スキルダメージ増加
+      skill: 第零撃：破天撃
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 力のカード(逆位置)
+    desc: 物理攻撃でモンスターを倒した時、HP + 800
+    capabilities:
+    - name: WIS加算
+      value: 3
+    - name: スキルダメージ増加
+      skill: 炎火滅魔神弾
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 塔のカード
+    capabilities:
+    - name: POW加算
+      value: 2
+    - name: WIS加算
+      value: 2
+    - name: 変動詠唱減少
+      value: -20
+    - name: スキルダメージ増加
+      skill: 天星
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 塔のカード(逆位置)
+    capabilities:
+    - name: CON加算
+      value: 2
+    - name: CRT加算
+      value: 2
+    - name: 近接ダメージ増加
+      value: 5
+    - name: スキルダメージ増加
+      skill: 天星の行
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 女教皇のカード
+    capabilities:
+    - name: WIS加算
+      value: 2
+    - name: SPL加算
+      value: 2
+    - name: ボスへの魔法ダメージ増加
+      value: 5
+    - name: スキルダメージ増加
+      skill: 四方神符
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 女教皇のカード(逆位置)
+    desc: 魔法攻撃でモンスターを倒した時、SP + 80
+    capabilities:
+    - name: STA加算
+      value: 2
+    - name: CON加算
+      value: 2
+    - name: スキルダメージ増加
+      skill: 死霊浄化
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 吊るされた男のカード
+    capabilities:
+    - name: SPL加算
+      value: 2
+    - name: CON加算
+      value: 2
+    - name: MAXSP増加
+      value: 10
+    - name: スキルダメージ増加
+      skill: オンリーワンバレット
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 吊るされた男のカード(逆位置)
+    desc: 物理攻撃でモンスターを倒した時、SP + 80
+    capabilities:
+    - name: STA加算
+      value: 2
+    - name: WIS加算
+      value: 2
+    - name: スキルダメージ増加
+      skill: スパイラルシューティング
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 運命の輪のカード
+    desc: 3秒毎にHP + 1%
+    capabilities:
+    - name: POW加算
+      value: 2
+    - name: CRT加算
+      value: 2
+    - name: スキルダメージ増加
+      skill: 幻術 -影縫い-
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 運命の輪のカード(逆位置)
+    desc: 5秒毎にHP + 6000
+    capabilities:
+    - name: STA加算
+      value: 2
+    - name: WIS加算
+      value: 2
+    - name: スキルダメージ増加
+      skill: 幻術 -苦無-
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 女帝のカード
+    capabilities:
+    - name: POW加算
+      value: 2
+    - name: CRT加算
+      value: 2
+    - name: クリティカルダメージ増加
+      value: 10
+    - name: スキルダメージ増加
+      skill: サベージランジ
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 女帝のカード(逆位置)
+    capabilities:
+    - name: WIS加算
+      value: 2
+    - name: CON加算
+      value: 2
+    - name: 命中物理攻撃で与えるダメージ増加
+      value: 5
+    - name: スキルダメージ増加
+      skill: テンペストフラップ
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 愚者のカード
+    capabilities:
+    - name: 全特性ステータス上昇
+      value: 1
+    - name: MAXHP加算
+      value: 5000
+    - name: MAXSP加算
+      value: 500
+    - name: スキルダメージ増加
+      skill: ヘルズドライブ
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 愚者のカード(逆位置)
+    desc: 10秒毎に、HP + 5000 , SP + 50
+    capabilities:
+    - name: 全特性ステータス上昇
+      value: 1
+    - name: スキルダメージ増加
+      skill: ユピテルサンダーストーム
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 世界のカード
+    capabilities:
+    - name: STA加算
+      value: 2
+    - name: WIS加算
+      value: 2
+    - name: スキル使用可能
+      skill: サイト
+      skill_lv: 1
+    - name: スキルダメージ増加
+      skill: ディアーブリーズ
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 世界のカード(逆位置)
+    capabilities:
+    - name: POW加算
+      value: 2
+    - name: CRT加算
+      value: 2
+    - name: 必中
+      value: 15
+    - name: スキルダメージ増加
+      skill: タイガーストライク
+      value: 50
+  - set:
+    entity_list:
+    - item_name: ガーディアンオブアビス
+    separate: true
+    capabilities:
+    - name: スタン耐性
+      value: 50
+  - set:
+    entity_list:
+    - item_name: アビスセイバーガーブ
+    separate: true
+    capabilities:
+    - name: スタン耐性
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 魔女ジラント
+    capabilities:
+    - name: 無属性耐性
+      value: 35
+    - name: 風属性耐性
+      value: 100
+  - set:
+    entity_list:
+    - card_name: 古龍ジラント
+    desc: '[インスピレーション]Lv5使用可能<BR>物理・魔法攻撃命中時、一定確率で10秒間、1秒毎にHP + 10%'
+  - set:
+    entity_list:
+    - card_name: 深海の魔女
+    desc: 1秒毎にSP + 1%
+    capabilities:
+    - name: スキルダメージ増加
+      skill: フロストミスティ
+      value: 1
+      per_lv: 1
+  - set:
+    entity_list:
+    - card_name: 王女メア
+    capabilities:
+    - name: 無属性耐性
+      value: 35
+    - name: 念属性耐性
+      value: 100
+  - set:
+    entity_list:
+    - card_name: 半龍王女メア
+    capabilities:
+    - name: 固定詠唱ミリ秒減少
+      value: 2500
+  - set:
+    entity_list:
+    - item_name: 覇王のアミュレット
+    capabilities:
+    - name: 詠唱が中断されない
+      value: 1
+    - name: 再使用待機時間減少
+      skill: フルスロットル
+      value: 10000
+      per_lv: 5

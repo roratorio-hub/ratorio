@@ -19,7 +19,7 @@ import { CExtraInfoAreaComponentManager } from "../ui/CExtraInfoAreaComponentMan
 import {
     CARD_ID_AQUARIUS, CARD_ID_BLUE_ARIES, CARD_ID_CARNIVARAUS, CARD_ID_ENCHANT_A_INT, CARD_ID_GEMINI,
     CARD_ID_GESUI_CLAMP, CARD_ID_GOKU, CARD_ID_INISHIENO_WOOTANG_SHOOTER, CARD_ID_LOVA_KIMA,
-    CARD_ID_LOVA_SHINKA_KIMA, CARD_ID_ROUND_RIDER, CARD_ID_SHOGUN_DAEHYON, CARD_ID_TOP_BLADE_RIDER,
+    CARD_ID_LOVA_SHINKA_KIMA, CARD_ID_ROUND_RIDER, CARD_ID_TOP_BLADE_RIDER,
     CARD_SET_ID_CELINE_KIMI_CELINENO_RIBBON
 } from "../equip/card.dat.js";
 import { CardNumSearch, EquipNumSearch, EquipNumSearchMIG, TimeItemNumSearch } from "../chara/chara.js";
@@ -568,16 +568,6 @@ export function ApplyMatkPlus(charaData) {
 	    //----------------------------------------------------------------
 	    if (CardNumSearch(CARD_SET_ID_CELINE_KIMI_CELINENO_RIBBON)) {
 	        w += 7 * n_A_Weapon_ATKplus;
-	    }
-
-	    //----------------------------------------------------------------
-	    // 「将軍デヒョンカード」の、強化
-	    //----------------------------------------------------------------
-	    if (CardNumSearch(CARD_ID_SHOGUN_DAEHYON)) {
-	        if (n_A_WeaponType == ITEM_KIND_SWORD ||
-	            n_A_WeaponType == ITEM_KIND_SWORD_2HAND) {
-	            w += 100;
-	        }
 	    }
 
 	    //----------------------------------------------------------------

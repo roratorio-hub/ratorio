@@ -22,7 +22,13 @@ function mergeFromEffectId(): Record<Kind, number> {
 }
 
 /** 意図的に個別の効果レコードにしているもの（'item:123' / 'card:123'）。人間が判断して追加する. */
-const INTENTIONALLY_SEPARATE = new Set<string>([]);
+const INTENTIONALLY_SEPARATE = new Set<string>([
+    'card:4691', // アナザーアルカナ × ガーディアンオブアビス のスタン耐性
+    'card:4692', // アナザーアルカナ × アビスセイバーガーブ のスタン耐性
+    'item:5911', // レイディアントアビスグリーブ × アルカナ の石化耐性
+    'item:5912', // レイディアントアビスグリーブ × シンソウの王 の石化耐性
+    'item:5915', // レイディアントアビスグリーブ × アナザーアルカナ のスタン耐性
+]);
 
 /** 対象の効果レコードのうち、中身が同一のものをグループにして返す（2件以上のグループだけ）. */
 function findDuplicateEffects(args: {

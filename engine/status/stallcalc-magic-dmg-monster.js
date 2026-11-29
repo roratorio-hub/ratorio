@@ -285,7 +285,9 @@ export function ApplyMagicalDamageUpVsMonsterElement() {
 		}
 		// 「傲慢な暴走したタナトス」カードの強化
 		if (CardNumSearch(CARD_ID_PRIDE_RUNAWAY_THANATOS) > 0) {
-			n_tok[ITEM_SP_MAGICAL_DAMAGE_UP_MONSTER_ELM_PSYCO] += 3 * Math.floor((SU_STR + SU_INT + SU_DEX) / 10);
+			const rate = 3 * Math.floor((SU_STR + SU_INT + SU_DEX) / 10);
+			n_tok[ITEM_SP_MAGICAL_DAMAGE_UP_MONSTER_ELM_PSYCO] += rate;
+			n_tok[ITEM_SP_MAGICAL_DAMAGE_UP_MONSTER_ELM_VANITY] += rate;
 		}
 
 		//----------------------------------------------------------------
