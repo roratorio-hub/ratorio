@@ -34,6 +34,17 @@ KIND_CARD = 'card'
 # これ以降に追加される効果レコードは自動的に対象になる
 MERGE_FROM_EFFECT_ID = {KIND_ITEM: 5805, KIND_CARD: 4562}
 
+# 人間の判断で、同じ効果でも別の効果レコードにしているもの（統合も再利用もしない）。
+# 生成時に separate: true を付けたセットの効果レコードをここに足す。tests/engine/set-effect-duplicates.test.ts の
+# INTENTIONALLY_SEPARATE（'card:ID' / 'item:ID' 形式）にも同じものを足すこと
+INTENTIONALLY_SEPARATE = {
+    (KIND_CARD, 4691),  # アナザーアルカナ × ガーディアンオブアビス のスタン耐性
+    (KIND_CARD, 4692),  # アナザーアルカナ × アビスセイバーガーブ のスタン耐性
+    (KIND_ITEM, 5911),  # レイディアントアビスグリーブ × アルカナ の石化耐性
+    (KIND_ITEM, 5912),  # レイディアントアビスグリーブ × シンソウの王 の石化耐性
+    (KIND_ITEM, 5915),  # レイディアントアビスグリーブ × アナザーアルカナ のスタン耐性
+}
+
 # type 100 の行。ItemObjNew[ID] = [...] 形式と、配列リテラル内の [...], 形式の両方
 _RE_EFFECT = {
     KIND_ITEM: re.compile(r'^\s*(?:ItemObjNew\[(\d+)\]\s*=\s*)?\[(\d+),100,(.*?)\]\s*[,;]?\s*(?://.*)?$'),
@@ -146,10 +157,11 @@ class SetEffectState:
                     self.protected_reason.setdefault((kind, int(m.group(1))), '名前付き定数')
 
     def isTarget(self, kind, effect_id):
-        """統合・再利用の対象か（MERGE_FROM_EFFECT_ID 以降で、参照されていて、保護されていない）"""
+        """統合・再利用の対象か（MERGE_FROM_EFFECT_ID 以降で、参照されていて、保護も個別指定もされていない）"""
         return (effect_id >= MERGE_FROM_EFFECT_ID[kind]
                 and (kind, effect_id) in self.used
                 and (kind, effect_id) not in self.protected_reason
+                and (kind, effect_id) not in INTENTIONALLY_SEPARATE
                 and effect_id in self.effects[kind])
 
     def payload(self, kind, effect_id):

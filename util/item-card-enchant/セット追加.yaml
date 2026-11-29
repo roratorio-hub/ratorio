@@ -1,0 +1,37 @@
+set_add_list:
+  - item_name: 英雄マント
+    set_list:
+      - set:
+        entity_list:
+          - card_name: 禁断の構築
+          - card_name: Sユンケア
+        capabilities:
+          - {name: カードの効果が発動しない, value: 4721}
+      - set:
+        entity_list:
+          - card_name: 禁断の構築
+          - card_name: 侵食されたタン
+        capabilities:
+          - {name: カードの効果が発動しない, value: 4723}
+  - item_name: サバイバルマント
+    set_list:
+      - set:
+        entity_list:
+          - card_name: 禁断の構築
+          - card_name: Sユンケア
+        capabilities:
+          - {name: カードの効果が発動しない, value: 4721}
+      - set:
+        entity_list:
+          - card_name: 禁断の構築
+          - card_name: 侵食されたタン
+        capabilities:
+          - {name: カードの効果が発動しない, value: 4723}
+  - item_name: 覚醒深淵の王の指輪
+    set_list:
+      - set:
+        entity_list:
+          - card_name: 深層の古王グローザ
+          - card_name: 悠遠なる天上の都
+        capabilities:
+          - {name: アイテムの効果が発動しない, value: 4347}

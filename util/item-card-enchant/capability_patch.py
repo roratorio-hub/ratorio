@@ -43,7 +43,11 @@ ALLOWED_KEYS = {
     'per_status_10', 'per_status_30', 'at_status_100', 'at_status_110', 'at_status_130',
     'at_sp_status_100', 'at_sp_status_110', 'at_sp_status_50',
     'at_transcendence', 'at_equip_location', 'job_restrict',
+    'replace',      # 同じ能力で値が違うとき、報告だけでなく書き換える
+    'skill_lv',     # スキル使用可能 / オートスペル発動 で、使用可能にするスキルのLv
 }
+# スキル名とLvで指定する能力（値は使用可能スキル・オートスペルの表のID）
+SKILL_LV_NAMES = ('スキル使用可能', 'スキル使用可能（説明非表示）', 'オートスペル発動', 'オートスペル発動（説明非表示）')
 ENTITY_KEYS = ('item_name', 'card_name', 'item_id', 'card_id')
 TIME_SOURCE_KIND = {'item': 1, 'card': 2}            # ITEM_SP_TIME_OBJ の出所 [[1=item / 2=card, ID]]
 
@@ -292,6 +296,26 @@ def _to_int(cap: dict, key: str) -> int:
         raise PatchError(f'{key} が整数ではありません: {cap[key]!r}')
 
 
+def _encode_skill_lv(cap: dict):
+    """スキル使用可能 / オートスペル発動: スキル名と Lv から、使用可能スキル表（usableskill.dat.js /
+    autospell.dat.js）の ID を引く。条件（job_restrict など）は他の能力と同じ。"""
+    name = cap['name']
+    if 'skill' not in cap or 'skill_lv' not in cap:
+        raise PatchError(f'「{name}」には skill（スキル名）と skill_lv が必要です: {cap}')
+    if 'value' in cap:
+        raise PatchError(f'「{name}」の value は skill と skill_lv から決まります（書かないでください）: {cap}')
+    skill_code = cu.SKILL_CODE.get(cap['skill'])
+    if skill_code is None:
+        raise PatchError(f'スキル「{cap["skill"]}」は skill.dat.js にありません')
+    plain = {k: v for k, v in cap.items() if k in ALLOWED_KEYS}
+    try:
+        code_str, value_str, _ = cu.buildCapabilityRecord(plain).split(',')
+        value = int(value_str)
+    except (ValueError, TypeError):
+        raise PatchError(f'「{cap["skill"]}」Lv{cap["skill_lv"]} は使用可能スキル・オートスペルの表にありません')
+    return int(code_str.rstrip('n')), value, code_str.endswith('n')
+
+
 def encode_cap(cap: dict, skills: SkillTable):
     """YAML の能力1件（スキルは1つに展開済み）→ (能力コード int, 値 int, BigInt か)。"""
     unknown = set(cap) - ALLOWED_KEYS
@@ -300,6 +324,10 @@ def encode_cap(cap: dict, skills: SkillTable):
     name = cap.get('name')
     if name not in cu.CAPABILITY_DICT:
         raise PatchError(f'能力名「{name}」は 発動能力コード.yaml にありません')
+    if 'skill_lv' in cap and name not in SKILL_LV_NAMES:
+        raise PatchError(f'「{name}」に skill_lv は指定できません（{"・".join(SKILL_LV_NAMES)} のみ）')
+    if name in SKILL_LV_NAMES:
+        return _encode_skill_lv(cap)
     if 'value' not in cap:
         raise PatchError(f'「{name}」に value がありません')
     _to_int(cap, 'value')
@@ -556,6 +584,9 @@ class EntryResult:
     added: list = field(default_factory=list)
     skipped: list = field(default_factory=list)
     conflicts: list = field(default_factory=list)
+    replaced: list = field(default_factory=list)          # 値を書き換えた能力
+    removed: list = field(default_factory=list)           # 取り除いた能力
+    already_removed: list = field(default_factory=list)   # remove に書いたが、既にレコードに無い能力
     newlines: list = field(default_factory=list)
     extras: list = field(default_factory=list)
     warns: list = field(default_factory=list)
@@ -565,18 +596,21 @@ class EntryResult:
 
     @property
     def changed(self) -> bool:
-        return bool(self.added) or self.desc_change is not None or self.explain_change is not None
+        return (bool(self.added) or bool(self.replaced) or bool(self.removed)
+                or self.desc_change is not None or self.explain_change is not None)
 
     @property
     def status(self) -> str:
         if self.conflicts:
             return '要確認(値の食い違い)'
-        return '追加' if self.changed else '変更なし'
+        if not self.changed:
+            return '変更なし'
+        return '更新' if (self.replaced or self.removed) else '追加'
 
 
-def expand_caps(entry: dict) -> list[dict]:
+def expand_caps(entry: dict, key: str = 'capabilities') -> list[dict]:
     out = []
-    for cap in entry.get('capabilities') or []:
+    for cap in entry.get(key) or []:
         names = cap.get('skills')
         if names is not None:
             if 'skill' in cap:
@@ -616,7 +650,7 @@ def plan_entry(dat: Dat, entry: dict, engine_dir: str | None = None) -> EntryRes
         caps_rec = cands[0]
         res.target = f'{target_label} / 時限効果 {caps_rec.id}「{caps_rec.name}」'
 
-    if entry.get('capabilities'):
+    if entry.get('capabilities') or entry.get('remove'):
         res.keys.append(('能力', caps_rec.kind, caps_rec.id))
     if entry.get('desc') is not None:
         res.keys.append(('説明文', target.kind, target.id))
@@ -628,17 +662,57 @@ def plan_entry(dat: Dat, entry: dict, engine_dir: str | None = None) -> EntryRes
     existing_codes = {c.code for c in existing}
     existing_lines = {line_key(c.code) for c in existing}
 
+    def shown_of(code, value):
+        return format_cap_yaml(code, value, dat.skills).replace('\n  ', ' / ').lstrip('- ')
+
+    # 取り除く能力（先に決める。同じレコードで「古い行を消して新しい行を足す」ために、追加側の照合から除く）
+    removal_codes = set()
+    cap_edits = []                  # 能力の書き換え・削除（Edit）
+    for cap in expand_caps(entry, 'remove'):
+        if 'code' in cap:
+            # 能力コード表（発動能力コード.yaml）に無い古い能力を、コードのまま取り除く（inspect の「?コードN」）
+            if set(cap) - {'code', 'value'}:
+                raise PatchError(f'remove の code 指定は code と value だけ書けます: {cap}')
+            code, value = _to_int(cap, 'code'), _to_int(cap, 'value')
+        else:
+            code, value, _ = encode_cap(cap, dat.skills)
+        if code in removal_codes:
+            raise PatchError(f'remove に同じ能力が重複しています: {cap}')
+        removal_codes.add(code)
+        shown = shown_of(code, value)
+        idx = next((i for i, c in enumerate(existing) if c.code == code), None)
+        if idx is None:
+            res.already_removed.append(shown)
+        elif existing[idx].value != value:
+            res.conflicts.append(f'{shown}（remove の対象だが既存の値は {existing[idx].value}。削除しない）')
+        else:
+            body = caps_rec.toks[CAPS_START[caps_rec.kind]:]
+            start = body[idx * 2].start
+            end = body[idx * 2 + 2].start
+            cap_edits.append(Edit(caps_rec.kind, caps_rec.lineno, start, end, ''))
+            res.removed.append(shown)
+
     seen_codes = set()
     insert = ''
     for cap in expand_caps(entry):
+        replace = bool(cap.get('replace'))
         code, value, big = encode_cap(cap, dat.skills)
         if code in seen_codes:
             raise PatchError(f'同じ能力が YAML 内で重複しています: {cap}')
+        if code in removal_codes:
+            raise PatchError(f'同じ能力が capabilities と remove の両方にあります: {cap}')
         seen_codes.add(code)
         text = f'{code}{"n" if big else ""},{value},'
-        shown = format_cap_yaml(code, value, dat.skills).replace('\n  ', ' / ').lstrip('- ')
+        shown = shown_of(code, value)
         if (code, value) in existing_pairs:
             res.skipped.append(shown)
+        elif code in existing_codes and replace:
+            idx = next(i for i, c in enumerate(existing) if c.code == code)
+            tok = caps_rec.toks[CAPS_START[caps_rec.kind] + idx * 2 + 1]
+            lead = len(tok.text) - len(tok.text.lstrip())
+            trail = len(tok.text) - len(tok.text.rstrip())
+            cap_edits.append(Edit(caps_rec.kind, caps_rec.lineno, tok.start + lead, tok.end - trail, str(value)))
+            res.replaced.append(f'{shown}（{existing[idx].value} → {value}）')
         elif code in existing_codes:
             old = next(c.value for c in existing if c.code == code)
             res.conflicts.append(f'{shown}（既存の値 {old}。書き換えない）')
@@ -652,9 +726,10 @@ def plan_entry(dat: Dat, entry: dict, engine_dir: str | None = None) -> EntryRes
     families = {split_family(code % 100000)[0] for code in seen_codes} - {None}
     for c in existing:
         family, _ = split_family(c.code % 100000)
-        if family in families and c.code not in seen_codes:
+        if family in families and c.code not in seen_codes and c.code not in removal_codes:
             res.extras.append(format_cap_yaml(c.code, c.value, dat.skills).replace('\n  ', ' / ').lstrip('- '))
 
+    res.edits.extend(cap_edits)
     if insert:
         pos = caps_rec.terminator.start
         res.edits.append(Edit(caps_rec.kind, caps_rec.lineno, pos, pos, insert))
@@ -759,6 +834,13 @@ def print_results(results: list[EntryResult], verbose: bool = False) -> None:
                 print(f'    = {s}（登録済み）')
         elif r.skipped:
             print(f'    = 登録済み {len(r.skipped)}件')
+        for s in r.replaced:
+            print(f'    ~ 値の書き換え: {s}')
+        for s in r.removed:
+            print(f'    - 削除: {s}')
+        if verbose:
+            for s in r.already_removed:
+                print(f'    - （削除済み）{s}')
         for s in r.conflicts:
             print(f'    ! {s}')
         for s in r.newlines:
@@ -778,7 +860,9 @@ def print_results(results: list[EntryResult], verbose: bool = False) -> None:
     n_extra = sum(len(r.extras) for r in results)
     if n_extra:
         print(f'--- ? レコードにあって YAML に無い行: {n_extra}件（書き換えない。要確認）---')
-    print(f'--- {len(results)}件中 {n_changed}件を変更（能力 +{n_add}、説明文 {n_desc}件）、'
+    n_rep = sum(len(r.replaced) for r in results)
+    n_rem = sum(len(r.removed) for r in results)
+    print(f'--- {len(results)}件中 {n_changed}件を変更（能力 +{n_add}、書き換え {n_rep}、削除 {n_rem}、説明文 {n_desc}件）、'
           f'値の食い違い {n_conf}件、変更なし {sum(1 for r in results if not r.changed)}件 ---')
 
 
@@ -867,7 +951,8 @@ def cmd_apply(args) -> int:
             print('  ' + e, file=sys.stderr)
         for r in again:
             if r.changed:
-                print(f'  {r.label}: まだ足りません {r.added} {r.desc_change} {r.explain_change}', file=sys.stderr)
+                print(f'  {r.label}: まだ足りません {r.added} {r.replaced} {r.removed} {r.desc_change} {r.explain_change}',
+                      file=sys.stderr)
         return 3
     if args.report:
         write_report(args.report, results)
@@ -887,7 +972,8 @@ def cmd_verify(args) -> int:
     results, errors = plan_all(dat, load_patch(args.yaml), None)
     bad = [r for r in results if r.changed]
     for r in bad:
-        print(f'[未反映] {r.label}: 足りない能力 {r.added} 説明文 {r.desc_change} 時限効果の説明 {r.explain_change}')
+        print(f'[未反映] {r.label}: 足りない能力 {r.added} 書き換え待ち {r.replaced} 削除待ち {r.removed} '
+              f'説明文 {r.desc_change} 時限効果の説明 {r.explain_change}')
     for r in results:
         for c in r.conflicts:
             print(f'[値の食い違い] {r.label}: {c}')
@@ -902,7 +988,8 @@ def write_report(path: str, results: list[EntryResult]) -> None:
     with open(path, 'w', encoding='utf-8') as f:
         f.write('| 対象 | 状態 | 追加 | 登録済み | 備考 |\n|---|---|---|---|---|\n')
         for r in results:
-            notes = [*(f'食い違い: {c}' for c in r.conflicts), *r.warns]
+            notes = [*(f'食い違い: {c}' for c in r.conflicts), *(f'書き換え: {c}' for c in r.replaced),
+                     *(f'削除: {c}' for c in r.removed), *r.warns]
             if r.desc_change or r.explain_change:
                 notes.append('説明文を更新')
             f.write(f'| {r.label} | {r.status} | {len(r.added)} | {len(r.skipped)} | {" / ".join(notes)} |\n')

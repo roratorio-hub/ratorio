@@ -41,7 +41,7 @@ import {
          CARD_ID_PRESENT_HOSOTANTOSHA, CARD_ID_RANDEL_RORENCE_MVP, CARD_ID_REMOVER,
          CARD_ID_RIDEWORD, CARD_ID_ROCKSTEP, CARD_ID_ROYAL_GUARD_RANDEL_MVP,
          CARD_ID_SAGITTARIUS, CARD_ID_SERPENTARIUS, CARD_ID_SHINKAINO_CEDORA,
-         CARD_ID_SHINSONO_KOO_GLOZA, CARD_ID_SHOGUN_DAEHYON, CARD_ID_SHURA_CHENG_MVP,
+         CARD_ID_SHINSONO_KOO_GLOZA, CARD_ID_SHURA_CHENG_MVP,
          CARD_ID_SIDE_RIDER, CARD_ID_SORCERER_CERIA_MVP, CARD_ID_STING,
          CARD_ID_SWORD_GUARDIAN, CARD_ID_TOP_BLADE_RIDER, CARD_ID_TRENTINI,
          CARD_ID_WAKUWAKU, CARD_ID_WANDERER_TRENTINI_MVP, CARD_ID_WARLOCK_CATHERINE_MVP,
@@ -3094,15 +3094,6 @@ export function GetStatusModifyAtkPlus() {
 	//----------------------------------------------------------------
 	if ((cardCount = CardNumSearch(CARD_ID_LOVA_SHINKA_RURU)) > 0) {
 		if (n_A_SHOES_DEF_PLUS >= 7)  val += 6 * Math.floor(SU_STR / 20) * cardCount;
-	}
-
-	//----------------------------------------------------------------
-	// 「将軍デヒョンカード」の、剣系統の効果
-	//----------------------------------------------------------------
-	if ((cardCount = CardNumSearch(CARD_ID_SHOGUN_DAEHYON)) > 0) {
-		if ((n_A_WeaponType == ITEM_KIND_SWORD) || (n_A_WeaponType == ITEM_KIND_SWORD_2HAND)) {
-			val += 100 * cardCount;
-		}
 	}
 
 	//----------------------------------------------------------------

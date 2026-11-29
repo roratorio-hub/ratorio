@@ -1,122 +1,302 @@
 item_list:
-  - name: ブリッツクリーグ
-    yomi: ブリッツクリーグ
-    desc: 精錬値が9以上の時、物理攻撃命中時、一定確率で敵にオートスペル[ドラゴンテイル]が習得Lvで発動
-    type: 鎧
-    slot: 1
-    weapon_lv: 0
-    atk_or_def: 100
-    weight: 100
-    required_lv: 200
-    required_job: ナイトウォッチ
+- name: レイディアントアビスグリーブ
+  yomi: レイディアントアビスグリーブ
+  desc: 精錬値が10の時、追加で[Mクラウドキル]で受けるダメージ - 50%
+  type: 靴
+  slot: 1
+  weapon_lv: 0
+  atk_or_def: 20
+  weight: 60
+  required_lv: 200
+  required_job: 4次職 拡張4次職
+  capabilities:
+  - name: 破損しない
+    value: 1
+  - name: MDEF加算
+    value: 15
+  - name: 一般耐性
+    value: 5
+  - name: ボス耐性
+    value: 5
+  - name: プレイヤー耐性
+    value: 10
+  - name: 物理ダメージ増加
+    value: 40
+  - name: 魔法ダメージ増加
+    value: 40
+  - name: 全基本ステータス加算
+    value: 3
+    per_refine: 1
+  - name: MAXHP増加
+    value: 15
+    at_refine: 5
+  - name: スキルディレイ減少
+    value: 15
+    at_refine: 5
+  - name: MAXHP増加
+    value: 25
+    at_refine: 7
+  - name: スキルディレイ減少
+    value: 25
+    at_refine: 7
+  - name: 物理ダメージ増加
+    value: 30
+    at_refine: 9
+  - name: 魔法ダメージ増加
+    value: 30
+    at_refine: 9
+  - name: 相手の防御力が高いほど与えるダメージが増加
+    value: 1
+    at_refine: 9
+  - name: 必中
+    value: 25
+    at_refine: 10
+  - name: 全属性への物理ダメージ増加
+    value: 15
+    at_refine: 10
+  - name: 全属性への魔法ダメージ増加
+    value: 15
+    at_refine: 10
+  set_list:
+  - set:
+    entity_list:
+    - card_name: アルカナ
+    separate: true
     capabilities:
-      - name: プレイヤー耐性
-        value: 7
-      - name: スキルダメージ増加
-        value: 1
-        skill: スパイラルシューティング
-        per_lv: 10
-      - name: スキルダメージ増加
-        value: 1
-        skill: ビジラントアットナイト
-        per_lv: 10
-      - name: スキルダメージ増加
-        value: 1
-        skill: ワイルドファイア
-        per_lv: 10
-      - name: スキルダメージ増加
-        value: 1
-        skill: ミッドナイトフォーリン
-        per_lv: 10
-      - name: 小・中・大型モンスターへの物理ダメージ増加
-        value: 7
-        per_refine: 1
-      - name: ASPD増加
-        value: 10
-        at_refine: 7
-      - name: 一般耐性
-        value: 5
-        at_refine: 7
-      - name: ボス耐性
-        value: 5
-        at_refine: 7
-      - name: 破損しない
-        value: 1
-        at_refine: 9
-      - name: 全属性への物理ダメージ増加
-        value: 15
-        at_refine: 10
-
-  - name: トゥーサイドダイヤモンドガード
-    yomi: トゥーサイドダイヤモンドガード
-    type: 盾
-    slot: 0
-    weapon_lv: 0
-    atk_or_def: 60
-    weight: 30
-    required_lv: 100
-    required_job: 全ての職業
+    - name: 石化耐性
+      value: 50
+  - set:
+    entity_list:
+    - card_name: シンソウの王
+    separate: true
     capabilities:
-      - name: 破損しない
-        value: 1
-      - name: 一般耐性
-        value: 40
-      - name: ボス耐性
-        value: 40
-      - name: MAXHP増加
-        value: 3
-        per_refine: 1
-      - name: MAXSP増加
-        value: 3
-        per_refine: 1
-      - name: 念属性耐性
-        value: 25
-        at_refine: 5
-      - name: 無属性耐性
-        value: 15
-        at_refine: 7
-
-  - name: アンダーソウルフレイム
-    yomi: アンダーソウルフレイム
-    desc: 物理・魔法攻撃命中時、一定確率で自分に発生している[狂乱]状態を回復する
-    type: 中段
-    slot: 1
-    weapon_lv: 0
-    atk_or_def: 0
-    weight: 10
-    required_lv: 100
-    required_job: 全ての職業
+    - name: 石化耐性
+      value: 50
+  - set:
+    entity_list:
+    - card_name: 極限の魔力
+    desc: 物理・魔法攻撃命中時、一定確率で10秒間、1秒毎にSP + 10%
+  - set:
+    entity_list:
+    - card_name: 悠遠なる天上の都
+    desc: 物理・魔法攻撃命中時、一定確率で自分に発生している[エルヴィラキャンディ]、[エルヴィラキャンディ(YE)]の再使用待機時間を解除する
     capabilities:
-      - name: 破損しない
-        value: 1
-      - name: プレイヤー耐性
-        value: 5
-      - name: 火属性耐性
-        value: 10
-      - name: ATK加算
-        value: 1
-        per_lv: 1
-      - name: MATK加算
-        value: 1
-        per_lv: 1
-
-  - name: 力天使のストール
-    yomi: リキテンシノストール
-    type: 下段
-    slot: 0
-    weapon_lv: 0
-    atk_or_def: 0
-    weight: 10
-    required_lv: 200
-    required_job: アリテア
+    - name: 毒属性耐性
+      value: 15
+  - set:
+    entity_list:
+    - card_name: アナザーアルカナ
+    separate: true
     capabilities:
-      - name: 破損しない
-        value: 1
-      - name: プレイヤー耐性
-        value: 3
-      - name: 小・中・大型モンスターへの物理ダメージ増加
-        value: 1
-        per_lv: 10
-      - name: 小・中・大型モンスターへの魔法ダメージ増加
-        value: 1
-        per_lv: 10
+    - name: スタン耐性
+      value: 50
+- name: トリニティサーベラス
+  yomi: トリニティサーベラス
+  type: 盾
+  slot: 1
+  weapon_lv: 0
+  atk_or_def: 60
+  weight: 30
+  required_lv: 200
+  required_job: 4次職 拡張4次職
+  capabilities:
+  - name: 破損しない
+    value: 1
+  - name: MAXHP増加
+    value: 3
+    per_refine: 1
+  - name: MAXSP増加
+    value: 3
+    per_refine: 1
+  - name: 全種族への物理ダメージ増加
+    value: 5
+    at_refine: 7
+  - name: 全種族への魔法ダメージ増加
+    value: 5
+    at_refine: 7
+  - name: 闇属性耐性
+    value: 25
+    at_refine: 7
+  - name: 全種族への物理ダメージ増加
+    value: 10
+    at_refine: 9
+  - name: 全種族への魔法ダメージ増加
+    value: 10
+    at_refine: 9
+  - name: 無属性耐性
+    value: 10
+    at_refine: 9
+  - name: 全基本ステータス加算
+    value: 30
+    at_refine: 10
+- name: ヴィクトール・カエリ・アウラ
+  yomi: ヴィクトール・カエリ・アウラ
+  desc: 精錬値が10の時、追加で物理・魔法攻撃命中時、一定確率で60秒間、[疾走]状態になる
+  type: 肩にかける物
+  slot: 1
+  weapon_lv: 0
+  atk_or_def: 38
+  weight: 40
+  required_lv: 200
+  required_job: 4次職 拡張4次職
+  capabilities:
+  - name: 破損しない
+    value: 1
+  - name: 一般耐性
+    value: 5
+  - name: ボス耐性
+    value: 5
+  - name: プレイヤー耐性
+    value: 5
+  - name: MAXHP増加
+    value: 2
+    per_refine: 1
+  - name: MAXSP増加
+    value: 2
+    per_refine: 1
+  - name: CON加算
+    value: 1
+    per_refine: 1
+  - name: スキルディレイ減少
+    value: 25
+    at_refine: 7
+  - name: 全属性への物理ダメージ増加
+    value: 10
+    at_refine: 7
+  - name: 全属性への魔法ダメージ増加
+    value: 10
+    at_refine: 7
+  - name: ASPD増加
+    value: 20
+    at_refine: 9
+  - name: 全属性への物理ダメージ増加
+    value: 15
+    at_refine: 9
+  - name: 全属性への魔法ダメージ増加
+    value: 15
+    at_refine: 9
+  - name: 小・中・大型モンスターへの物理ダメージ増加
+    value: 15
+    at_refine: 10
+  - name: 小・中・大型モンスターへの魔法ダメージ増加
+    value: 15
+    at_refine: 10
+  set_list:
+  - set:
+    entity_list:
+    - card_name: 蒼穹の覇者
+    desc: 物理・魔法攻撃命中時、一定確率で10秒間、[神力]状態になる
+    capabilities:
+    - name: スキルディレイ減少
+      value: 15
+- name: アウェイキング・グリモワール
+  yomi: アウェイキング・グリモワール
+  type: 下段
+  slot: 0
+  weapon_lv: 0
+  atk_or_def: 0
+  weight: 10
+  required_lv: 200
+  required_job: 4次職 拡張4次職
+  capabilities:
+  - name: 破損しない
+    value: 1
+  - name: プレイヤー耐性
+    value: 3
+  - name: 小・中・大型モンスターへの物理ダメージ増加
+    value: 1
+    per_lv: 10
+  - name: 小・中・大型モンスターへの魔法ダメージ増加
+    value: 1
+    per_lv: 10
+- name: クロノアルケミア
+  yomi: クロノアルケミア
+  type: 中段
+  slot: 0
+  weapon_lv: 0
+  atk_or_def: 2
+  weight: 10
+  required_lv: 100
+  required_job: 全ての職業
+  capabilities:
+  - name: 破損しない
+    value: 1
+  - name: ATK加算
+    value: 1
+    per_lv: 1
+  - name: MATK加算
+    value: 1
+    per_lv: 1
+  set_list:
+  - set:
+    entity_list:
+    - card_name: 禁断の構築
+    capabilities:
+    - name: プレイヤー耐性
+      value: 5
+    - name: 聖属性耐性
+      value: 5
+    - name: 毒属性耐性
+      value: 5
+- name: '[シャドウ] ディファレントイヤリング'
+  yomi: シャドウディファレントイヤリング
+  type: シャドウアクセサリー(1)
+  slot: 0
+  weapon_lv: 0
+  atk_or_def: 0
+  weight: 0
+  required_lv: 200
+  required_job: 4次職 拡張4次職
+  capabilities:
+  - name: 魔法ダメージ増加
+    value: 1
+    per_refine: 1
+  - name: 物理ダメージ増加
+    value: 2
+    at_refine: 7
+  - name: 魔法ダメージ増加
+    value: 2
+    at_refine: 7
+  - name: 石化耐性
+    value: 10
+    at_refine: 7
+  - name: 物理ダメージ増加
+    value: 3
+    at_refine: 9
+  - name: 魔法ダメージ増加
+    value: 3
+    at_refine: 9
+  - name: 石化耐性
+    value: 15
+    at_refine: 9
+- name: '[シャドウ] ディファレントペンダント'
+  yomi: シャドウディファレントペンダント
+  type: シャドウアクセサリー(2)
+  slot: 0
+  weapon_lv: 0
+  atk_or_def: 0
+  weight: 0
+  required_lv: 200
+  required_job: 4次職 拡張4次職
+  capabilities:
+  - name: 物理ダメージ増加
+    value: 1
+    per_refine: 1
+  - name: 物理ダメージ増加
+    value: 2
+    at_refine: 7
+  - name: 魔法ダメージ増加
+    value: 2
+    at_refine: 7
+  - name: 石化耐性
+    value: 10
+    at_refine: 7
+  - name: 物理ダメージ増加
+    value: 3
+    at_refine: 9
+  - name: 魔法ダメージ増加
+    value: 3
+    at_refine: 9
+  - name: 石化耐性
+    value: 15
+    at_refine: 9
