@@ -220,6 +220,80 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(new['item'], ITEM_TEXT)
         self.assertEqual(results[0].status, '要確認(値の食い違い)')
 
+    def test_replaceを付けると同じ能力の値を書き換える(self):
+        entry = {'item_name': 'テストアーマー', 'capabilities': [cap('ホークブーメラン', 2, per_lv=10, replace=True)]}
+        results, new = self.apply(make_dat(), [entry])
+        self.assertEqual(results[0].conflicts, [])
+        self.assertEqual(len(results[0].replaced), 1)
+        self.assertIn('1 → 2', results[0].replaced[0])
+        self.assertEqual(results[0].status, '更新')
+        self.assertIn('243,7,100000000006046,2,0],', new['item'])
+        old_lines, new_lines = ITEM_TEXT.split('\n'), new['item'].split('\n')
+        self.assertEqual([i for i, (a, b) in enumerate(zip(old_lines, new_lines)) if a != b], [2])
+
+    def test_replaceは値が同じなら何もしない_二度流しても変わらない(self):
+        entry = {'item_name': 'テストアーマー', 'capabilities': [cap('ホークブーメラン', 2, per_lv=10, replace=True)]}
+        _, new = self.apply(make_dat(), [entry])
+        again = cp.Dat(new['item'], CARD_TEXT, ITEMSET_TEXT, SKILL_TEXT)
+        results, _ = cp.plan_all(again, [entry], None)
+        self.assertFalse(results[0].changed)
+        self.assertEqual(len(results[0].skipped), 1)
+
+    def test_replaceは条件の違う別の能力を書き換えない(self):
+        entry = {'item_name': 'テストアーマー', 'capabilities': [cap('ホークブーメラン', 2, at_refine=7, replace=True)]}
+        results, new = self.apply(make_dat(), [entry])
+        self.assertEqual(results[0].replaced, [])
+        self.assertEqual(len(results[0].added), 1)
+        self.assertIn('100000000006046,1,', new['item'])
+
+    def test_removeは完全一致する能力を取り除く(self):
+        entry = {'item_name': 'テストアーマー', 'remove': [cap('ホークブーメラン', 1, per_lv=10)]}
+        results, new = self.apply(make_dat(), [entry])
+        self.assertEqual(len(results[0].removed), 1)
+        self.assertEqual(results[0].status, '更新')
+        self.assertIn('"テスト","",243,7,0],', new['item'])
+
+    def test_removeは途中の能力も取り除ける(self):
+        entry = {'item_name': 'テストアーマー', 'remove': [{'name': 'プレイヤー耐性', 'value': 7}]}
+        _, new = self.apply(make_dat(), [entry])
+        self.assertIn('"テスト","",100000000006046,1,0],', new['item'])
+
+    def test_removeと追加を同じエントリで行える(self):
+        entry = {'item_name': 'テストアーマー', 'remove': [cap('ホークブーメラン', 1, per_lv=10)],
+                 'capabilities': [cap('ワイルドウォーク', 3, per_lv=5)]}
+        results, new = self.apply(make_dat(), [entry])
+        self.assertEqual((len(results[0].removed), len(results[0].added)), (1, 1))
+        line = new['item'].split('\n')[2]
+        self.assertNotIn('100000000006046', line)
+        self.assertTrue(line.startswith('\t[100,60,162,100,0,1,100,200,"テストアーマー","テスト","",243,7,'))
+        self.assertTrue(line.endswith(',3,0],'))
+        self.assertEqual(line.count(','), ITEM_TEXT.split('\n')[2].count(','))
+
+    def test_removeは既に無ければ何もしない_値が違うときは食い違いとして削除しない(self):
+        gone = {'item_name': 'テストアーマー', 'remove': [cap('ワイルドウォーク', 1, per_lv=10)]}
+        results, new = self.apply(make_dat(), [gone])
+        self.assertFalse(results[0].changed)
+        self.assertEqual(results[0].removed, [])
+        self.assertEqual(len(results[0].already_removed), 1)
+        self.assertEqual(new['item'], ITEM_TEXT)
+        diff = {'item_name': 'テストアーマー', 'remove': [cap('ホークブーメラン', 9, per_lv=10)]}
+        results, new = self.apply(make_dat(), [diff])
+        self.assertEqual(len(results[0].conflicts), 1)
+        self.assertEqual(new['item'], ITEM_TEXT)
+
+    def test_removeしたあと二度流しても結果が変わらない(self):
+        entry = {'item_name': 'テストアーマー', 'remove': [cap('ホークブーメラン', 1, per_lv=10)]}
+        _, new = self.apply(make_dat(), [entry])
+        again = cp.Dat(new['item'], CARD_TEXT, ITEMSET_TEXT, SKILL_TEXT)
+        results, _ = cp.plan_all(again, [entry], None)
+        self.assertFalse(results[0].changed)
+
+    def test_セットのレコードからも取り除ける(self):
+        entry = {'card_name': 'テスト潜在', 'set_with': [{'card_name': '相手'}],
+                 'remove': [{'name': 'スキルダメージ増加', 'skill': 'ワイルドウォーク', 'value': 100}]}
+        results, _ = self.apply(make_dat(), [entry])
+        self.assertIn('card 11', results[0].target)
+
     def test_skillsでまとめて書ける(self):
         entry = {'item_name': 'スペース', 'capabilities': [
             {'name': 'スキル消費SP固定値減少', 'skills': ['ホークブーメラン', 'ワイルドウォーク'], 'value': 3}]}
@@ -452,6 +526,29 @@ class CommandTest(unittest.TestCase):
             text = f.read()
         self.assertIn('"新説明",[[2,11]],24291,3,24046,3,0];', text)
         self.assertEqual(self.run_cli('verify', '--yaml', self.yaml)[0], 0)
+
+    def test_replaceとremoveもapplyで書き込まれverifyが通る(self):
+        self.write_yaml('''patch_list:
+  - item_name: テストアーマー
+    remove:
+      - name: プレイヤー耐性
+        value: 7
+    capabilities:
+      - name: スキルダメージ増加
+        skill: ホークブーメラン
+        value: 4
+        per_lv: 10
+        replace: true
+''')
+        self.assertEqual(self.run_cli('verify', '--yaml', self.yaml)[0], 1)
+        code, out, _ = self.run_cli('apply', '--yaml', self.yaml)
+        self.assertEqual(code, 0)
+        self.assertIn('~ 値の書き換え', out)
+        self.assertIn('- 削除', out)
+        self.assertIn('"テスト","",100000000006046,4,0],', self.item_text())
+        self.assertEqual(self.run_cli('verify', '--yaml', self.yaml)[0], 0)
+        code, out, _ = self.run_cli('apply', '--yaml', self.yaml, '--dry-run')
+        self.assertIn('0件を変更', out)
 
     def test_inspectは時限効果も表示する(self):
         code, out, _ = self.run_cli('inspect', 'テスト潜在')
