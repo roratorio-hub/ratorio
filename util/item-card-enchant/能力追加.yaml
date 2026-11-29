@@ -1,8 +1,21 @@
 patch_list:
-  - item_name: オーバードライブランページ
-    desc: 物理・魔法攻撃命中時、一定確率で自分に発生している[リバウンド]状態を解除する
+  - card_name: 天地崩壊
+    set_with: [{card_name: タナトスの記憶(後悔)}]
     capabilities:
-      - name: MAXHP増加
-        value: 15
-      - name: MAXSP増加
-        value: 15
+      - {name: 無属性耐性, value: 35, replace: true}
+  - card_name: 天地崩壊
+    set_with: [{card_name: タナトスの記憶(憤怒)}]
+    capabilities:
+      - {name: 無属性耐性, value: 35, replace: true}
+  - card_name: 法王のカード
+    set_with: [{card_name: アルカナ}]
+    desc: 一部の回復アイテムによるHP回復量 + 10%
+  - card_name: Sユンケア
+    set_with: [{card_name: 知識の探求者}]
+    desc: 一部の回復アイテムによるHP回復量 + 15%
+  - card_name: 悠遠なる天上の都
+    set_with: [{item_name: サタンフォックステイル}]
+    desc: 攻撃命中時、SP + 5
+  - card_name: 天地崩壊
+    set_with: [{card_name: 傲慢なタナトスの憤怒}]
+    desc: 物理攻撃命中時、一定確率で10秒間、完全回避 + 95
