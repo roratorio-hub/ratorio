@@ -2012,7 +2012,7 @@ export function GetPhysicalSkillDamageRatioChange(battleCalcInfo, charaData, spe
 	//----------------------------------------------------------------
 	if(n_A_ActiveSkill == SKILL_ID_WATER_DRAGON_BREATH) {
 		if ((itemCount = CardNumSearch(CARD_ID_KORYU_ZIRANT, CARD_REGION_ID_ACCESSORY_1_ANY)) > 0) {
-			w1 += 50 * itemCount;
+			w1 += n_A_BaseLV * itemCount;
 		}
 	}
 
@@ -2021,7 +2021,7 @@ export function GetPhysicalSkillDamageRatioChange(battleCalcInfo, charaData, spe
 	//----------------------------------------------------------------
 	if(n_A_ActiveSkill == SKILL_ID_FIRE_DRAGON_BREATH) {
 		if ((itemCount = CardNumSearch(CARD_ID_KORYU_ZIRANT, CARD_REGION_ID_ACCESSORY_2_ANY)) > 0) {
-			w1 += 50 * itemCount;
+			w1 += n_A_BaseLV * itemCount;
 		}
 	}
 
