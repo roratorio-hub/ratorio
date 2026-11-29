@@ -55,13 +55,24 @@ function buildModel(opts: { weapon?: number; cards?: Record<number, number>; equ
 
 const tok = (id: number) => (n_tok as number[])[id];
 
+/** 同じ入力の計算を繰り返さない（1回が数百msかかるため） */
+const memo = new Map<string, any>();
+function memoized<T>(key: unknown, compute: () => T): T {
+    const k = JSON.stringify(key);
+    if (!memo.has(k)) memo.set(k, compute());
+    return memo.get(k);
+}
+
 function stat(opts: Parameters<typeof buildModel>[0]) {
-    calcCoreFromModel(buildModel(opts));
-    return {
-        atkPlus: tok(ITEM_SP_ATK_PLUS), matkPlus: tok(ITEM_SP_MATK_PLUS_TYPE_NOT_WEAPON),
-        physPsyco: tok(ITEM_SP_PHYSICAL_DAMAGE_UP_MONSTER_ELM_PSYCO), physVanity: tok(ITEM_SP_PHYSICAL_DAMAGE_UP_MONSTER_ELM_VANITY),
-        magPsyco: tok(ITEM_SP_MAGICAL_DAMAGE_UP_MONSTER_ELM_PSYCO), magVanity: tok(ITEM_SP_MAGICAL_DAMAGE_UP_MONSTER_ELM_VANITY),
-    };
+    return memoized(['stat', opts], () => {
+        calcCoreFromModel(buildModel(opts));
+        return {
+            atkPlus: tok(ITEM_SP_ATK_PLUS), matkPlus: tok(ITEM_SP_MATK_PLUS_TYPE_NOT_WEAPON),
+            physPsyco: tok(ITEM_SP_PHYSICAL_DAMAGE_UP_MONSTER_ELM_PSYCO), physVanity: tok(ITEM_SP_PHYSICAL_DAMAGE_UP_MONSTER_ELM_VANITY),
+            magPsyco: tok(ITEM_SP_MAGICAL_DAMAGE_UP_MONSTER_ELM_PSYCO), magVanity: tok(ITEM_SP_MAGICAL_DAMAGE_UP_MONSTER_ELM_VANITY),
+            maxHp: tok(ITEM_SP_MAXHP_UP), maxSp: tok(ITEM_SP_MAXSP_UP), resistVanity: tok(ITEM_SP_RESIST_ELM_VANITY),
+        };
+    });
 }
 
 describe('将軍デヒョンカード: Atk+100・Matk+100（武器種を問わない）', () => {
@@ -83,9 +94,11 @@ describe('将軍デヒョンカード: Atk+100・Matk+100（武器種を問わ�
 
 describe('古龍ジラントカード: アクセサリー(1)/(2)のドラゴンブレスはBaseLv1毎+1%', () => {
     function ratio(skillId: number, cards: Record<number, number>) {
-        const { charaData, specData, mobData } = calcCoreFromModel(buildModel({ cards })) as any;
-        set_n_A_ActiveSkill(skillId);
-        return GetPhysicalSkillDamageRatioChange({ dmgAmpRate: 0 } as any, charaData, specData, mobData) as number;
+        return memoized(['ratio', skillId, cards], () => {
+            const { charaData, specData, mobData } = calcCoreFromModel(buildModel({ cards })) as any;
+            set_n_A_ActiveSkill(skillId);
+            return GetPhysicalSkillDamageRatioChange({ dmgAmpRate: 0 } as any, charaData, specData, mobData) as number;
+        });
     }
 
     it('アクセサリー(1)のカードは、ウォータードラゴンブレスをBaseLv分（%）強化する', () => {
@@ -123,13 +136,13 @@ const cardId = (name: string) => (CardObjNew as any[]).findIndex((r) => r && r[2
 describe('オーバードライブランページ: 限界突破とのセット効果が本体の効果になった', () => {
     const RAMPAGE = itemId('オーバードライブランページ');
     const stat2 = (withEnchant: boolean) => {
-        calcCoreFromModel(buildModel({
+        const r = stat({
             equip: { [EQUIP_REGION_ID_ACCESSORY_2]: RAMPAGE },
             cards: withEnchant ? { [CARD_REGION_ID_ENCHANT_ACCESSORY_2_1]: cardId('限界突破') } : {},
-        }));
-        return { hp: tok(ITEM_SP_MAXHP_UP), sp: tok(ITEM_SP_MAXSP_UP) };
+        });
+        return { hp: r.maxHp, sp: r.maxSp };
     };
-    const none = (() => { calcCoreFromModel(buildModel({})); return { hp: tok(ITEM_SP_MAXHP_UP), sp: tok(ITEM_SP_MAXSP_UP) }; })();
+    const none = (() => { const r = stat({}); return { hp: r.maxHp, sp: r.maxSp }; })();
 
     it('単体で装備しただけで MaxHP+15%・MaxSP+15%', () => {
         const alone = stat2(false);
@@ -146,10 +159,8 @@ describe('オーバードライブランページ: 限界突破とのセット�
 
 describe('禁断の構築 × (Sユンケア/侵食されたタン) は、英雄マント・サバイバルマントを装備すると発動しない', () => {
     // どちらのセット効果にも「無属性攻撃で受けるダメージ-30%」が含まれる（ITEM_SP_RESIST_ELM_VANITY）
-    const vanityResist = (cards: Record<number, number>, equip: Record<number, number> = {}) => {
-        calcCoreFromModel(buildModel({ cards, equip }));
-        return tok(ITEM_SP_RESIST_ELM_VANITY);
-    };
+    const vanityResist = (cards: Record<number, number>, equip: Record<number, number> = {}) =>
+        stat({ cards, equip }).resistVanity;
     const KINDAN = cardId('禁断の構築');
     const sets = (partner: string) => ({
         [CARD_REGION_ID_BODY]: cardId(partner),
@@ -181,13 +192,10 @@ describe('深層の古王グローザ × 覚醒深淵の王の指輪 は、悠�
     const RING = itemId('覚醒深淵の王の指輪');
     const DEEP = cardId('深層の古王グローザ');
     const YUEN = cardId('悠遠なる天上の都');
-    const atk = (withRing: boolean, withYuen: boolean) => {
-        calcCoreFromModel(buildModel({
-            equip: withRing ? { [EQUIP_REGION_ID_ACCESSORY_1]: RING } : {},
-            cards: { [CARD_REGION_ID_BODY]: DEEP, ...(withYuen ? { [CARD_REGION_ID_ENCHANT_SHOULDER_1]: YUEN } : {}) },
-        }));
-        return tok(ITEM_SP_ATK_PLUS);
-    };
+    const atk = (withRing: boolean, withYuen: boolean) => stat({
+        equip: withRing ? { [EQUIP_REGION_ID_ACCESSORY_1]: RING } : {},
+        cards: { [CARD_REGION_ID_BODY]: DEEP, ...(withYuen ? { [CARD_REGION_ID_ENCHANT_SHOULDER_1]: YUEN } : {}) },
+    }).atkPlus;
 
     it('指輪とのセット効果（BaseLv毎にAtk+1）は、悠遠なる天上の都を足すと止まる', () => {
         const setEffect = (atk(true, false) - atk(false, false)) - (atk(true, true) - atk(false, true));
