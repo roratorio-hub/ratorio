@@ -44,7 +44,10 @@ ALLOWED_KEYS = {
     'at_sp_status_100', 'at_sp_status_110', 'at_sp_status_50',
     'at_transcendence', 'at_equip_location', 'job_restrict',
     'replace',      # 同じ能力で値が違うとき、報告だけでなく書き換える
+    'skill_lv',     # スキル使用可能 / オートスペル発動 で、使用可能にするスキルのLv
 }
+# スキル名とLvで指定する能力（値は使用可能スキル・オートスペルの表のID）
+SKILL_LV_NAMES = ('スキル使用可能', 'スキル使用可能（説明非表示）', 'オートスペル発動', 'オートスペル発動（説明非表示）')
 ENTITY_KEYS = ('item_name', 'card_name', 'item_id', 'card_id')
 TIME_SOURCE_KIND = {'item': 1, 'card': 2}            # ITEM_SP_TIME_OBJ の出所 [[1=item / 2=card, ID]]
 
@@ -293,6 +296,26 @@ def _to_int(cap: dict, key: str) -> int:
         raise PatchError(f'{key} が整数ではありません: {cap[key]!r}')
 
 
+def _encode_skill_lv(cap: dict):
+    """スキル使用可能 / オートスペル発動: スキル名と Lv から、使用可能スキル表（usableskill.dat.js /
+    autospell.dat.js）の ID を引く。条件（job_restrict など）は他の能力と同じ。"""
+    name = cap['name']
+    if 'skill' not in cap or 'skill_lv' not in cap:
+        raise PatchError(f'「{name}」には skill（スキル名）と skill_lv が必要です: {cap}')
+    if 'value' in cap:
+        raise PatchError(f'「{name}」の value は skill と skill_lv から決まります（書かないでください）: {cap}')
+    skill_code = cu.SKILL_CODE.get(cap['skill'])
+    if skill_code is None:
+        raise PatchError(f'スキル「{cap["skill"]}」は skill.dat.js にありません')
+    plain = {k: v for k, v in cap.items() if k in ALLOWED_KEYS}
+    try:
+        code_str, value_str, _ = cu.buildCapabilityRecord(plain).split(',')
+        value = int(value_str)
+    except (ValueError, TypeError):
+        raise PatchError(f'「{cap["skill"]}」Lv{cap["skill_lv"]} は使用可能スキル・オートスペルの表にありません')
+    return int(code_str.rstrip('n')), value, code_str.endswith('n')
+
+
 def encode_cap(cap: dict, skills: SkillTable):
     """YAML の能力1件（スキルは1つに展開済み）→ (能力コード int, 値 int, BigInt か)。"""
     unknown = set(cap) - ALLOWED_KEYS
@@ -301,6 +324,10 @@ def encode_cap(cap: dict, skills: SkillTable):
     name = cap.get('name')
     if name not in cu.CAPABILITY_DICT:
         raise PatchError(f'能力名「{name}」は 発動能力コード.yaml にありません')
+    if 'skill_lv' in cap and name not in SKILL_LV_NAMES:
+        raise PatchError(f'「{name}」に skill_lv は指定できません（{"・".join(SKILL_LV_NAMES)} のみ）')
+    if name in SKILL_LV_NAMES:
+        return _encode_skill_lv(cap)
     if 'value' not in cap:
         raise PatchError(f'「{name}」に value がありません')
     _to_int(cap, 'value')
@@ -642,7 +669,13 @@ def plan_entry(dat: Dat, entry: dict, engine_dir: str | None = None) -> EntryRes
     removal_codes = set()
     cap_edits = []                  # 能力の書き換え・削除（Edit）
     for cap in expand_caps(entry, 'remove'):
-        code, value, _ = encode_cap(cap, dat.skills)
+        if 'code' in cap:
+            # 能力コード表（発動能力コード.yaml）に無い古い能力を、コードのまま取り除く（inspect の「?コードN」）
+            if set(cap) - {'code', 'value'}:
+                raise PatchError(f'remove の code 指定は code と value だけ書けます: {cap}')
+            code, value = _to_int(cap, 'code'), _to_int(cap, 'value')
+        else:
+            code, value, _ = encode_cap(cap, dat.skills)
         if code in removal_codes:
             raise PatchError(f'remove に同じ能力が重複しています: {cap}')
         removal_codes.add(code)

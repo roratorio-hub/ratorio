@@ -115,6 +115,23 @@ class CodecTest(unittest.TestCase):
         code, _ = self.roundtrip({'name': 'スキル消費SP固定値減少', 'skill': 'ワイルドウォーク', 'value': 3})
         self.assertEqual(code, 24291)
 
+    def test_スキル使用可能はスキル名とLvから使用可能スキルのIDを引く(self):
+        cap = {'name': 'スキル使用可能', 'skill': 'エンチャントポイズン', 'skill_lv': 10}
+        self.assertEqual(cp.encode_cap(cap, self.skills), (220, 127, False))
+        job = {**cap, 'job_restrict': 'WARLOCK'}
+        code, value, _ = cp.encode_cap(job, self.skills)
+        self.assertEqual((code % 100000, value), (220, 127))
+        self.assertEqual(cp.decode_code(code, self.skills)['job_restrict'], 'WARLOCK')
+
+    def test_スキル使用可能の指定が足りない_存在しないLvはエラー(self):
+        for bad in ({'name': 'スキル使用可能', 'skill': 'エンチャントポイズン'},
+                    {'name': 'スキル使用可能', 'skill_lv': 10},
+                    {'name': 'スキル使用可能', 'skill': 'エンチャントポイズン', 'skill_lv': 99},
+                    {'name': 'スキル使用可能', 'skill': '存在しないスキル', 'skill_lv': 1},
+                    {'name': 'MAXSP増加', 'value': 1, 'skill_lv': 1}):
+            with self.subTest(cap=bad), self.assertRaises(cp.PatchError):
+                cp.encode_cap(bad, self.skills)
+
     def test_接頭辞つきスキル名は接頭辞なしで引ける(self):
         code, _ = self.roundtrip({'name': 'スキル固定詠唱ミリ秒減少', 'skill': 'フラグメントボルト', 'value': 500})
         self.assertEqual(code, 13000 + 1405)
@@ -257,6 +274,17 @@ class PlanTest(unittest.TestCase):
         entry = {'item_name': 'テストアーマー', 'remove': [{'name': 'プレイヤー耐性', 'value': 7}]}
         _, new = self.apply(make_dat(), [entry])
         self.assertIn('"テスト","",100000000006046,1,0],', new['item'])
+
+    def test_removeは能力コードを直接指定しても取り除ける(self):
+        entry = {'item_name': 'テストアーマー', 'remove': [{'code': 243, 'value': 7}]}
+        results, new = self.apply(make_dat(), [entry])
+        self.assertEqual(len(results[0].removed), 1)
+        self.assertIn('プレイヤー耐性', results[0].removed[0])
+        self.assertIn('"テスト","",100000000006046,1,0],', new['item'])
+        wrong = {'item_name': 'テストアーマー', 'remove': [{'code': 243, 'value': 8}]}
+        results, new = self.apply(make_dat(), [wrong])
+        self.assertEqual(len(results[0].conflicts), 1)
+        self.assertEqual(new['item'], ITEM_TEXT)
 
     def test_removeと追加を同じエントリで行える(self):
         entry = {'item_name': 'テストアーマー', 'remove': [cap('ホークブーメラン', 1, per_lv=10)],

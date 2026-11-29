@@ -1,30 +1,196 @@
 patch_list:
-- card_name: 潜在解放(インペリアルガードXVII)
-  set_with:
-  - {card_name: 豪傑}
-  desc: '[オーバースラッシュ][シールドシューティング][レイディアントスピア][インペリアルクロス][シールドスラム]使用時、一定確率でAP回復量 + 10'
-- card_name: 潜在解放(ウィンドホークXIX)
-  set_with:
-  - {card_name: 豪傑}
-  desc: '[クレッシブボルト][フラグメントボルト]使用時、一定確率でAP回復量 + 10'
-- card_name: 潜在解放(カーディナルXIV)
-  set_with:
-  - {card_name: 豪傑}
-  desc: '[ペティティオ][プニティオ]使用時、一定確率でAP回復量 + 10'
-- card_name: 潜在解放(カーディナルXIX)
-  set_with:
-  - {card_name: 真理の解放}
-  desc: '[アルビトリウム]、[フレーメン]、[ディヴィヌスフロス]、[レックスエクスピアトリクス]使用時、一定確率でAP回復量 + 10'
-- card_name: 潜在解放(バイオロXVIII)
-  set_with:
-  - {card_name: 豪傑}
-  desc: '[メイヘミックソーンズ][ランパントヴァイン]使用時、一定確率でAP回復量 + 10'
-- card_name: 潜在解放(ハイパーノービスXX)
-  set_with:
-  - {card_name: 豪傑}
-  desc: '[ダブルボウリングバッシュ][メガソニックブロー][ハイマグナムブレイク]使用時、一定確率でAP回復量 + 10'
-- item_name: アクエリアスダイアデム
-  set_with:
-  - {card_name: アクエリアス}
+- item_name: 覇王のアミュレット
   capabilities:
-  - {name: 固定詠唱割合減少, value: 50}
+  - name: スキルディレイ減少
+    value: 15
+  - name: 必中
+    value: 25
+  - name: 小・中・大型モンスターへの物理ダメージ増加
+    value: 10
+  - name: 小・中・大型モンスターへの魔法ダメージ増加
+    value: 10
+- item_name: 覇王のアミュレット
+  set_with:
+  - card_name: 悠遠なる天上の都
+  remove:
+  - name: スキルディレイ減少
+    value: 15
+- card_name: 狂信者ヒュリエル
+  remove:
+  - code: 263
+    value: -10
+- card_name: 破損したタナトスの記憶
+  set_with:
+  - card_name: 英雄の凱歌
+  capabilities:
+  - name: 火属性耐性
+    value: 10
+    replace: true
+  - name: 聖属性耐性
+    value: 10
+    replace: true
+- card_name: 暴食の魔王ヴェルゼブブ
+  capabilities:
+  - name: 悪魔形への物理ダメージ増加
+    value: 50
+  - name: 天使形への物理ダメージ増加
+    value: 50
+  - name: 聖属性への物理ダメージ増加
+    value: 50
+  - name: 闇属性への物理ダメージ増加
+    value: 50
+  - name: 無属性への物理ダメージ増加
+    value: 50
+  - name: 無属性への魔法ダメージ増加
+    value: 50
+- card_name: 暴食の魔王ヴェルゼブブ
+  set_with:
+  - card_name: 異境の統轄者
+  desc: 追加で物理・魔法攻撃命中時、一定確率で10秒間、1秒毎にSP + 10%
+- card_name: 呪殺のヒメルメズ
+  capabilities:
+  - name: 不死形への魔法ダメージ増加
+    value: 50
+  - name: 悪魔形への魔法ダメージ増加
+    value: 50
+  - name: 闇属性への魔法ダメージ増加
+    value: 50
+  - name: 不死属性への魔法ダメージ増加
+    value: 50
+  - name: 無属性への物理ダメージ増加
+    value: 50
+  - name: 無属性への魔法ダメージ増加
+    value: 50
+- card_name: 呪殺のヒメルメズ
+  set_with:
+  - card_name: 英雄の凱歌
+  desc: 攻撃命中時、一定確率で敵を瀕死にする
+- card_name: 古王グローザ
+  desc: 物理・魔法攻撃命中時、一定確率で10秒間、[神力]状態になる
+  capabilities:
+  - name: ドラム形への物理ダメージ増加
+    value: 50
+- card_name: 古王グローザ
+  set_with:
+  - card_name: シンソウの王
+  remove:
+  - name: ドラム形への物理ダメージ増加
+    value: 50
+  capabilities:
+  - name: 物理ダメージ増加
+    value: 10
+  - name: スキル使用可能
+    skill: エンチャントポイズン
+    skill_lv: 10
+- card_name: 古王グローザ
+  set_with:
+  - card_name: 悠遠なる天上の都
+  desc: 物理攻撃命中時、一定確率で10秒間、物理攻撃命中時、敵に与えたダメージの1%をHPとして吸収
+- card_name: 古龍ジラント
+  set_with:
+  - card_name: アルカナ
+  remove:
+  - name: スキルダメージ増加
+    value: 50
+    skill: ドラゴニックブレス
+  - name: スキルダメージ増加
+    value: 50
+    skill: ドラゴニックオーラ
+  capabilities:
+  - name: MAXHP増加
+    value: 50
+  - name: スキルダメージ増加
+    skills:
+    - ドラゴニックオーラ
+    - ドラゴニックブレス
+    value: 1
+    per_lv: 5
+- card_name: 傲慢なタナトスの絶望
+  set_with:
+  - card_name: 天地崩壊
+  capabilities:
+  - name: 近距離ダメージ増加
+    value: 15
+  - name: 遠距離ダメージ増加
+    value: 15
+- card_name: 王女メア
+  desc: 絶対にホワイトインプリズン状態にならない<BR>自分に対して使用した[ホワイトインプリズン]にはこの効果は発動しない
+  remove:
+  - name: 魔法ダメージ増加
+    value: 10
+  - name: 火属性魔法ダメージ増加
+    value: 50
+  - name: 水属性魔法ダメージ増加
+    value: 50
+  - name: 風属性魔法ダメージ増加
+    value: 50
+  - name: 地属性魔法ダメージ増加
+    value: 50
+  capabilities:
+  - name: 聖属性魔法ダメージ増加
+    value: 100
+  - name: 聖属性耐性
+    value: 50
+- card_name: 半龍王女メア
+  remove:
+  - name: 固定詠唱ミリ秒減少
+    value: 1000
+  - name: 物理ダメージ増加
+    value: 1
+    per_refine: 1
+  - name: 魔法ダメージ増加
+    value: 1
+    per_refine: 1
+  capabilities:
+  - name: 物理ダメージ増加
+    value: 15
+  - name: 魔法ダメージ増加
+    value: 15
+  - name: 石化耐性
+    value: 100
+  - name: 凍結耐性
+    value: 100
+- card_name: 亜空のストームナイト
+  desc: 物理攻撃命中時、一定確率で20秒間、風属性物理攻撃力 + 30%<br>精錬値が1上がる度に追加で発動率が上昇
+- card_name: 亜空のハティー
+  desc: 物理攻撃命中時、一定確率で20秒間、水属性物理攻撃力 + 30%<br>精錬値が1上がる度に追加で発動率が上昇
+- card_name: 傲慢なタナトスの絶望
+  desc: 物理攻撃命中時、一定確率で20秒間、火属性物理攻撃力 + 30%<br>精錬値が1上がる度に追加で発動率が上昇
+- card_name: 憤怒のギロチンクロスエレメス(MVP)
+  set_with:
+  - card_name: 殺意の怨念
+  desc: 物理攻撃命中時、一定確率で20秒間、毒属性物理攻撃力 + 50%
+- card_name: 憤怒のジェネティックエミュール(MVP)
+  set_with:
+  - card_name: 殺意の怨念
+  desc: 物理攻撃命中時、一定確率で20秒間、火属性物理攻撃力 + 50%
+- card_name: 憤怒のシャドウチェイサーガーティー(MVP)
+  set_with:
+  - card_name: 殺意の怨念
+  desc: 物理攻撃命中時、一定確率で20秒間、毒属性物理攻撃力 + 50%
+- card_name: 憤怒のミンストレルアルフォシオ(MVP)
+  set_with:
+  - card_name: 殺意の怨念
+  desc: 物理攻撃命中時、一定確率で20秒間、風属性物理攻撃力 + 50%
+- card_name: 憤怒のメカニックハワード(MVP)
+  set_with:
+  - card_name: 殺意の怨念
+  desc: 物理攻撃命中時、一定確率で20秒間、地属性物理攻撃力 + 50%
+- card_name: 憤怒のルーンナイトセイレン(MVP)
+  set_with:
+  - card_name: 殺意の怨念
+  desc: 物理攻撃命中時、一定確率で20秒間、聖属性物理攻撃力 + 100%
+- card_name: 憤怒のレンジャーセシル(MVP)
+  set_with:
+  - card_name: 殺意の怨念
+  desc: 物理攻撃命中時、一定確率で20秒間、風属性物理攻撃力 + 50%
+- card_name: 憤怒のロイヤルガードランデル(MVP)
+  set_with:
+  - card_name: 殺意の怨念
+  desc: 物理攻撃命中時、一定確率で20秒間、聖属性物理攻撃力 + 50%
+- card_name: 憤怒の修羅チェン(MVP)
+  set_with:
+  - card_name: 殺意の怨念
+  desc: 物理攻撃命中時、一定確率で20秒間、水属性物理攻撃力 + 50%
+- card_name: 傲慢なタナトス
+  desc: '[テトラボルテックス]で受けるダメージ - 100%'
