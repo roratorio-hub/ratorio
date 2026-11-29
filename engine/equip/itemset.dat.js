@@ -5183,12 +5183,12 @@ export const PetIdToSetIdMap = new Array();
 	CardIdToSetIdMap[3078] = [2696,];
 	w_SE[2697] = [-3081,-3080,-1245,];
 	CardIdToSetIdMap[3080] = [2697,];
-	w_SE[2698] = [5191,5190,-2500,];
-	ItemIdToSetIdMap[5190] = [2698,];
+	w_SE[2698] = [];
+	ItemIdToSetIdMap[5190] = [];
 	// 逆参照のメンテナンス
 	CardIdToSetIdMap[1245] = CardIdToSetIdMap[1245].concat([2652,2657,2658,2663,2664,2665,2671,2672,2673,2674,2676,2685,2686,2690,2694,2697]);
 	CardIdToSetIdMap[1348] = CardIdToSetIdMap[1348].concat([2650,2651,2653,2654,2655,2656,2659,2660,2661,2662,2666,2667,2668,2669,2670,2675,2677,2678,2679,2680,2681,2682,2683,2684,2687,2688,2689,2691,2692,2693,2695,2696]);
-	CardIdToSetIdMap[2500] = [2698,];	// 限界突破
+	CardIdToSetIdMap[2500] = [];	// 限界突破
 	// 2024/05/16 ラグ缶
 	w_SE[2699] = [-3083,-3082,-1348,];
 	CardIdToSetIdMap[3082] = [2699,];
@@ -7689,6 +7689,19 @@ CardIdToSetIdMap[4463] = [3610,];
 	CardIdToSetIdMap[4097] = CardIdToSetIdMap[4097].concat([3888]);
 	CardIdToSetIdMap[4099] = CardIdToSetIdMap[4099].concat([3889]);
 	CardIdToSetIdMap[4564] = CardIdToSetIdMap[4564].concat([3903,3904,3905]);
+	w_SE[3912] = [5924,2787,-4564,-2703,];
+	w_SE[3913] = [5925,2787,-4564,-3740,];
+	w_SE[3914] = [5924,436,-4564,-2703,];
+	w_SE[3915] = [5925,436,-4564,-3740,];
+	w_SE[3916] = [5926,4345,-1256,-2643,];
+	ItemIdToSetIdMap[436] = ItemIdToSetIdMap[436].concat([3914,3915]);
+	ItemIdToSetIdMap[2787] = ItemIdToSetIdMap[2787].concat([3912,3913]);
+	ItemIdToSetIdMap[4345] = ItemIdToSetIdMap[4345].concat([3916]);
+	CardIdToSetIdMap[1256] = CardIdToSetIdMap[1256].concat([3916]);
+	CardIdToSetIdMap[2643] = CardIdToSetIdMap[2643].concat([3916]);
+	CardIdToSetIdMap[2703] = CardIdToSetIdMap[2703].concat([3912,3914]);
+	CardIdToSetIdMap[3740] = CardIdToSetIdMap[3740].concat([3913,3915]);
+	CardIdToSetIdMap[4564] = CardIdToSetIdMap[4564].concat([3912,3913,3914,3915]);
 	// <<< INSERT NEW DATA ABOVE THIS LINE >>>
 
 	// itemset はセーブデータに書き出されないので
