@@ -19,7 +19,7 @@ item_name / item_id ならアイテム側に効果レコードを作る。
 （各行の先頭にタブ1つ）のマーカー直前へ挿入する。
 
 - 同じ組み合わせのセットが既にあるとエラー（二重登録しない）
-- 時限発動効果（time_effects）は未対応（card-add を使う）
+- 時限発動効果（time_effects）は card-add と同じ書式で書ける（`output_timeitem.dat.js` に出る。効果レコードは共有しない）
 - 1件でもエラーがあれば何も書き出さない
 """
 
@@ -34,13 +34,14 @@ from dataclasses import dataclass, field
 import yaml
 
 import capability_patch as cp
+from craft_util import buildTimeItemRecord
 from set_effect_merge import KIND_CARD, KIND_ITEM, effectPayload, loadReusableEffects
 from set_util import buildPartnerMapLines, groupSetList, loadExistingSetMapKeys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_YAML = os.path.join(SCRIPT_DIR, 'セット追加.yaml')
 
-SET_KEYS = {'set', 'entity_list', 'entity_list_any', 'separate', 'desc', 'capabilities'}
+SET_KEYS = {'set', 'entity_list', 'entity_list_any', 'separate', 'desc', 'capabilities', 'time_effects'}
 
 
 @dataclass
@@ -55,6 +56,7 @@ class Output:
     card_lines: list = field(default_factory=list)
     item_lines: list = field(default_factory=list)
     itemset_lines: list = field(default_factory=list)
+    timeitem_lines: list = field(default_factory=list)
     summary: list = field(default_factory=list)
 
 
@@ -83,6 +85,7 @@ def plan_additions(ctx: Context, entries: list) -> Output:
     card_id = max(dat.by_id['card'], default=0)
     item_id = max(dat.by_id['item'], default=0)
     set_id = _max_assigned_set_id(ctx.itemset_text)
+    time_id = max((r.id for r in dat.recs['time']), default=0)
     defined_items, defined_cards = loadExistingSetMapKeys(ctx.itemset_text)
     existing = {tuple(sorted([s.base] + s.partners)): s for s in dat.sets}
     reusable = dict(ctx.reusable)
@@ -101,15 +104,13 @@ def plan_additions(ctx: Context, entries: list) -> Output:
             raise cp.PatchError(f'{entry[owner_keys[0]]}: set_list がありません')
         for s in set_list:
             unknown = set(s) - SET_KEYS
-            if 'time_effects' in unknown:
-                raise cp.PatchError('time_effects は未対応です（card-add / item-add を使ってください）')
             if unknown:
                 raise cp.PatchError(f'set_list の未対応のキー {sorted(unknown)}')
 
         for set_info, conditions in groupSetList(set_list):
             desc = _check_text(set_info.get('desc'), '説明文')
             payload = effectPayload(kind, desc, _capability_records(dat, set_info.get('capabilities') or []))
-            can_reuse = not set_info.get('separate')
+            can_reuse = not set_info.get('separate') and not set_info.get('time_effects')
             effect_id = reusable.get((kind, payload)) if can_reuse else None
             if effect_id is None:
                 if kind == KIND_ITEM:
@@ -123,6 +124,10 @@ def plan_additions(ctx: Context, entries: list) -> Output:
                 if can_reuse:
                     reusable[(kind, payload)] = effect_id
             effect_signed = effect_id if kind == KIND_ITEM else -effect_id
+            for time_effect in set_info.get('time_effects') or []:
+                time_id += 1
+                out.timeitem_lines.extend(buildTimeItemRecord(
+                    time_id, 1 if kind == KIND_ITEM else 2, effect_id, time_effect))
 
             for entity_list in conditions:
                 if not entity_list:
@@ -177,19 +182,20 @@ def main(argv=None) -> int:
         return 2
     for line in out.summary:
         print('  + ' + line)
-    print(f'--- セット {len(out.summary)}件、card効果 {len(out.card_lines)}件、item効果 {len(out.item_lines)}件 ---')
+    print(f'--- セット {len(out.summary)}件、card効果 {len(out.card_lines)}件、item効果 {len(out.item_lines)}件、'
+          f'時限効果 {sum(1 for l in out.timeitem_lines if l.startswith("ITEM_SP_TIME_OBJ["))}件 ---')
     if args.dry_run:
         for title, lines in (('card.dat.js', out.card_lines), ('item.dat.js', out.item_lines),
-                             ('itemset.dat.js', out.itemset_lines)):
+                             ('itemset.dat.js', out.itemset_lines), ('timeitem.dat.js', out.timeitem_lines)):
             print(f'\n--- {title} ---')
             print('\n'.join(lines))
         print('\n(--dry-run: 書き出しなし)')
         return 0
     for name, lines in (('output_card.dat.js', out.card_lines), ('output_item.dat.js', out.item_lines),
-                        ('output_itemset.dat.js', out.itemset_lines)):
+                        ('output_itemset.dat.js', out.itemset_lines), ('output_timeitem.dat.js', out.timeitem_lines)):
         with open(os.path.join(args.out_dir, name), 'w', encoding='utf-8') as f:
             f.write('\n'.join(lines))
-    print(f'書き出し: {args.out_dir} の output_card / output_item / output_itemset .dat.js（dat.js 本体は変更していません）')
+    print(f'書き出し: {args.out_dir} の output_card / output_item / output_itemset / output_timeitem .dat.js（dat.js 本体は変更していません）')
     return 0
 
 

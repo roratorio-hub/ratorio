@@ -10,7 +10,7 @@ AもBも登録済みなので、レコード自体は作らず、**セット効�
 - 同じ組み合わせのセットが既にあるとエラーです（二重に登録しません）  
 - 1件でもエラーがあれば、何も書き出しません  
 - `dat.js` 本体は変更しません。`output_*.dat.js` を書き出すので、`/card-add` `/item-add` の Step 7 と同じ要領でマーカー直前に挿入してください  
-- 時限発動効果（`time_effects`）は未対応です  
+- 時限発動効果（`time_effects`）は card-add と同じ書式で書けます（`output_timeitem.dat.js` に出ます。効果レコードは共有しません）  
 
 ## 使い方  
 
@@ -38,7 +38,7 @@ set_add_list:
 
 ```
 python3 set_add.py --dry-run     # 何が足されるかだけ見る（出力する行も表示）
-python3 set_add.py               # output_card.dat.js / output_item.dat.js / output_itemset.dat.js を書き出す
+python3 set_add.py               # output_card / output_item / output_itemset / output_timeitem .dat.js を書き出す
 ```
 
 挿入したあとは `python3 itemset_checker.py`（今回のセットIDが出ないこと）と  

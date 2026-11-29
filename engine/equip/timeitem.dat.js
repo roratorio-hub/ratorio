@@ -781,6 +781,8 @@ ITEM_SP_TIME_OBJ[369] = [369,"潜在解放(ナイトウォッチXXIII)","20秒�
 ITEM_SP_TIME_OBJ_SORT.push(369);
 ITEM_SP_TIME_OBJ[370] = [370,"潜在解放(ハイパーノービスXXVII)","20秒間、[ダブルボウリングバッシュ]、[ハイマグナムブレイク]の消費SP -79、[メガソニックブロー]の消費SP -59",[[2,4638]],24235,79,24423,79,24236,59,0];
 ITEM_SP_TIME_OBJ_SORT.push(370);
+ITEM_SP_TIME_OBJ[371] = [371,"半龍王女メア＋悠遠なる天上の都","10秒間、固定詠唱時間 -100%",[[2,4716]],382,100,0];
+ITEM_SP_TIME_OBJ_SORT.push(371);
 // <<< INSERT NEW DATA ABOVE THIS LINE >>>
 
 /**

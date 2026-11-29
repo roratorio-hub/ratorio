@@ -142,10 +142,26 @@ class PlanTest(unittest.TestCase):
         with self.assertRaisesRegex(cp.PatchError, '重複'):
             sa.plan_additions(make_ctx(), [e])
 
-    def test_時限効果は未対応でエラー(self):
-        e = entry({'card_name': 'カードB'}, {**cond(card_name='エンチャントA'), 'time_effects': [{'const_name': 'X'}]})
-        with self.assertRaisesRegex(cp.PatchError, 'time_effects'):
-            sa.plan_additions(make_ctx(), [e])
+    def test_時限効果は効果レコードを共有せず時限効果のレコードも作る(self):
+        te = [{'name': '時限テスト', 'explain': '10秒間、固定詠唱時間 -100%',
+               'capabilities': [{'name': '固定詠唱割合減少', 'value': 100}]}]
+        out = sa.plan_additions(make_ctx(), [
+            entry({'card_name': 'カードB'}, {**cond(card_name='エンチャントA'), 'time_effects': te}),
+            entry({'card_name': 'カードC'}, {**cond(card_name='エンチャントA'), 'time_effects': te}),
+        ])
+        self.assertEqual(len(out.card_lines), 2)
+        self.assertEqual(out.timeitem_lines, [
+            'ITEM_SP_TIME_OBJ[8] = [8,"時限テスト","10秒間、固定詠唱時間 -100%",[[2,16]],382,100,0];',
+            'ITEM_SP_TIME_OBJ_SORT.push(8);',
+            'ITEM_SP_TIME_OBJ[9] = [9,"時限テスト","10秒間、固定詠唱時間 -100%",[[2,17]],382,100,0];',
+            'ITEM_SP_TIME_OBJ_SORT.push(9);',
+        ])
+
+    def test_アイテムが本体の時限効果の出所はアイテム(self):
+        te = [{'name': '時限', 'explain': '説明'}]
+        out = sa.plan_additions(make_ctx(), [entry({'item_name': 'もう一つの防具'},
+                                                   {**cond(card_name='エンチャントA'), 'time_effects': te})])
+        self.assertIn('[[1,103]]', out.timeitem_lines[0])
 
     def test_存在しない名前やあいまいな名前はエラー(self):
         for bad in (entry({'card_name': '無い'}, cond(card_name='エンチャントA')),
@@ -209,6 +225,7 @@ class CommandTest(unittest.TestCase):
         self.assertEqual(self.read('output_card.dat.js'), 'CardObjNew[16] = [16,100,0,"","",15,15,0];')
         self.assertIn('w_SE[3] = [-16,-11,-10,];', self.read('output_itemset.dat.js'))
         self.assertEqual(self.read('output_item.dat.js'), '')
+        self.assertEqual(self.read('output_timeitem.dat.js'), '')
         with open(os.path.join(self.tmp.name, 'equip/card.dat.js'), encoding='utf-8') as f:
             self.assertEqual(f.read(), CARD_TEXT)
 
