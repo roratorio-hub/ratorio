@@ -162,3 +162,24 @@ describe('異境の統轄者の基本効果（Atk+50・Matk+50）', () => {
         }
     });
 });
+
+describe('[シャドウ] シーズナルイヤリング/ペンダント（シェイド グループ6）', () => {
+    // 既存のグループ（イヤリング=グループ5、ペンダント=グループ4）を残したまま、グループ6が加わる
+    const cases = [
+        { name: '[シャドウ] シーズナルイヤリング', oldGroup: 'シェイド(グループ5)', oldCandidate: '厄災の魔将' },
+        { name: '[シャドウ] シーズナルペンダント', oldGroup: 'シェイド(グループ4)', oldCandidate: '英雄の凱歌' },
+    ];
+
+    it.each(cases)('$name: 第4に Str+3〜Luk+3 と異境の統轄者（精錬8以上）が加わり、既存の候補も残る', ({ name, oldCandidate }) => {
+        const slot4 = enchantsOf(name)[4];
+        const ids = cardIds(slot4);
+        expect(ids).toEqual(expect.arrayContaining(names('Str+3', 'Agi+3', 'Vit+3', 'Int+3', 'Dex+3', 'Luk+3', '異境の統轄者', oldCandidate)));
+        expect(refines(slot4).has(8)).toBe(true);
+    });
+
+    it.each(cases)('$name: 選択肢のグループ名は既存のグループと「シェイド(グループ6)」が並ぶ', ({ name, oldGroup }) => {
+        const manager = g_constDataManager.GetDataManger(CONST_DATA_KIND_ENCHANT_LIST);
+        const groupNames = manager.GetEnchListIdArrayByItemId(findItemId(name)).map((id: number) => manager.sourceArray[id][4][0][0]);
+        expect(groupNames).toEqual(expect.arrayContaining([oldGroup, 'シェイド(グループ6)']));
+    });
+});

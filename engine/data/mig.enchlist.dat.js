@@ -1312,7 +1312,7 @@ export const MIG_ENCH_LIST_ID_SHINENTAIBUKI_UPGRADE = 470;
 	g_constDataManager.enchListDataManager.reverseResolveArrayItemId[5379] = [846,840,842,960];
 	g_constDataManager.enchListDataManager.reverseResolveArrayItemId[5380] = [846,840,843];
 	g_constDataManager.enchListDataManager.reverseResolveArrayItemId[5381] = [846,840,844];
-	g_constDataManager.enchListDataManager.reverseResolveArrayItemId[5382] = [846,840,845,960];
+	g_constDataManager.enchListDataManager.reverseResolveArrayItemId[5382] = [846,840,845,960,974];
 	// --- 2025-12-06 ---
 	g_constDataManager.enchListDataManager.sourceArray[847] = [847,-1,0,0,[["ベテラン遺跡細工師","ベテラン遺跡細工師"]],[],[[[174,[50,[5479,]]],,[[[178,[27,[4]]],,[[[187,[59,0],[60,4]],,[[[186,[51,[1975,2043,2005,1813,2028,2437,2668,1678,]]],,[]]]]]],[[178,[27,[3]]],,[[[187,[59,0],[60,4]],,[[[186,[51,[3519,1594,]]],,[]]]]]],]]],[]];
 	g_constDataManager.enchListDataManager.sourceArray[848] = [848,-1,0,0,[["ベテラン遺跡細工師","ベテラン遺跡細工師"]],[],[[[174,[50,[5481,]]],,[[[178,[27,[4]]],,[[[187,[59,0],[60,4]],,[[[186,[51,[1975,2005,1813,2028,2043,2311,2437,2668,1678,]]],,[]]]]]],]]],[]];
@@ -1701,7 +1701,7 @@ export const MIG_ENCH_LIST_ID_SHINENTAIBUKI_UPGRADE = 470;
 	g_constDataManager.enchListDataManager.sourceArray[946] = [946,-1,0,0,[["シェイド(グループ4)","シェイド(グループ4)"]],[],[[[174,[50,[5378,5383,]]],,[[[178,[27,[4]]],,[[[187,[59,8],[60,4]],,[[[186,[51,[556,518,563,521,524,572,1975,]]],,[]]]]]],]]],[]];
 	g_constDataManager.enchListDataManager.sourceArray[947] = [947,-1,0,0,[["エンチャントマシーン(グループ10)","エンチャントマシーン(グループ10)"]],[],[[[174,[50,[5787,5788,]]],,[[[178,[27,[4]]],,[[[187,[59,8],[60,4]],,[[[186,[51,[556,518,563,521,524,572,1975,]]],,[]]]]]],]]],[]];
 	g_constDataManager.enchListDataManager.reverseResolveArrayItemId[5378] = [846,840,841,946];
-	g_constDataManager.enchListDataManager.reverseResolveArrayItemId[5383] = [846,840,845,946];
+	g_constDataManager.enchListDataManager.reverseResolveArrayItemId[5383] = [846,840,845,946,974];
 	g_constDataManager.enchListDataManager.reverseResolveArrayItemId[5769] = [924,945];
 	g_constDataManager.enchListDataManager.reverseResolveArrayItemId[5770] = [924,945];
 	g_constDataManager.enchListDataManager.reverseResolveArrayItemId[5771] = [924,945];
@@ -1811,6 +1811,7 @@ export const MIG_ENCH_LIST_ID_SHINENTAIBUKI_UPGRADE = 470;
 	g_constDataManager.enchListDataManager.reverseResolveArrayItemId[5920] = [970,971];
 	g_constDataManager.enchListDataManager.reverseResolveArrayItemId[5922] = [973];
 	g_constDataManager.enchListDataManager.reverseResolveArrayItemId[5923] = [973];
+	g_constDataManager.enchListDataManager.sourceArray[974] = [974,-1,0,0,[["シェイド(グループ6)","シェイド(グループ6)"]],[],[[[174,[50,[5382,5383,]]],,[[[178,[27,[4]]],,[[[187,[59,8],[60,4]],,[[[186,[51,[556,518,563,521,524,572,2311,]]],,[]]]]]],]]],[]];
 	// <<< INSERT NEW DATA ABOVE THIS LINE >>>
 
 	// enchant はセーブデータに書き出されないので
