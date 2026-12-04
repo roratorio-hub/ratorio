@@ -201,10 +201,6 @@ export const skills = [
 				ratio += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				// ベースレベル補正
 				ratio = Math.floor(ratio * n_A_BaseLV / 100);
-				// タイガーハーモニー状態の場合、与えるダメージ + 50%
-				if (UsedSkillSearch(SKILL_ID_TIGER_HARMONY) > 0) {
-					ratio = Math.floor(ratio * 1.5);
-				}
 				return ratio;				
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {
@@ -413,10 +409,6 @@ export const skills = [
 				ratio += 5 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);
 				// ベースレベル補正
 				ratio = Math.floor(ratio * n_A_BaseLV / 100);
-				// ディアーハーモニー状態の場合、与えるダメージ + 50%
-				if (UsedSkillSearch(SKILL_ID_DEER_HARMONY) > 0) {
-					ratio = Math.floor(ratio * 1.5);
-				}
 				return ratio;
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {
@@ -636,10 +628,6 @@ export const skills = [
 				ratio += 15 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
 				ratio += 75 * spirit_mastery_lv;	// TODO: 2026-12-01 係数未調査（公式: スピリットマスタリーの影響は増加）
 				ratio = Math.floor(ratio * n_A_BaseLV / 100);
-				// タイガーハーモニー状態の場合、与えるダメージ + 50%
-				if (UsedSkillSearch(SKILL_ID_TIGER_HARMONY) > 0) {
-					ratio = Math.floor(ratio * 1.5);
-				}
 				return ratio;
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
@@ -691,10 +679,6 @@ export const skills = [
 				ratio += 30 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);	// Spl係数未検証
 				ratio += 180 * spirit_mastery_lv;	// 修練係数未検証
 				ratio = Math.floor(ratio * n_A_BaseLV / 100);
-				// ディアーハーモニー状態の場合、与えるダメージ + 50%
-				if (UsedSkillSearch(SKILL_ID_DEER_HARMONY) > 0) {
-					ratio = Math.floor(ratio * 1.5);
-				}
 				return ratio;
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP

@@ -71,7 +71,8 @@ import {
     SKILL_ID_SOUL_VULKUN_STRIKE, SKILL_ID_SOUND_BLEND, SKILL_ID_SPELL_FIST, SKILL_ID_STASIS, SKILL_ID_STORM_GUST,
     SKILL_ID_STRIKING, SKILL_ID_TAMASHINO_SHUKAKU, SKILL_ID_TELECHINESIS_INSTENCE, SKILL_ID_TETRA_BOLTEX,
     SKILL_ID_THUNDER_STORM, SKILL_ID_TSURARAOTOSHI, SKILL_ID_VIOLENT_QUAKE, SKILL_ID_WATER_BALL,
-    SKILL_ID_ZYUTSUSHIKI_KAIHO
+    SKILL_ID_ZYUTSUSHIKI_KAIHO,
+    SKILL_ID_DEER_CANON, SKILL_ID_DEER_HARMONY, SKILL_ID_HYUN_ROK_SPIRIT_POWER
 } from "../skill/skill.dat.js";
 import { CBattleCalcInfo } from "./CBattleCalcInfo.js";
 import { GetLowerJobSeriesID, IsSameJobClass } from "../data/mig.job.h.js";
@@ -1216,6 +1217,15 @@ export function GetMagicalSkillDamageRatioChange(battleCalcInfo, charaData, spec
 	//----------------------------------------------------------------
 	if (n_A_ActiveSkill == SKILL_ID_SOUND_BLEND) {
 		if (UsedSkillSearch(SKILL_ID_MYSTIC_SYMPHONY) > 0) {
+			wX += 50;
+		}
+	}
+
+	//----------------------------------------------------------------
+	// 「ディアーハーモニー」の、「ディアーキャノン」「ディアースピリットパワー」強化
+	//----------------------------------------------------------------
+	if (n_A_ActiveSkill == SKILL_ID_DEER_CANON || n_A_ActiveSkill == SKILL_ID_HYUN_ROK_SPIRIT_POWER) {
+		if (UsedSkillSearch(SKILL_ID_DEER_HARMONY) > 0) {
 			wX += 50;
 		}
 	}
