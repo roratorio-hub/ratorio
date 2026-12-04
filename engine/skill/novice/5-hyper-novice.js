@@ -266,7 +266,7 @@ export const skills = [
 				// 基本倍率
 				const sentogaku_lv = Math.max(LearnedSkillSearch(SKILL_ID_DOKUGAKU_SENTOGAKU), UsedSkillSearch(SKILL_ID_DOKUGAKU_SENTOGAKU));
 				const braking_limit_lv = UsedSkillSearch(SKILL_ID_BREAKING_LIMIT_STATE);
-				let ratio = 1350 + 50 * skillLv;																			// 基礎倍率
+				let ratio = [0, 1600, 1650, 1700, 1750, 1800, 1900, 1950, 2000, 2050, 2100][skillLv];																			// 基礎倍率
 				ratio += 3 * skillLv * sentogaku_lv;		// 習得済みスキル条件
 				ratio += 2 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// 特性ステータス補正
 				ratio *= n_A_BaseLV / 100;	// BaseLv補正
@@ -312,7 +312,7 @@ export const skills = [
 				const sentogaku = Math.max(LearnedSkillSearch(SKILL_ID_DOKUGAKU_SENTOGAKU), UsedSkillSearch(SKILL_ID_DOKUGAKU_SENTOGAKU));
 				const breaking_limit_lv = UsedSkillSearch(SKILL_ID_BREAKING_LIMIT_STATE);
 				const state_enemy_hp_half = option.GetOptionValue(0) === 1; // 敵の残りHPが半分以下
-				let ratio = 4500 + 100 * skillLv;												// 基礎倍率
+				let ratio = [0, 4650, 4850, 5000, 5200, 5400, 5550, 5750, 5950, 6100, 6300][skillLv];												// 基礎倍率
 				ratio += 5 * skillLv * sentogaku;		// 習得済みスキル条件
 				ratio += 4 * GetTotalSpecStatus(MIG_PARAM_ID_POW);									// 特性ステータス補正
 				ratio *= n_A_BaseLV / 100;															// BaseLv補正
@@ -548,13 +548,13 @@ export const skills = [
 				let madogaku = Math.max(LearnedSkillSearch(SKILL_ID_DOKUGAKU_MADOGAKU), UsedSkillSearch(SKILL_ID_DOKUGAKU_MADOGAKU));
 				if (option.GetOptionValue(0) === 0) {
 					// 初撃ダメージ計算が指定された場合 (独学補正は掛からない)
-					ratio = 850 + 50 * skillLv;											// 基礎倍率
+					ratio = [0, 1100, 1150, 1200, 1200, 1250, 1300, 1300, 1350, 1350, 1400][skillLv];											// 基礎倍率
 					ratio += 4 * skillLv * madogaku;										// 習得済みスキル条件
 					ratio += 5 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);						// 特性ステータス補正
 					ratio = Math.floor(ratio * n_A_BaseLV / 100);
 				} else {
 					// 基本倍率
-					ratio = 400 + 10 * skillLv;											// 基礎倍率
+					ratio = 700 + 50 * skillLv;											// 基礎倍率
 					ratio += 2 * skillLv * madogaku;										// 習得済みスキル条件
 					ratio += 2 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);						// 特性ステータス補正
 					ratio = Math.floor(ratio * n_A_BaseLV / 100);
@@ -761,7 +761,7 @@ export const skills = [
 		// 参照 https://siarodiary.blog.fc2.com/blog-entry-956.html
 		// SKILL_ID_HIGH_MAGNUM_BREAK
 		defineSkill(SKILL_ID_HIGH_MAGNUM_BREAK, function() {
-			this.name = "ハイマグナムブレイク";
+			this.name = "(×)ハイマグナムブレイク";
 			this.kana = "ハイマクナムフレイク";
 			this.maxLv = 10;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -770,9 +770,9 @@ export const skills = [
 			this.Power = function(skillLv, charaData, option) {       // スキル倍率
 				let ratio = 0;
 				const sentogaku_lv = Math.max(LearnedSkillSearch(SKILL_ID_DOKUGAKU_SENTOGAKU), UsedSkillSearch(SKILL_ID_DOKUGAKU_SENTOGAKU));
-				ratio += 1500 + 225 * skillLv;
-				ratio += 225 * sentogaku_lv;
-				ratio += 20 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+				ratio += [0, 4450, 4700, 4950, 5250, 5500, 5750, 6000, 6300, 6550, 6800][skillLv];
+				ratio += 225 * sentogaku_lv;	// TODO: 2026-12-01 係数未調査（公式: 独学 -戦闘学-の影響は増加）
+				ratio += 20 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
 				return Math.floor(ratio * n_A_BaseLV / 100);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP

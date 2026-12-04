@@ -6,6 +6,7 @@ import { RACE_ID_DEMON, RACE_ID_HUMAN, RACE_ID_UNDEAD } from '@engine/const/Enum
 // 特性ステータス係数・「○○の習得Lv」係数は公式非公開のため従来値のまま TODO を付けてある。
 // そのため Power は、特性ステータス0・習得Lv0・BaseLv100 のときに公式の「攻撃力」と一致することを検証する
 // （係数を実測値で埋めたあとも、この条件では同じ値になる）。
+// 2026-12-01 の調整で攻撃力が変わったスキルは skill-renewal-2026-12.test.ts で検証する。
 
 let sm: any;
 let S: any;
@@ -58,9 +59,9 @@ type Expect = {
 // [公式スキルコード, 最大Lv, 公式の値]
 const TABLE: [string, number, Expect][] = [
     ['DK_SERVANT_W_SIGN', 5, { sp: same(5, 60), ap: same(5, 0), fixed: same(5, 0), vary: same(5, 0), delay: range(5, (l) => 500 * l), cool: same(5, 500), life: range(5, (l) => 3500 + 500 * l), power: range(5, (l) => 1200 + 1200 * l) }],
-    ['DK_SERVANT_W_PHANTOM', 5, { sp: same(5, 190), ap: same(5, 0), fixed: same(5, 0), vary: range(5, (l) => 1000 + 200 * l), delay: range(5, (l) => 1000 * l), cool: same(5, 2000), power: range(5, (l) => 800 + 800 * l) }],
+    ['DK_SERVANT_W_PHANTOM', 5, { sp: same(5, 190), ap: same(5, 0), fixed: same(5, 0), vary: range(5, (l) => 1000 + 200 * l), delay: range(5, (l) => 1000 * l), cool: same(5, 2000) }],
     ['DK_VIGOR', 10, { sp: same(10, 320), ap: range(10, (l) => 20 + 3 * l), fixed: same(10, 0), vary: same(10, 0), delay: same(10, 3000), cool: same(10, 500), life: same(10, 120000) }],
-    ['DK_SERVANT_W_DEMOL', 5, { sp: same(5, 190), ap: same(5, 0), fixed: same(5, 0), vary: same(5, 0), delay: range(5, (l) => 1000 * l), cool: same(5, 500), power: range(5, (l) => 800 + 800 * l) }],
+    ['DK_SERVANT_W_DEMOL', 5, { sp: same(5, 190), ap: same(5, 0), fixed: same(5, 0), vary: same(5, 0), delay: range(5, (l) => 1000 * l), cool: same(5, 500) }],
     ['IG_IMPERIAL_PRESSURE', 5, { sp: same(5, 350), ap: same(5, 0), fixed: same(5, 500), vary: range(5, (l) => 5500 + 800 * l), delay: same(5, 5000), cool: same(5, 500), power: range(5, (l) => 1100 * l) }],
     ['AG_DEADLY_PROJECTION', 5, { sp: same(5, 160), ap: same(5, 0), fixed: same(5, 500), vary: same(5, 2000), delay: same(5, 3000), cool: same(5, 3000), life: range(5, (l) => 5000 + 1000 * l), power: range(5, (l) => 2000 + 500 * l) }],
     ['AG_TWOHANDSTAFF', 10, { sp: same(10, 0), ap: same(10, 0), fixed: same(10, 0), vary: same(10, 0), delay: same(10, 0), cool: same(10, 0) }],
@@ -84,7 +85,7 @@ const TABLE: [string, number, Expect][] = [
     ['SOA_TALISMAN_OF_RED_PHOENIX', 5, { sp: same(5, 360), ap: same(5, 0), fixed: same(5, 500), vary: range(5, (l) => -500 + 1400 * l), delay: same(5, 4000), cool: same(5, 500), life: same(5, 10000), power: range(5, (l) => 10600 + 1200 * l) }],
     ['SOA_TALISMAN_OF_FOUR_BEARING_GOD', 5, { sp: same(5, 300), ap: same(5, 0), fixed: same(5, 500), vary: range(5, (l) => -500 + 1400 * l), delay: same(5, 4000), cool: same(5, 500), power: range(5, (l) => 1400 + 150 * l) }],
     ['SOA_SOUL_OF_HEAVEN_AND_EARTH', 10, { sp: same(10, 680), ap: range(10, (l) => 20 + 3 * l), fixed: range(10, (l) => 500 + 100 * l), vary: same(10, 0), delay: same(10, 3000), cool: same(10, 10000), life: same(10, 60000) }],
-    ['SS_KAGEGISSEN', 10, { sp: same(10, 190), ap: same(10, 0), fixed: same(10, 0), vary: same(10, 0), delay: range(10, (l) => 500 * l), cool: same(10, 500), power: range(10, (l) => 2500 + 100 * l) }],
+    ['SS_KAGEGISSEN', 10, { sp: same(10, 190), ap: same(10, 0), fixed: same(10, 0), vary: same(10, 0), delay: range(10, (l) => 500 * l), cool: same(10, 500) }],
     ['NW_HIDDEN_CARD', 10, { sp: same(10, 360), ap: range(10, (l) => 20 + 3 * l), fixed: same(10, 1000), vary: same(10, 0), delay: same(10, 500), cool: same(10, 500), life: same(10, 120000) }],
     ['AT_NATURE_HARMONY', 5, { sp: same(5, 320), ap: range(5, (l) => 20 + 6 * l), fixed: same(5, 1000), vary: same(5, 0), delay: same(5, 500), cool: same(5, 500), life: same(5, 120000) }],
     ['HN_JUPITEL_THUNDER_STORM', 10, { sp: same(10, 80), ap: same(10, 0), fixed: same(10, 500), vary: range(10, (l) => -500 + 700 * l), delay: range(10, (l) => 400 * l), cool: same(10, 500), power: range(10, (l) => 3650 + 200 * l) }],

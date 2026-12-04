@@ -79,7 +79,7 @@ export const skills = [
 		// 参照 https://siarodiary.blog.fc2.com/blog-entry-980.html
 		// SKILL_ID_KAGE_ISSEN
 		defineSkill(SKILL_ID_KAGE_ISSEN, function() {
-			this.name = "影一閃";
+			this.name = "(×)影一閃";
 			this.kana = "カケイツセン";
 			this.maxLv = 10;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -91,8 +91,8 @@ export const skills = [
 				// 影の舞の習得Lv
 				const kage_no_mai_lv = Math.max(LearnedSkillSearch(SKILL_ID_KAGE_NO_MAI), option.GetOptionValue(0));
 				// ダメージ倍率
-				ratio = 2500 + 100 * skillLv;				// 基礎倍率
-				ratio += 20 * skillLv * kage_no_mai_lv;
+				ratio = 3100 + 100 * skillLv;				// 基礎倍率
+				ratio += 20 * skillLv * kage_no_mai_lv;	// TODO: 2026-12-01 係数未調査（公式: 影の舞の影響は増加）
 				ratio += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				return Math.floor(ratio * n_A_BaseLV / 100);		// BaseLv補正
 			}
@@ -675,7 +675,7 @@ export const skills = [
 				let ratio = 0;
 				if (parentSkillId == undefined) {
 					// 初撃
-					ratio = 27000;
+					ratio = 30000;
 				} else {
 					// 追撃 
 					ratio = 17000;
@@ -1117,7 +1117,7 @@ export const skills = [
 		// 参照 https://siarodiary.blog.fc2.com/blog-entry-957.html
 		// SKILL_ID_KAGE_GEKIRYU
 		defineSkill(SKILL_ID_KAGE_GEKIRYU, function() {
-			this.name = "影激流";
+			this.name = "(×)影激流";
 			this.kana = "カケケキリユウ";
 			this.maxLv = 10;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -1128,13 +1128,13 @@ export const skills = [
 				const kage_no_mai_lv = Math.max(LearnedSkillSearch(SKILL_ID_KAGE_NO_MAI), UsedSkillSearch(SKILL_ID_KAGE_NO_MAI));
 				// 影満ち状態の場合はより大きなダメージを与える
 				if (UsedSkillSearch(SKILL_ID_KAGE_MICHI) > 0) {
-					ratio += 1000 + 600 * skillLv;
-					ratio += 35 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+					ratio += [0, 4850, 5150, 5400, 5700, 6000, 6250, 6550, 6850, 7100, 7400][skillLv];
+					ratio += 35 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: 影満ち状態のPowはLv7以下で減少・Lv9以上で増加）
 				} else {
-					ratio += 800 + 480 * skillLv;
-					ratio += 28 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+					ratio += [0, 4400, 4650, 4950, 5250, 5500, 5800, 6050, 6350, 6600, 6900][skillLv];
+					ratio += 28 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: 非影満ち状態のPowは減少）
 				}
-				ratio += 350 * kage_no_mai_lv;
+				ratio += 350 * kage_no_mai_lv;	// TODO: 2026-12-01 係数未調査（公式: 影の舞の影響は増加）
 				return Math.floor(ratio * n_A_BaseLV / 100);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
