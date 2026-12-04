@@ -3315,6 +3315,7 @@ function RenderCalcResults(battleCalcResultAll, attackMethodConfArray, w_BONUS) 
 	HtmlRemoveAllChild(objTd);
 
 	// 状況に応じて追加
+	// この注意書きの文言は tests/helpers/objid-snapshot.ts の UNMEASURED_NOTICE と一致させること
 	if (g_skillManager.GetSkillName(attackMethodConfArray[0].GetSkillId()).indexOf("(×)") == 0) {
 		objSpan = HtmlCreateElement("span", objTd);
 		objSpan.setAttribute("class", "CSSCLS_GENERAL_COLOR_RED");
