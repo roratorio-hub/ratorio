@@ -1363,7 +1363,7 @@ export const w_SE = [
 		[-1640,-1381,-1639],
 		[],
 		[4033,4032,-1303],
-		[-1255,-1254,-1303],
+		[],
 		[4036,4035,-1245],
 		[4040,4039,3708],
 		[4041,4039,3724],
@@ -1425,7 +1425,7 @@ export const w_SE = [
 		[-1685,-1678,-1013],
 		[-1686,-1678,-1015],
 		[-1687,-1678,-1254],
-		[-1688,-1678,-1254,-1303],
+		[],
 		[-1689,-1678,-1256],
 		[4104,4103,-750],
 		[4107,4106,3976],
@@ -1639,7 +1639,7 @@ export const w_SE = [
 		[4344,4341,4343,4342],
 		[4346,4345,-1254],
 		[4347,4345,-1256],
-		[4348,4345,-1254,-1303],
+		[],
 		[4350,4349,4341],
 		[4351,4349,4343],
 		[4352,4349,4342],
@@ -3637,7 +3637,7 @@ export const w_SE = [
 	ItemIdToSetIdMap[4341] = [1625,1629];
 	ItemIdToSetIdMap[4342] = [1625,1631];
 	ItemIdToSetIdMap[4343] = [1625,1630];
-	ItemIdToSetIdMap[4345] = [1626,1627,1628];
+	ItemIdToSetIdMap[4345] = [1626,1627];
 	ItemIdToSetIdMap[4349] = [1629,1630,1631];
 	ItemIdToSetIdMap[4353] = [1887];
 	ItemIdToSetIdMap[4355] = [1632,1885];
@@ -4237,7 +4237,7 @@ export const CardIdToSetIdMap = new Array();
 	CardIdToSetIdMap[1251] = [1585];
 	CardIdToSetIdMap[1252] = [1586];
 	CardIdToSetIdMap[1253] = [1587];
-	CardIdToSetIdMap[1254] = [1352,1413,1414,1626,1628,2274];
+	CardIdToSetIdMap[1254] = [1413,1626,2274];
 	CardIdToSetIdMap[1256] = [1415,1627,2275];
 	CardIdToSetIdMap[1257] = [1266];
 	CardIdToSetIdMap[1258] = [1261];
@@ -4268,7 +4268,7 @@ export const CardIdToSetIdMap = new Array();
 	CardIdToSetIdMap[1300] = [869,1095,1363,1376,1392,1448,1591,1592,1602,1604];
 	CardIdToSetIdMap[1301] = [875,1361,1381];
 	CardIdToSetIdMap[1302] = [873,1369];
-	CardIdToSetIdMap[1303] = [867,1083,1351,1352,1365,1386,1414,1628];
+	CardIdToSetIdMap[1303] = [867,1083,1351,1365,1386];
 	CardIdToSetIdMap[1304] = [871,1371];
 	CardIdToSetIdMap[1305] = [1745];
 	CardIdToSetIdMap[1306] = [1253];
@@ -4412,7 +4412,7 @@ export const CardIdToSetIdMap = new Array();
 	CardIdToSetIdMap[1672] = [1402];
 	CardIdToSetIdMap[1674] = [1403];
 	CardIdToSetIdMap[1676] = [1404];
-	CardIdToSetIdMap[1678] = [1405,1406,1407,1408,1409,1410,1411,1412,1413,1414,1415];
+	CardIdToSetIdMap[1678] = [1405,1406,1407,1408,1409,1410,1411,1412,1413,1415];
 	CardIdToSetIdMap[1701] = [1452,1454,1455,2078];
 	CardIdToSetIdMap[1703] = [1457];
 	CardIdToSetIdMap[1704] = [1458];
