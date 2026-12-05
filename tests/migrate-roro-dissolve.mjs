@@ -63,7 +63,6 @@ const MOVES = [
     ['roro/m/calcx.css', 'assets/calcx-legacy.css'],
     ['roro/date.json', 'assets/date.json'],
     ['roro/frame.js', 'assets/frame.js'],
-    ['roro/howtouse/howtouse_simulatecasttime.html', 'pages/howtouse_simulatecasttime.html'],
     ['roro/kousin/note20210606.html', 'pages/note20210606.html'],
     ['ro4/m/calcx.css', 'assets/calcx-chrome.css'],
     ['ro4/m/img/frame.png', 'assets/img/frame.png'],
@@ -126,13 +125,10 @@ function verifyCoverage(fileMap) {
     const ro4Extras = [join(ROOT, 'ro4/m/calcx.css'), join(ROOT, 'ro4/m/img/frame.png'), join(ROOT, 'ro4/m/img/frame.xcf')];
     for (const p of ro4Extras) if (!existsSync(p)) problems.push(`実体なし: ${toPosix(relative(ROOT, p))}`);
 
-    // 不動と明言した4点が万一 MOVES に紛れ込んでいないかも確認する
-    const mustStay = ['ro4/m/calcx.html', 'ro4/m/calcx-ai.html', 'ro4/m/calcx-ai.js'];
+    // 不動指定のファイルが万一 MOVES に紛れ込んでいないかも確認する
+    const mustStay = ['ro4/m/calcx.html'];
     for (const rel of mustStay) {
         if (fileMap.has(join(ROOT, rel))) problems.push(`不動指定のファイルがMOVESに含まれている: ${rel}`);
-    }
-    if ([...fileMap.keys()].some((k) => /items_(manifest|part\d)\.json$/.test(k))) {
-        problems.push('items_manifest.json / items_part*.json がMOVESに含まれている（不動指定）');
     }
     return problems;
 }
@@ -358,7 +354,6 @@ function listEngineJsFiles() {
 function staticHtmlTargets() {
     return [
         { path: join(ROOT, 'ro4/m/calcx.html') },
-        { path: join(ROOT, 'ro4/m/calcx-ai.html') },
         { path: join(ROOT, 'util/sortedEnchantCardIdArray.html'), baseOverrideAbs: ROOT },
     ];
 }

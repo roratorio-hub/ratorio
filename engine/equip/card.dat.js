@@ -7655,6 +7655,3 @@ export const ordered_info_for_all = [
 			return c[0]
 		})).concat(ordered_info_for_all)
 	}
-
-import { register } from "../runtime/engine-registry.js";
-register('CardObjNew', CardObjNew);

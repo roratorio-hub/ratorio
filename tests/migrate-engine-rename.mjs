@@ -236,7 +236,6 @@ function applyHtmlEdits(code, edits) {
 function htmlTargets() {
     const targets = [
         join(ROOT, 'ro4/m/calcx.html'),
-        join(ROOT, 'ro4/m/calcx-ai.html'),
     ];
     if (existsSync(PAGES_DIR)) {
         for (const f of readdirSync(PAGES_DIR)) {

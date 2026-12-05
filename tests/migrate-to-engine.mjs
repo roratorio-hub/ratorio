@@ -454,7 +454,6 @@ function report() {
     console.log('\n=== Stage C: HTML の書き換え計画 ===');
     const htmlTargets = [
         { path: join(ROOT, 'ro4/m/calcx.html') },
-        { path: join(ROOT, 'ro4/m/calcx-ai.html') },
         ...readdirSync(join(ROOT, 'roro/other')).filter((f) => f.endsWith('.html')).map((f) => ({ path: join(ROOT, 'roro/other', f) })),
         { path: join(ROOT, 'util/sortedEnchantCardIdArray.html'), baseOverrideAbs: ROOT },
     ];
@@ -659,7 +658,6 @@ function applyRewrites() {
     // 4) HTML
     const htmlTargets = [
         { path: join(ROOT, 'ro4/m/calcx.html') },
-        { path: join(ROOT, 'ro4/m/calcx-ai.html') },
         ...readdirSync(join(ROOT, 'roro/other')).filter((f) => f.endsWith('.html')).map((f) => ({ path: join(ROOT, 'roro/other', f) })),
         { path: join(ROOT, 'util/sortedEnchantCardIdArray.html'), baseOverrideAbs: ROOT },
     ];

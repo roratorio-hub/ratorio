@@ -1,5 +1,5 @@
 /* Tom Select コンパクト表示カスタム CSS（Select2 に近いサイズ感・配色）
-   calcx.html / calcx-ai.html / monsterlist.html で共通利用する。
+   calcx.html / monsterlist.html で共通利用する。
    tom-select.min.css の後に読み込むこと。 */
 .ts-wrapper { display: inline-block !important; min-width: 60px; min-height: 0 !important; vertical-align: top; }
 .ts-control {

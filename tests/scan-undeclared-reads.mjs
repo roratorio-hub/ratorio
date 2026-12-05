@@ -20,7 +20,7 @@ import { join } from 'node:path';
 
 const ROOT = join(process.cwd(), '..');
 const SCAN_DIRS = ['engine', 'pages/js'];
-const EXTRA_FILES = ['ro4/m/calcx-ai.js', 'assets/toast.js'];
+const EXTRA_FILES = ['assets/toast.js'];
 
 // classic script（type="module" でない <script>）が定義する真のグローバルを収集する対象
 const CLASSIC_DIRS = ['lib'];
