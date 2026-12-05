@@ -447,7 +447,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_RERIGIO
 		defineSkill(SKILL_ID_RERIGIO, function() {
-			this.name = "(△)レリギオ";
+			this.name = "レリギオ";
 			this.kana = "レリキオ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;
@@ -482,7 +482,7 @@ export const skills = [
 		// SKILL_ID_BENEDICTUM
 		defineSkill(SKILL_ID_BENEDICTUM, function() {
 
-			this.name = "(△)ベネディクトゥム";
+			this.name = "ベネディクトゥム";
 			this.kana = "ヘネテイクトウム";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;

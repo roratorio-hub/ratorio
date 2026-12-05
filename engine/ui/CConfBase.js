@@ -47,6 +47,8 @@ export function CConfBase(confArray) {
 	CConfBase.CONF_DATA_INDEX_MIN_VALUE		= 4;
 	CConfBase.CONF_DATA_INDEX_MAX_VALUE		= 5;
 	CConfBase.CONF_DATA_INDEX_TOOL_TIP		= 6;
+	// 数値選択方式の任意項目: { 値: 表示名 }。指定の無い値は数値をそのまま表示する
+	CConfBase.CONF_DATA_INDEX_OPTION_TEXTS	= 7;
 
 	// インスタンス番号
 	this.instanceNo = -1;
@@ -318,7 +320,8 @@ export function CConfBase(confArray) {
 					controlValueMin = this.confDataObj[idx][CConfBase.CONF_DATA_INDEX_MIN_VALUE];
 					controlValueMax = this.confDataObj[idx][CConfBase.CONF_DATA_INDEX_MAX_VALUE];
 					for (controlValue = controlValueMin; controlValue <= controlValueMax; controlValue++) {
-						objOption = HtmlCreateElementOption(controlValue, controlValue + textUnit, objSelect);
+						const optionText = this.confDataObj[idx][CConfBase.CONF_DATA_INDEX_OPTION_TEXTS]?.[controlValue] ?? controlValue + textUnit;
+						objOption = HtmlCreateElementOption(controlValue, optionText, objSelect);
 					}
 					// 初期値設定
 					objSelect.setAttribute("value", this.confDataObj[idx][CConfBase.CONF_DATA_INDEX_DEFAULT_VALUE]);
