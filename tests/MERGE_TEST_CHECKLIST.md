@@ -125,14 +125,7 @@ calcx に気を取られて忘れがち。各ページを開いて **起動時�
 - [ ] **jobb.html**: 職業
 - [ ] **element.html**: 新規 element.js の配線確認
 
-### 3-B. calcx-ai.html（AI 版）
-
-JS 側で select2 → Tom Select API 置換あり（`jobSelect.tomselect.setValue()` / `el.tomselect.setValue()`）。
-
-- [ ] AI 装備提案 → 適用で **職業が切り替わる**
-- [ ] AI 提案装備が **各スロットに反映される**
-
-### 3-C. セーブ/ロード往復（最重要の回帰確認）
+### 3-B. セーブ/ロード往復（最重要の回帰確認）
 
 - [ ] ステージングで装備・カード・スキル・モンスターマップを一通り設定 → URL 出力
 - [ ] そのURLを新しいタブで開く → **全項目が復元される**
@@ -153,5 +146,5 @@ JS 側で select2 → Tom Select API 置換あり（`jobSelect.tomselect.setValu
 
 - [ ] §1 自動ハーネスが全 PASS（network error は除外可）
 - [ ] §2 calcx.html の A / B / C 全項目クリア
-- [ ] §3 roro/other 7 ページ・calcx-ai・セーブ往復クリア
+- [ ] §3 roro/other 7 ページ・セーブ往復クリア
 - [ ] §4 既知ハマりどころで異常なし

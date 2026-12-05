@@ -247,7 +247,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_FROM_THE_ABYSS
 		defineSkill(SKILL_ID_FROM_THE_ABYSS, function() {
-			this.name = "フロムジアビス";	// 公式サイトでは「アビス球体攻撃」と表記される
+			this.name = "(×)フロムジアビス";	// 公式サイトでは「アビス球体攻撃」と表記される
 			this.kana = "フロムシアヒス";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;
@@ -275,10 +275,10 @@ export const skills = [
 				var pow = 0;
 
 				// 基本倍率
-				pow = 1500 + 1500 * skillLv;
+				pow = 6750 + 750 * skillLv;
 
 				// SPL補正
-				pow += 30 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);
+				pow += 30 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);	// TODO: 2026-12-01 係数未調査（公式: SplはLv2以下で減少・Lv4以上で増加）
 
 				// ベースレベル補正
 				pow = Math.floor(pow * n_A_BaseLV / 100);

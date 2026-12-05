@@ -6,7 +6,8 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { chromium, type Browser } from 'playwright';
+import { type Browser } from 'playwright';
+import { launchBrowser } from '../helpers/browser.js';
 import { createServer, type Server } from 'node:http';
 import { createReadStream, existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
@@ -59,7 +60,7 @@ beforeAll(async () => {
     const addr = server.address();
     const port = typeof addr === 'object' && addr !== null ? addr.port : 0;
     baseUrl = `http://127.0.0.1:${port}`;
-    browser = await chromium.launch({ headless: true });
+    browser = await launchBrowser();
 });
 
 afterAll(async () => {

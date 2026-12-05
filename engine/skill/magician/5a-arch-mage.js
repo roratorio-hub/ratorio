@@ -231,9 +231,9 @@ export const skills = [
 					return 0;
 				}
 				// 基本倍率
-				ratio = 6000 + 600 * skillLv;
+				ratio = [0, 7200, 7950, 8650, 9400, 10100][skillLv];
 				// SPL補正
-				ratio += 30 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);
+				ratio += [0, 24, 27, 29, 32, 34][skillLv] * GetTotalSpecStatus(MIG_PARAM_ID_SPL);
 				// ベースレベル補正
 				return Math.floor(ratio * n_A_BaseLV / 100);
 			}
@@ -374,8 +374,8 @@ export const skills = [
 				} else {
 					// 設置ダメージ
 					let ratio = 0;
-					ratio = 6000 + 600 * skillLv;
-					ratio += 30 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);
+					ratio = [0, 7200, 7950, 8650, 9400, 10100][skillLv];
+					ratio += [0, 24, 27, 29, 32, 34][skillLv] * GetTotalSpecStatus(MIG_PARAM_ID_SPL);
 					return Math.floor(ratio * n_A_BaseLV / 100);
 				}
 			}

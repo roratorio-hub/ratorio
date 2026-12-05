@@ -14,7 +14,9 @@
  * 1回ずつ計測する。
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { chromium, type Browser } from 'playwright';
+import { type Browser } from 'playwright';
+import { launchBrowser } from '../helpers/browser.js';
+import { gotoCalcx } from '../helpers/calcx-ready.js';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startStaticServer, closeServer, loadSaveDataEntries } from '../helpers/objid-snapshot.js';
@@ -34,7 +36,7 @@ let browser: Browser;
 
 beforeAll(async () => {
     ({ server, baseUrl } = await startStaticServer(PROJECT_ROOT));
-    browser = await chromium.launch({ headless: true });
+    browser = await launchBrowser();
 });
 
 afterAll(async () => {
@@ -47,11 +49,7 @@ async function gotoFixture(query: string) {
     const page = await context.newPage();
     const qi = query.indexOf('?');
     const q = qi >= 0 ? query.slice(qi) : `?${query}`;
-    await page.goto(`${baseUrl}/ro4/m/calcx.html${q}`, { waitUntil: 'networkidle', timeout: 60000 });
-    await page.waitForFunction(async () => {
-        const reg = (globalThis as any)._ratorioReg;
-        return typeof reg?.extractModelFromDom === 'function' && typeof reg?.calcFromModel === 'function';
-    });
+    await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html${q}`);
     return { context, page };
 }
 

@@ -20,7 +20,9 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { chromium, type Browser } from 'playwright';
+import { type Browser } from 'playwright';
+import { launchBrowser } from '../helpers/browser.js';
+import { gotoCalcx } from '../helpers/calcx-ready.js';
 import { type Server } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -69,7 +71,7 @@ beforeAll(async () => {
     const addr = server.address();
     const port = typeof addr === 'object' && addr !== null ? addr.port : 0;
     baseUrl = `http://127.0.0.1:${port}`;
-    browser = await chromium.launch({ headless: true });
+    browser = await launchBrowser();
 });
 
 afterAll(async () => {
@@ -83,8 +85,7 @@ describe('evalObjidSnapshot の calcForm 拡張', () => {
     it('OBJID を持つ要素は calcForm:<name> と OBJID_* の両方に同じ値で現れる', async () => {
         const context = await browser.newContext();
         const page = await context.newPage();
-        await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-        await page.waitForTimeout(500);
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
         const snapshot = await evalObjidSnapshot(page);
         await context.close();
@@ -97,8 +98,7 @@ describe('evalObjidSnapshot の calcForm 拡張', () => {
     it('OBJID を持たない name のみの入力（A7_Skill42）も calcForm:A7_Skill42 として観測できる', async () => {
         const context = await browser.newContext();
         const page = await context.newPage();
-        await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-        await page.waitForTimeout(500);
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
         // 「アイテム・食品他」スイッチは folding-switch-MIG を持たないため
         // expandAllSections では開かない。直接クリックして展開する。
@@ -124,8 +124,7 @@ describe('evalObjidSnapshot の calcForm 拡張', () => {
         // は helpers/objid-snapshot.ts 参照）。他の name 付き要素と同じ扱いになったことを確認する。
         const context = await browser.newContext();
         const page = await context.newPage();
-        await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-        await page.waitForTimeout(500);
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
         const snapshot = await evalObjidSnapshot(page);
         await context.close();
@@ -144,7 +143,7 @@ describe('evalObjidSnapshot の戦闘結果パネル採取（残件台帳 B-29�
 
         const context = await browser.newContext();
         const page = await context.newPage();
-        await page.goto(`${baseUrl}/ro4/m/calcx.html?${query}`, { waitUntil: 'networkidle', timeout: 60000 });
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html?${query}`);
         await waitForBattleResultRendered(page);
 
         const snapshot = await evalObjidSnapshot(page);
@@ -159,8 +158,7 @@ describe('evalObjidSnapshot の戦闘結果パネル採取（残件台帳 B-29�
     it('最大被ダメージ行のラベル（<select>を内包）は行ラベルとして属性選択肢を巻き込まない', async () => {
         const context = await browser.newContext();
         const page = await context.newPage();
-        await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-        await page.waitForTimeout(500);
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
         const snapshot = await evalObjidSnapshot(page);
         await context.close();
@@ -177,8 +175,7 @@ describe('snapshotAllGlobals', () => {
     it('JS例外なく完走し、計算用グローバルの値を返す', async () => {
         const context = await browser.newContext();
         const page = await context.newPage();
-        await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-        await page.waitForTimeout(500);
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
         const snapshot = await snapshotAllGlobals(page);
         await context.close();
@@ -191,8 +188,7 @@ describe('snapshotAllGlobals', () => {
     it('職業変更の前後で異なるグローバル値を検出できる（差分オラクルとしての基本性質）', async () => {
         const context = await browser.newContext();
         const page = await context.newPage();
-        await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-        await page.waitForTimeout(500);
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
         const before = await snapshotAllGlobals(page);
         await page.selectOption('#OBJID_SELECT_JOB', { index: 1 });

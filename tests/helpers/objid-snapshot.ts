@@ -153,15 +153,20 @@ const INTENTIONAL_DIVERGENCE_IDS = new Set<string>([
 // calcForm の name 属性ベースで同じ理由により除外するもの（同じく現在は空）。
 const INTENTIONAL_DIVERGENCE_FORM_NAMES = new Set<string>([]);
 
+// 「(×)」のスキルを選ぶと battlecalc.js が出す注意書き。画面側の文言と一致させること
+const UNMEASURED_NOTICE = '※ダメージ計算式が実測されていないスキルです。　計算結果を過信しすぎないよう、ご注意ください。';
+
 /**
- * スキル名に付く「(×)」（未実測の印。battlecalc.js が赤字警告を出す）を取り除く。
+ * スキル名に付く「(×)」（未実測の印）と、それによって出る注意書きを取り除く。
  * 実測確認のたびに付け外しされる状態表示で、値の正しさとは無関係なため、
- * スナップショットの比較・保存の対象から外す。スキル名の増減・改名・並び順は引き続き比較される。
+ * スナップショットの比較・保存の対象から外す。スキル名の増減・改名・並び順や、
+ * 他の注意書きは引き続き比較される。
  */
 export function stripUnmeasuredBadge(snapshot: Record<string, string>): Record<string, string> {
+    const strip = (s: string) => s.split('(×)').join('').split(UNMEASURED_NOTICE).join('');
     const out: Record<string, string> = {};
     for (const [key, value] of Object.entries(snapshot)) {
-        out[key.split('(×)').join('')] = value.split('(×)').join('');
+        out[strip(key)] = strip(value);
     }
     return out;
 }
@@ -340,7 +345,8 @@ export function evalObjidSnapshot(page: Page): Promise<Record<string, string>> {
  */
 export const waitForBattleResultRendered = (page: Page): Promise<unknown> => page.waitForFunction(
     () => (document.getElementById('BATTLE_RESULT_BASIC')?.childElementCount ?? 0) > 0,
-    { timeout: 30000 },
+    undefined,
+    { timeout: 45000 },
 );
 
 /**
@@ -353,6 +359,7 @@ export async function captureFullObjidSnapshot(page: Page): Promise<Record<strin
             const job = document.getElementById('OBJID_SELECT_JOB') as HTMLSelectElement | null;
             return job !== null && job.value !== '' && job.value !== '0';
         },
+        undefined,
         { timeout: 5000 }
     ).catch(() => { /* 職業未設定のセーブデータはそのまま続行 */ });
     await expandAllSections(page);

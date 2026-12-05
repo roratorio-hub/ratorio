@@ -20,7 +20,9 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { chromium, type Browser, type Page } from 'playwright';
+import { type Browser, type Page } from 'playwright';
+import { launchBrowser } from '../helpers/browser.js';
+import { gotoCalcx, waitForCalcxIdle } from '../helpers/calcx-ready.js';
 import { type Server } from 'node:http';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -131,7 +133,7 @@ beforeAll(async () => {
     const addr = server.address();
     const port = typeof addr === 'object' && addr !== null ? addr.port : 0;
     baseUrl = `http://127.0.0.1:${port}`;
-    browser = await chromium.launch({ headless: true });
+    browser = await launchBrowser();
     productionOk = await isReachable(browser, PRODUCTION_CALCX_URL);
     if (!productionOk) {
         console.warn('[calcx] 本番サイトに到達できません。本番比較テスト（スイート3）をスキップします。');
@@ -150,11 +152,7 @@ afterAll(async () => {
 describe('ro4/m/calcx.html 起動テスト', () => {
     it('スクリプト読み込みと初期化で未捕捉 JS 例外が発生しない', async () => {
         const errors = await collectPageErrors(browser, async (page) => {
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
-            await page.waitForTimeout(500);
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
         });
         expect(errors, formatErrorMsg('ページロード中', errors)).toHaveLength(0);
     });
@@ -167,15 +165,12 @@ describe('ro4/m/calcx.html 起動テスト', () => {
     // import.meta.url基準の解決に修正した後、このテストで再発を検出する。
     it('サイドバーの更新日時が date.json から正しく読み込まれる（フェッチ失敗しない）', async () => {
         const errors = await collectPageErrors(browser, async (page) => {
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
             await page.waitForFunction(() => {
                 const titles = document.querySelectorAll('.menu-title');
                 const last = titles[titles.length - 1];
                 return !!last && last.textContent !== '';
-            }, { timeout: 10000 });
+            }, undefined, { timeout: 10000 });
             const lastUpdatedText = await page.evaluate(() => {
                 const titles = document.querySelectorAll('.menu-title');
                 return titles[titles.length - 1]?.textContent ?? '';
@@ -190,10 +185,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
     // ESM 移行で壊れた場合に ReferenceError として現れることがあるため検出する。
     it('職業変更操作で未捕捉 JS 例外が発生しない', async () => {
         const errors = await collectPageErrors(browser, async (page) => {
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
             await page.selectOption('#OBJID_SELECT_JOB', { index: 1 });
             await page.waitForTimeout(500);
             await page.selectOption('#OBJID_SELECT_JOB', { index: 0 });
@@ -213,10 +205,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
         const context = await browser.newContext();
         const page = await context.newPage();
         try {
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
             await page.evaluate(() => {
                 const events: string[] = [];
@@ -238,7 +227,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
             // （hmjob.js:1963-1972）。OFF のままだと呼ばれないので先にチェックを入れる。
             await page.check('#OBJID_CHK_MIGRATE_SETTING');
             await page.selectOption('#OBJID_SELECT_JOB', { index: 1 });
-            await page.waitForTimeout(500);
+            await waitForCalcxIdle(page);
 
             const events = await page.evaluate(() => (window as any).__ariaBusyEvents as string[]);
             expect(events.filter((e) => e === 'set').length).toBeGreaterThan(0);
@@ -270,10 +259,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
         const page = await context.newPage();
         page.on('dialog', (dialog) => dialog.dismiss().catch(() => {})); // 「データがありません。」alert
         try {
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
             // セーブ／ロード欄は折りたたみ済みなので展開する
             await page.check('#OBJID_SWITCH_SAVE_CTRL_MIG');
@@ -291,7 +277,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
             });
 
             await page.click('#OBJID_BUTTON_LOAD_SAVE_DATA_MIG');
-            await page.waitForTimeout(300);
+            await waitForCalcxIdle(page);
 
             const painted = await page.evaluate(() => (window as any).__paintedWhileVisible);
             expect(painted).toBe(true);
@@ -308,10 +294,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
     // 全部位で実際に change を発火させて検出する。
     it('装備セレクト変更（通常・シャドウ全部位）で未捕捉 JS 例外が発生しない', async () => {
         const errors = await collectPageErrors(browser, async (page) => {
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
             const fired = await page.evaluate(() => {
                 const ids = [
                     'OBJID_ARMS_RIGHT', 'OBJID_ARMS_LEFT', 'OBJID_HEAD_TOP',
@@ -344,10 +327,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
     it('全設定欄展開操作で未捕捉 JS 例外が発生しない', async () => {
         const errors = await collectPageErrors(browser, async (page) => {
             page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
             // Pass 1 & 2: folding-switch-MIG
             for (let pass = 0; pass < 2; pass++) {
                 await page.evaluate(() => {
@@ -386,11 +366,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
     it('スキルSW チェックボックスのクリック操作で未捕捉 JS 例外が発生しない', async () => {
         const errors = await collectPageErrors(browser, async (page) => {
             page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
-            await page.waitForTimeout(500);
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
             // 各スキル SW を ON→OFF とトグル（name 属性で特定できるもの）
             // DOM 再構築後の要素に再アタッチが正しく行われているかを 2 回目クリックで確認する。
@@ -431,11 +407,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
     it('各スキルSW展開後の内部コントロール操作で未捕捉 JS 例外が発生しない', async () => {
         const errors = await collectPageErrors(browser, async (page) => {
             page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
-            await page.waitForTimeout(500);
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
             // A4: ギルドスキル/ゴスペル — Click_A4
             await page.evaluate(() => {
@@ -509,14 +481,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
         let exercised = false;
         const errors = await collectPageErrors(browser, async (page) => {
             page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-            // 職業セレクトの option がロードされるまで待つ（vitest 環境では networkidle 後も
-            // データ反映が遅れて options が空のまま evaluate に入ることがある）
-            await page.waitForFunction(() => {
-                const j = document.getElementById('OBJID_SELECT_JOB') as HTMLSelectElement | null;
-                return !!(j && j.options.length > 1);
-            }, { timeout: 15000 }).catch(() => {});
-            await page.waitForTimeout(300);
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
             exercised = await page.evaluate(async () => {
                 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -569,12 +534,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
             { found: false, headBefore: 0, headAfter: 0, tsBefore: -1, tsAfter: -1 };
         const errors = await collectPageErrors(browser, async (page) => {
             page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-            await page.waitForFunction(() => {
-                const j = document.getElementById('OBJID_SELECT_JOB') as HTMLSelectElement | null;
-                return !!(j && j.options.length > 1);
-            }, { timeout: 15000 }).catch(() => {});
-            await page.waitForTimeout(300);
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
             result = await page.evaluate(async () => {
                 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -633,11 +593,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
     it('モンスターマップ カテゴリ変更でマップリストがカスケード更新される', async () => {
         const errors = await collectPageErrors(browser, async (page) => {
             page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
-            await page.waitForTimeout(500);
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
             // マップ指定エリアを展開する
             await page.evaluate(() => {
@@ -705,11 +661,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
     it('クイックコントロール 装備一括設定セレクト変更で未捕捉 JS 例外が発生しない', async () => {
         const errors = await collectPageErrors(browser, async (page) => {
             page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
-            await page.waitForTimeout(500);
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
             // クイックコントロール欄を展開する
             await page.evaluate(() => {
@@ -743,15 +695,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
         const context = await browser.newContext();
         const page = await context.newPage();
         try {
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
-            // Tom Select の初期化完了を待つ
-            await page.waitForFunction(() => {
-                const a1 = document.querySelector('#OBJID_ACCESSORY_1') as (HTMLSelectElement & { tomselect?: unknown }) | null;
-                return !!(a1 && a1.tomselect);
-            }, { timeout: 10000 }).catch(() => {});
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
             // アクセサリ1に「なし」以外の実アクセサリを設定し、可能ならカードも1枚セットする
             const picked = await page.evaluate(async () => {
@@ -826,22 +770,12 @@ describe('ro4/m/calcx.html 起動テスト', () => {
         const context = await browser.newContext();
         const page = await context.newPage();
         try {
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
             // 既定状態（未選択の武器種＝素手）では OBJID_ARMS_RIGHT の選択肢が1件しか無く、
             // ↓キー連打を検証できない（RebuildArmsRightSelect() は OBJID_ARMS_TYPE_RIGHT の
             // change で発火する。equip.js 参照）。「短剣」を選んで実在武器の一覧に切り替える。
-            await page.waitForFunction(() => {
-                const el = document.getElementById('OBJID_ARMS_TYPE_RIGHT') as HTMLSelectElement | null;
-                return !!(el && el.options.length > 1);
-            }, { timeout: 15000 }).catch(() => {});
             await page.selectOption('#OBJID_ARMS_TYPE_RIGHT', { index: 1 });
             await page.waitForTimeout(500);
-
-            await page.waitForFunction(() => {
-                const el = document.getElementById('OBJID_ARMS_RIGHT') as (HTMLSelectElement & { tomselect?: unknown }) | null;
-                return !!(el && el.tomselect);
-            }, { timeout: 15000 }).catch(() => {});
-            await page.waitForTimeout(300);
 
             const setup = await page.evaluate(async () => {
                 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -917,22 +851,12 @@ describe('ro4/m/calcx.html 起動テスト', () => {
         const context = await browser.newContext();
         const page = await context.newPage();
         try {
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
             // 既定状態（未選択の武器種＝素手）では OBJID_ARMS_RIGHT の選択肢が1件しか無く、
             // ↓キー連打を検証できない（RebuildArmsRightSelect() は OBJID_ARMS_TYPE_RIGHT の
             // change で発火する。equip.js 参照）。「短剣」を選んで実在武器の一覧に切り替える。
-            await page.waitForFunction(() => {
-                const el = document.getElementById('OBJID_ARMS_TYPE_RIGHT') as HTMLSelectElement | null;
-                return !!(el && el.options.length > 1);
-            }, { timeout: 15000 }).catch(() => {});
             await page.selectOption('#OBJID_ARMS_TYPE_RIGHT', { index: 1 });
             await page.waitForTimeout(500);
-
-            await page.waitForFunction(() => {
-                const el = document.getElementById('OBJID_ARMS_RIGHT') as (HTMLSelectElement & { tomselect?: unknown }) | null;
-                return !!(el && el.tomselect);
-            }, { timeout: 15000 }).catch(() => {});
-            await page.waitForTimeout(300);
 
             // ドロップダウンを開いてユーザーに見える描画順（data-selectable）を読む。
             const readDropdownOrder = () => page.evaluate(() => {
@@ -982,12 +906,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
         const context = await browser.newContext();
         const page = await context.newPage();
         try {
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-            await page.waitForFunction(() => {
-                const el = document.getElementById('OBJID_ARMS_RIGHT_CARD_1') as (HTMLSelectElement & { tomselect?: unknown }) | null;
-                return !!(el && el.tomselect);
-            }, { timeout: 15000 }).catch(() => {});
-            await page.waitForTimeout(300);
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
             const result = await page.evaluate(async () => {
                 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -1029,12 +948,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
         const context = await browser.newContext();
         const page = await context.newPage();
         try {
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-            await page.waitForFunction(() => {
-                const el = document.getElementById('OBJID_ARMS_RIGHT') as (HTMLSelectElement & { tomselect?: unknown }) | null;
-                return !!(el && el.tomselect);
-            }, { timeout: 15000 }).catch(() => {});
-            await page.waitForTimeout(300);
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
             const isOpen = () => page.evaluate(
                 () => !!(document.getElementById('OBJID_ARMS_RIGHT') as any).tomselect?.isOpen
@@ -1093,11 +1007,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
     it('詠唱シミュレータ スキル選択変更で未捕捉 JS 例外が発生しない', async () => {
         const errors = await collectPageErrors(browser, async (page) => {
             page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
-            await page.waitForTimeout(500);
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
             // 詠唱シミュレータ欄を展開する（初期状態は折りたたまれている）
             await page.evaluate(() => {
@@ -1134,11 +1044,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
     it('その他の支援設定 ペット選択・各種セレクト変更で未捕捉 JS 例外が発生しない', async () => {
         const errors = await collectPageErrors(browser, async (page) => {
             page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
-            await page.waitForTimeout(500);
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
             // 「その他の支援/設定」スイッチを ON にする
             await page.evaluate(() => {
@@ -1180,11 +1086,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
         }
         const { query } = allEntries[0];
         const errors = await collectPageErrors(browser, async (page) => {
-            await page.goto(`${baseUrl}/ro4/m/calcx.html?${query}`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
-            await page.waitForTimeout(500);
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html?${query}`);
         });
         expect(errors, formatErrorMsg('セーブデータ読み込み中', errors)).toHaveLength(0);
     });
@@ -1195,11 +1097,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
     // 発生するリグレッションを検出する。
     it('スロットモードボタン カード→ランダムオプション→カード 往復で未捕捉 JS 例外が発生しない', async () => {
         const errors = await collectPageErrors(browser, async (page) => {
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
-            await page.waitForTimeout(500);
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
             // 1回目クリック: カードモード → ランダムオプションモード
             await page.click('#OBJID_SLOT_MODE_BUTTON');
             await page.waitForTimeout(300);
@@ -1247,10 +1145,7 @@ describe('URL セーブ/ロード 往復テスト（新形式フィクスチャ�
             // クリップデータ保存の confirm ダイアログを自動キャンセル
             page.on('dialog', async (dialog) => { await dialog.dismiss(); });
 
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
             // セーブ/ロードセクションを展開（折りたたみチェックボックス）
             await page.check('#OBJID_SWITCH_SAVE_CTRL_MIG');
@@ -1262,17 +1157,9 @@ describe('URL セーブ/ロード 往復テスト（新形式フィクスチャ�
                 `${baseUrl}/ro4/m/calcx.html?${query}`,
             );
 
-            // 2. URL入力ボタンをクリック（内部で setTimeout を使用）
+            // 2. URL入力ボタンをクリックし、読込の完了を待つ
             await page.click('#OBJID_BUTTON_URL_IN_MIG');
-
-            // ロード完了を待機（職業値がデフォルト "0" から変化するまで）
-            await page.waitForFunction(
-                () => {
-                    const job = document.getElementById('OBJID_SELECT_JOB') as HTMLSelectElement | null;
-                    return job !== null && job.value !== '' && job.value !== '0';
-                },
-                { timeout: 10000 },
-            ).catch(() => { /* 職業未設定のセーブデータの場合はそのまま続行 */ });
+            await waitForCalcxIdle(page);
 
             // 3. URL出力ボタンをクリック
             await page.click('#OBJID_BUTTON_URL_OUT_MIG');

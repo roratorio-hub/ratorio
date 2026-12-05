@@ -25,7 +25,9 @@
  * ユニットテストではなく Playwright で検証する。
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { chromium, type Browser, type Page } from 'playwright';
+import { type Browser, type Page } from 'playwright';
+import { launchBrowser } from '../helpers/browser.js';
+import { gotoCalcx, waitForCalcxIdle } from '../helpers/calcx-ready.js';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startStaticServer, closeServer } from '../helpers/objid-snapshot.js';
@@ -39,7 +41,7 @@ let browser: Browser;
 
 beforeAll(async () => {
     ({ server, baseUrl } = await startStaticServer(PROJECT_ROOT));
-    browser = await chromium.launch({ headless: true });
+    browser = await launchBrowser();
 });
 
 afterAll(async () => {
@@ -58,7 +60,7 @@ async function setupClipWithMemo(page: Page, memo: string): Promise<void> {
     });
     await page.check('#clip_with_memo');
     await page.click('#history_clip');
-    await page.waitForTimeout(500);
+    await waitForCalcxIdle(page);
 }
 
 describe('clip履歴パネル', () => {
@@ -68,8 +70,7 @@ describe('clip履歴パネル', () => {
         const pageErrors: string[] = [];
         page.on('pageerror', (e) => pageErrors.push(String(e)));
 
-        await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-        await page.waitForTimeout(1000);
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
         const maliciousMemo = 'memo with " quote <script>alert(1)</script>';
         await setupClipWithMemo(page, maliciousMemo);
@@ -103,10 +104,9 @@ describe('clip履歴パネル', () => {
         const page = await context.newPage();
         page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
 
-        await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-        await page.waitForTimeout(1000);
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
         await page.click('#history_clip');
-        await page.waitForTimeout(300);
+        await waitForCalcxIdle(page);
 
         await page.click('#history_list');
         await page.waitForTimeout(300);
@@ -129,10 +129,9 @@ describe('clip履歴パネル', () => {
         const page = await context.newPage();
         page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
 
-        await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-        await page.waitForTimeout(1000);
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
         await page.click('#history_clip');
-        await page.waitForTimeout(300);
+        await waitForCalcxIdle(page);
         await page.click('#history_list');
         await page.waitForTimeout(300);
 
@@ -148,10 +147,9 @@ describe('clip履歴パネル', () => {
         const page = await context.newPage();
         page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
 
-        await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-        await page.waitForTimeout(1000);
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
         await page.click('#history_clip');
-        await page.waitForTimeout(300);
+        await waitForCalcxIdle(page);
         await page.click('#history_list');
         await page.waitForTimeout(300);
 
@@ -181,11 +179,10 @@ describe('clip履歴パネル', () => {
             else await dialog.dismiss().catch(() => {});
         });
 
-        await clipPage.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-        await clipPage.waitForTimeout(1000);
+        await gotoCalcx(clipPage, `${baseUrl}/ro4/m/calcx.html`);
         await clipPage.check('#clip_with_memo');
         await clipPage.click('#history_clip');
-        await clipPage.waitForTimeout(500);
+        await waitForCalcxIdle(clipPage);
 
         await clipPage.check('#OBJID_SWITCH_SAVE_CTRL_MIG');
         await clipPage.waitForSelector('#OBJID_INPUT_URL_OUT_MIG', { state: 'visible', timeout: 5000 });
@@ -202,8 +199,7 @@ describe('clip履歴パネル', () => {
         restorePage.on('pageerror', (e) => restoreErrors.push(String(e)));
         restorePage.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
 
-        await restorePage.goto(outputUrl, { waitUntil: 'networkidle', timeout: 60000 });
-        await restorePage.waitForTimeout(1500);
+        await gotoCalcx(restorePage, outputUrl);
 
         // #restoreChartDisplay によるパネル再構築で要素が重複していないこと
         const counts = await restorePage.evaluate(() => ({
@@ -251,10 +247,9 @@ describe('clip履歴パネル', () => {
         const page = await context.newPage();
         page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
 
-        await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-        await page.waitForTimeout(1000);
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
         await page.click('#history_clip');
-        await page.waitForTimeout(300);
+        await waitForCalcxIdle(page);
 
         await page.evaluate(() => window.scrollTo(0, 900));
         await page.waitForTimeout(200);
@@ -313,9 +308,9 @@ async function clipTwice(page: Page, memo1: string, memo2: string): Promise<void
     });
     await page.check('#clip_with_memo');
     await page.click('#history_clip');
-    await page.waitForTimeout(400);
+    await waitForCalcxIdle(page);
     await page.click('#history_clip');
-    await page.waitForTimeout(400);
+    await waitForCalcxIdle(page);
 }
 
 /** #clip_modal_table 内の行ごとの memo テキスト（div.clip_memo）を上から順に返す。 */
@@ -336,11 +331,10 @@ describe('clip履歴パネル 未カバー操作（jQuery撤去前の characteri
             else dialog.dismiss().catch(() => {});
         });
 
-        await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-        await page.waitForTimeout(1000);
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
         await page.check('#clip_with_memo');
         await page.click('#history_clip');
-        await page.waitForTimeout(400);
+        await waitForCalcxIdle(page);
         await page.click('#history_list');
         await page.waitForTimeout(300);
 
@@ -392,11 +386,10 @@ describe('clip履歴パネル 未カバー操作（jQuery撤去前の characteri
             else dialog.dismiss().catch(() => {});
         });
 
-        await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-        await page.waitForTimeout(1000);
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
         await page.check('#clip_with_memo');
         await page.click('#history_clip');
-        await page.waitForTimeout(400);
+        await waitForCalcxIdle(page);
         await page.click('#history_list');
         await page.waitForTimeout(300);
 
@@ -429,8 +422,7 @@ describe('clip履歴パネル 未カバー操作（jQuery撤去前の characteri
         const context = await browser.newContext();
         const page = await context.newPage();
 
-        await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-        await page.waitForTimeout(1000);
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
         await clipTwice(page, 'MemoFirst', 'MemoSecond');
         await page.click('#history_list');
         await page.waitForTimeout(300);
@@ -467,17 +459,16 @@ describe('clip履歴パネル 未カバー操作（jQuery撤去前の characteri
             }
         });
 
-        await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-        await page.waitForTimeout(1000);
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
         await page.check('#clip_with_memo');
         await page.click('#history_clip');
-        await page.waitForTimeout(400);
+        await waitForCalcxIdle(page);
 
         await page.click('#history_reset');
         await page.waitForTimeout(200);
 
         await page.click('#history_clip');
-        await page.waitForTimeout(400);
+        await waitForCalcxIdle(page);
         await page.click('#history_list');
         await page.waitForTimeout(300);
 
@@ -494,8 +485,7 @@ describe('clip履歴パネル 未カバー操作（jQuery撤去前の characteri
         const context = await browser.newContext();
         const clipPage = await context.newPage();
 
-        await clipPage.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-        await clipPage.waitForTimeout(1000);
+        await gotoCalcx(clipPage, `${baseUrl}/ro4/m/calcx.html`);
         await clipTwice(clipPage, 'RestoredFirst', 'RestoredSecond');
 
         await clipPage.check('#OBJID_SWITCH_SAVE_CTRL_MIG');
@@ -511,8 +501,7 @@ describe('clip履歴パネル 未カバー操作（jQuery撤去前の characteri
         page.on('pageerror', (e) => restoreErrors.push(String(e)));
         page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
 
-        await page.goto(outputUrl, { waitUntil: 'networkidle', timeout: 60000 });
-        await page.waitForTimeout(1500);
+        await gotoCalcx(page, outputUrl);
         await page.click('#history_list');
         await page.waitForTimeout(300);
 
@@ -536,7 +525,7 @@ describe('clip履歴パネル 未カバー操作（jQuery撤去前の characteri
         await page.click('#history_reset');
         await page.waitForTimeout(200);
         await page.click('#history_clip');
-        await page.waitForTimeout(400);
+        await waitForCalcxIdle(page);
         await page.click('#history_list');
         await page.waitForTimeout(300);
         // #clip_with_memo は毎回未チェックへ戻る（パネルHTMLの初期状態）。
@@ -576,6 +565,15 @@ describe('clip履歴パネル ローディングインジケーター配線（�
         });
     }
 
+    /** 表示が1回以上始まり、始まった回数だけ終わるまで待つ。 */
+    async function waitForAriaBusyCycle(page: Page): Promise<void> {
+        await page.waitForFunction(() => {
+            const events = (window as any).__ariaBusyEvents as string[];
+            const sets = events.filter((e) => e === 'set').length;
+            return sets > 0 && sets === events.filter((e) => e === 'remove').length;
+        }, undefined, { timeout: 45000 });
+    }
+
     async function readAriaBusyEvents(page: Page): Promise<string[]> {
         return page.evaluate(() => (window as any).__ariaBusyEvents as string[]);
     }
@@ -584,12 +582,11 @@ describe('clip履歴パネル ローディングインジケーター配線（�
         const context = await browser.newContext();
         const page = await context.newPage();
         try {
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-            await page.waitForTimeout(1000);
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
             await hookAriaBusy(page);
 
             await page.click('#history_clip');
-            await page.waitForTimeout(300);
+            await waitForAriaBusyCycle(page);
 
             const events = await readAriaBusyEvents(page);
             expect(events.filter((e) => e === 'set').length).toBeGreaterThan(0);
@@ -611,15 +608,15 @@ describe('clip履歴パネル ローディングインジケーター配線（�
         const context = await browser.newContext();
         const page = await context.newPage();
         try {
-            await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-            await page.waitForTimeout(1000);
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
             // 少なくとも1点あるとより実操作に近い
             await page.click('#history_clip');
-            await page.waitForTimeout(300);
+            await waitForCalcxIdle(page);
 
             await hookAriaBusy(page);
             await page.click('#history_graph');
-            await page.waitForTimeout(300);
+            // Chart.js はクリックを次の描画フレームで処理するため、クリック直後はまだ読込中表示が出ていない
+            await waitForAriaBusyCycle(page);
 
             const events = await readAriaBusyEvents(page);
             expect(events.filter((e) => e === 'set').length).toBeGreaterThan(0);
@@ -685,11 +682,10 @@ describe('clip履歴パネル 委譲リスナー/<style>の多重登録（B-34�
             if (dialog.type() === 'prompt') await dialog.accept('leak-check').catch(() => {});
             else await dialog.accept().catch(() => {});
         });
-        await clipPage.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-        await clipPage.waitForTimeout(1000);
+        await gotoCalcx(clipPage, `${baseUrl}/ro4/m/calcx.html`);
         await clipPage.check('#clip_with_memo');
         await clipPage.click('#history_clip');
-        await clipPage.waitForTimeout(500);
+        await waitForCalcxIdle(clipPage);
         await clipPage.check('#OBJID_SWITCH_SAVE_CTRL_MIG');
         await clipPage.waitForSelector('#OBJID_INPUT_URL_OUT_MIG', { state: 'visible', timeout: 5000 });
         await clipPage.click('#OBJID_BUTTON_URL_OUT_MIG');
@@ -705,8 +701,7 @@ describe('clip履歴パネル 委譲リスナー/<style>の多重登録（B-34�
         page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
         await instrumentDocumentListeners(page);
 
-        await page.goto(outputUrl, { waitUntil: 'networkidle', timeout: 60000 });
-        await page.waitForTimeout(1500); // restore #1 完了
+        await gotoCalcx(page, outputUrl);
 
         const afterRestore1 = {
             listeners: await countDocListeners(page),
@@ -718,7 +713,7 @@ describe('clip履歴パネル 委譲リスナー/<style>の多重登録（B-34�
         for (let i = 0; i < 2; i++) {
             await page.fill('#OBJID_INPUT_URL_IN_MIG', outputUrl);
             await page.click('#OBJID_BUTTON_URL_IN_MIG');
-            await page.waitForTimeout(500);
+            await waitForCalcxIdle(page);
         }
         // restore #2/#3 完了
 

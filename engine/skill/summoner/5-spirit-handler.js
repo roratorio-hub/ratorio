@@ -191,20 +191,16 @@ export const skills = [
 				const state_sanrei_ittai = UsedSkillSearch(SKILL_ID_SANREI_ITTAI) > 0;
 				const state_tekko = Math.max(UsedSkillSearch(SKILL_ID_NYANTOMO_TEKKO),LearnedSkillSearch(SKILL_ID_NYANTOMO_TEKKO)) > 0;
 				if (state_sanrei_ittai || state_tekko) {
-					ratio = 5800 + 500 * skillLv;
-					ratio += 200 * Math.max(LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY), UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY));
+					ratio = [0, 6350, 7200, 8050, 8900, 9800, 10650, 11500][skillLv];
+					ratio += 580 * Math.max(LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY), UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY));
 				} else {
-					ratio = 4400 + 400 * skillLv;
-					ratio += 160 * Math.max(LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY), UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY));
+					ratio = [0, 4950, 5650, 6350, 7000, 7700, 8400, 9100][skillLv];
+					ratio += 460 * Math.max(LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY), UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY));
 				}
 				// POW補正
 				ratio += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				// ベースレベル補正
 				ratio = Math.floor(ratio * n_A_BaseLV / 100);
-				// タイガーハーモニー状態の場合、与えるダメージ + 50%
-				if (UsedSkillSearch(SKILL_ID_TIGER_HARMONY) > 0) {
-					ratio = Math.floor(ratio * 1.5);
-				}
 				return ratio;				
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {
@@ -258,12 +254,12 @@ export const skills = [
 					|| LearnedSkillSearch(SKILL_ID_NYANTOMO_TEKKO) > 0
 					) {
 					// 基礎倍率
-					pow = 2400 + 300 * skillLv;
-					pow += 100 * Math.max(LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY), UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY));
+					pow = [0, 3250, 3700, 4200, 4650, 5150, 5600, 6100][skillLv];
+					pow += 300 * Math.max(LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY), UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY));
 				} else {
 					// 基礎倍率
-					pow = 1600 + 200 * skillLv;
-					pow += 50 * Math.max(LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY), UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY));
+					pow = [0, 2400, 2800, 3200, 3550, 3950, 4300, 4700][skillLv];
+					pow += 240 * Math.max(LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY), UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY));
 				}
 				// POW補正
 				pow += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
@@ -321,11 +317,11 @@ export const skills = [
 					|| LearnedSkillSearch(SKILL_ID_NYANTOMO_TEKKO) > 0
 					) {
 					// 基礎倍率
-					pow = 450 + (150 * skillLv);
+					pow = 950 + (150 * skillLv);
 					pow += 20 * Math.max(LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY), UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY));
 				} else {
 					// 基礎倍率
-					pow = 300 + (100 * skillLv);
+					pow = [0, 650, 800, 900, 1050, 1150, 1300, 1400][skillLv];
 					pow += 10 * Math.max(LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY), UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY));
 				}
 				// POW補正
@@ -413,10 +409,6 @@ export const skills = [
 				ratio += 5 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);
 				// ベースレベル補正
 				ratio = Math.floor(ratio * n_A_BaseLV / 100);
-				// ディアーハーモニー状態の場合、与えるダメージ + 50%
-				if (UsedSkillSearch(SKILL_ID_DEER_HARMONY) > 0) {
-					ratio = Math.floor(ratio * 1.5);
-				}
 				return ratio;
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {
@@ -623,7 +615,7 @@ export const skills = [
 		/** タイガーバトリング */
 		// SKILL_ID_CHUL_HO_BATTERING
 		defineSkill(SKILL_ID_CHUL_HO_BATTERING, function() {
-			this.name = "タイガーバトリング";
+			this.name = "(×)タイガーバトリング";
 			this.kana = "タイガーバトリング";
 			this.maxLv = 7;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -632,14 +624,10 @@ export const skills = [
 			this.Power = function(skillLv, charaData, option) {       // スキル倍率
 				let ratio = 0;
 				const spirit_mastery_lv = Math.max(UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY), LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY));
-				ratio += 1475 + 325 * skillLv;
-				ratio += 15 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// Pow係数未検証
-				ratio += 75 * spirit_mastery_lv;	// 修練係数未検証
+				ratio += [0, 3650, 3900, 4150, 4350, 4600, 4850, 5100][skillLv];
+				ratio += 25 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 POW係数と修練係数の切り分けが未検証（Lv7・POW100・習得Lv10の合計だけ実測と一致）
+				ratio += 270 * spirit_mastery_lv;	// TODO: 2026-12-01 POW係数と修練係数の切り分けが未検証（Lv7・POW100・習得Lv10の合計だけ実測と一致）
 				ratio = Math.floor(ratio * n_A_BaseLV / 100);
-				// タイガーハーモニー状態の場合、与えるダメージ + 50%
-				if (UsedSkillSearch(SKILL_ID_TIGER_HARMONY) > 0) {
-					ratio = Math.floor(ratio * 1.5);
-				}
 				return ratio;
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
@@ -691,10 +679,6 @@ export const skills = [
 				ratio += 30 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);	// Spl係数未検証
 				ratio += 180 * spirit_mastery_lv;	// 修練係数未検証
 				ratio = Math.floor(ratio * n_A_BaseLV / 100);
-				// ディアーハーモニー状態の場合、与えるダメージ + 50%
-				if (UsedSkillSearch(SKILL_ID_DEER_HARMONY) > 0) {
-					ratio = Math.floor(ratio * 1.5);
-				}
 				return ratio;
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP

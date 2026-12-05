@@ -32,10 +32,10 @@ export default defineConfig({
     },
     resolve: {
         alias: [
-            // Chart.js の CDN(https:) ESM import は Node/vitest では解決できないためスタブへ差し替える。
-            // 実ブラウザ（calcx.html）と integration(Playwright) は本物の CDN をそのまま使う。
+            // 単体テストは描画しないので Chart.js をスタブへ差し替える。
+            // 実ブラウザ（calcx.html）と integration(Playwright) は lib/chartjs/ の本体を使う。
             {
-                find: /^https:\/\/cdn\.jsdelivr\.net\/npm\/chart\.js@[\d.]+\/auto\/\+esm$/,
+                find: /^(\.\.\/)+lib\/chartjs\/index\.js$/,
                 replacement: path.resolve(__dirname, './helpers/chart-stub.js'),
             },
             { find: '@engine', replacement: path.resolve(__dirname, '../engine') },

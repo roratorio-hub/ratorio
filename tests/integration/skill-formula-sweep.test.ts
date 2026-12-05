@@ -18,7 +18,9 @@
  * Phase 2 で StAllCalc からセクションを切り出す際は、対応する関数をここに追加すること。
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { chromium, type Browser } from 'playwright';
+import { type Browser } from 'playwright';
+import { launchBrowser } from '../helpers/browser.js';
+import { gotoCalcx } from '../helpers/calcx-ready.js';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startStaticServer, closeServer, loadSaveDataEntries } from '../helpers/objid-snapshot.js';
@@ -60,7 +62,7 @@ let browser: Browser;
 
 beforeAll(async () => {
     ({ server, baseUrl } = await startStaticServer(PROJECT_ROOT));
-    browser = await chromium.launch({ headless: true });
+    browser = await launchBrowser();
 });
 
 afterAll(async () => {
@@ -74,11 +76,7 @@ describe('スキルデータ関数 総当たりスイープ（stallcalc.js）', 
             const page = await browser.newPage();
             const pageErrors: string[] = [];
             page.on('pageerror', (e) => pageErrors.push(String(e)));
-            await page.goto(`${baseUrl}/ro4/m/calcx.html${query ? `?${query}` : ''}`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
-            await page.waitForTimeout(500);
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html${query ? `?${query}` : ''}`);
 
             // page.evaluate に渡す関数はテストファイル自体の Vite 変換対象になり、
             // 中の dynamic import() が __vite_ssr_dynamic_import__ に書き換えられて

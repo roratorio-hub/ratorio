@@ -1,7 +1,12 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { calcCoreFromModel, calcFromModel } from '@engine/runtime/calc-headless.js';
 import { createEmptyModel } from '@engine/runtime/calc-model.js';
-import { g_constDataManager } from '@engine/runtime/global.js';
+import { g_constDataManager, g_skillManager } from '@engine/runtime/global.js';
+import { set_n_A_ActiveSkill } from '@engine/runtime/ro4-state.js';
+import { CARD_REGION_ID_ENCHANT_SHOULDER_1 } from '@engine/runtime/common.js';
+import { GetPhysicalSkillDamageRatioChange } from '@engine/battle/skill-ratio-physical.js';
+import { GetMagicalSkillDamageRatioChange } from '@engine/battle/skill-ratio-magical.js';
+import { CSkillData } from '@engine/skill/CSkillData.js';
 import * as AS from '@engine/skill/calcautospell.js';
 import { setN_Skill1SW } from '@engine/ui/BuffJobSpecificSelf.js';
 import { CONST_DATA_KIND_JOB } from '@engine/const/EnumConstDataKind.js';
@@ -10,7 +15,7 @@ import {
     ITEM_SP_CRITICAL_DAMAGE_UP, ITEM_SP_HIT_PLUS, ITEM_SP_DAMAGE_UP_EXCLUDING_CRITICAL,
     ITEM_SP_LONGRANGE_DAMAGE_UP, ITEM_SP_SHORTRANGE_DAMAGE_UP,
 } from '@engine/const/EnumItemSpId.js';
-import { MIG_JOB_ID_ELEMENTAL_MASTER, MIG_JOB_ID_SHADOW_CROSS, MIG_JOB_ID_SHINKIROU, MIG_JOB_ID_SHIRANUI } from '@engine/data/mig.job.dat.js';
+import { MIG_JOB_ID_ELEMENTAL_MASTER, MIG_JOB_ID_SHADOW_CROSS, MIG_JOB_ID_SHINKIROU, MIG_JOB_ID_SHIRANUI, MIG_JOB_ID_SPIRIT_HANDLER } from '@engine/data/mig.job.dat.js';
 import { CCharaConfIchizi } from '@engine/chara/CCharaConfIchizi.js';
 import { CCharaConfNizi } from '@engine/chara/CCharaConfNizi.js';
 import { CCharaConfSanzi } from '@engine/chara/CCharaConfSanzi.js';
@@ -187,46 +192,48 @@ describe('影満ち（蜃気楼・不知火）', () => {
 });
 
 describe('ディアーハーモニー・タイガーハーモニー（スピリットハンドラー）', () => {
-    let sm: any;
-    let Used: Record<number, number>;
-    beforeAll(async () => {
-        const mod = await import('@engine/skill/CSkillManager.js');
-        sm = new mod.CSkillManager();
-        const search = await import('@engine/bridge/skill-search-bridge.js');
-        Used = {};
-        search.RegisterUsedSkillSearch((i: number) => Used[i] ?? 0);
-        search.RegisterLearnedSkillSearch(() => 0);
-        const hmjob = await import('@engine/bridge/hmjob-bridge.js');
-        hmjob.__registerHmjobFunctions({ GetTotalSpecStatus: () => 0 });
-        const state = await import('@engine/runtime/ro4-state.js');
-        state.set_n_A_BaseLV(100);
-    });
-    const opt = { GetOptionValue: () => 0 };
-    const power = (id: number, lv: number) => sm.GetPower(id, lv, null, opt, [], 0);
+    const J = MIG_JOB_ID_SPIRIT_HANDLER;
+    // 氷華の魔力（スピリットハンドラーI: タイガー系 / II: ディアー系）。どちらも対象スキル +25%
+    const ENCHANT_TIGER = 3170;
+    const ENCHANT_DEER = 3171;
 
-    const CASES: [string, number, number][] = [
-        ['ディアーキャノン', S.SKILL_ID_DEER_CANON, S.SKILL_ID_DEER_HARMONY],
-        ['ディアースピリットパワー', S.SKILL_ID_HYUN_ROK_SPIRIT_POWER, S.SKILL_ID_DEER_HARMONY],
-        ['タイガースラッシュ', S.SKILL_ID_TIGER_SLASH, S.SKILL_ID_TIGER_HARMONY],
-        ['タイガーバトリング', S.SKILL_ID_CHUL_HO_BATTERING, S.SKILL_ID_TIGER_HARMONY],
+    /** 装備の「スキル強化」%と、特性0・BaseLv250 のスキル倍率を返す */
+    function evaluate(skill: number, harmony: number, enchant = 0) {
+        const model = buildModel(J, S.SKILL_ID_DEER_HARMONY, 0);
+        if (harmony) model.passiveSkill[passiveIdx(J, harmony)] = 1;
+        if (enchant) model.card[CARD_REGION_ID_ENCHANT_SHOULDER_1] = enchant;
+        const { charaData, specData, mobData } = calcCoreFromModel(model) as any;
+        set_n_A_ActiveSkill(skill);
+        const ratioFunc = (g_skillManager.GetSkillType(skill) & CSkillData.TYPE_PHYSICAL)
+            ? GetPhysicalSkillDamageRatioChange : GetMagicalSkillDamageRatioChange;
+        return {
+            boost: ratioFunc({ dmgAmpRate: 0 } as any, charaData, specData, mobData) as number,
+            power: g_skillManager.GetPower(skill, 7, charaData, { GetOptionValue: () => 0 }, [], 0) as number,
+        };
+    }
+
+    const CASES: [string, number, number, number, number][] = [
+        ['ディアーキャノン', S.SKILL_ID_DEER_CANON, S.SKILL_ID_DEER_HARMONY, S.SKILL_ID_TIGER_HARMONY, ENCHANT_DEER],
+        ['ディアースピリットパワー', S.SKILL_ID_HYUN_ROK_SPIRIT_POWER, S.SKILL_ID_DEER_HARMONY, S.SKILL_ID_TIGER_HARMONY, ENCHANT_DEER],
+        ['タイガースラッシュ', S.SKILL_ID_TIGER_SLASH, S.SKILL_ID_TIGER_HARMONY, S.SKILL_ID_DEER_HARMONY, ENCHANT_TIGER],
+        ['タイガーバトリング', S.SKILL_ID_CHUL_HO_BATTERING, S.SKILL_ID_TIGER_HARMONY, S.SKILL_ID_DEER_HARMONY, ENCHANT_TIGER],
     ];
-    for (const [name, skill, harmony] of CASES) {
-        it(`${name}: 対応するハーモニー状態で倍率が 1.5倍（切り捨て）になる`, () => {
-            Used = {};
-            const base = power(skill, 7);
-            Used[harmony] = 1;
-            expect(power(skill, 7)).toBe(Math.floor(base * 1.5));
+    for (const [name, skill, harmony, other, enchant] of CASES) {
+        it(`${name}: 対応するハーモニーは装備のスキル強化と加算で +50% になり、スキル倍率は変えない`, () => {
+            const none = evaluate(skill, 0);
+            const withHarmony = evaluate(skill, harmony);
+            expect(withHarmony.boost - none.boost).toBe(50);
+            expect(withHarmony.power).toBe(none.power);
+            expect(evaluate(skill, harmony, enchant).boost - none.boost).toBe(25 + 50);
+        });
+
+        it(`${name}: 対応しないハーモニーは影響しない`, () => {
+            const none = evaluate(skill, 0);
+            const withOther = evaluate(skill, other);
+            expect(withOther.boost).toBe(none.boost);
+            expect(withOther.power).toBe(none.power);
         });
     }
-    it('ディアーハーモニーはタイガー系に、タイガーハーモニーはディアー系に影響しない', () => {
-        Used = {};
-        const deer = power(S.SKILL_ID_DEER_CANON, 7);
-        const tiger = power(S.SKILL_ID_TIGER_SLASH, 7);
-        Used = { [S.SKILL_ID_DEER_HARMONY]: 1 };
-        expect(power(S.SKILL_ID_TIGER_SLASH, 7)).toBe(tiger);
-        Used = { [S.SKILL_ID_TIGER_HARMONY]: 1 };
-        expect(power(S.SKILL_ID_DEER_CANON, 7)).toBe(deer);
-    });
 });
 
 describe('スペルフィスト主撃時の追撃ダメージ', () => {

@@ -1,7 +1,5 @@
 // Chart.js の最小スタブ。
-// calchistory.js が `https://cdn.jsdelivr.net/npm/chart.js@4.5.1/auto/+esm` から
-// ESM import しているが、Node/vitest の ESM ローダーは https: スキームの specifier を
-// 解決できない（ブラウザ専用）。vitest.config.ts の alias でこの specifier を本スタブに差し替える。
+// calchistory.js が import する lib/chartjs/index.js を、vitest.config.ts の alias で本スタブに差し替える。
 //
 // 単体テストでは calchistory.js の DOM 構築は実際には走らない（テスト側が calcx.html
 // 相当の DOM を用意しないため各要素参照が null になり早期 return する）ため、

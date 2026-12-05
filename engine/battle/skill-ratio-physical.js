@@ -121,7 +121,8 @@ import {
     SKILL_ID_TAROUNO_KIZU, SKILL_ID_TENRACHIMO, SKILL_ID_TRIANGLE_SHOT, SKILL_ID_TSUKINO_HIKARI,
     SKILL_ID_UNTIMATERIAL_BLAST, SKILL_ID_VULCAN_ARM, SKILL_ID_WATER_DRAGON_BREATH, SKILL_ID_WIND_CUTTER,
     SKILL_ID_WUG_BITE, SKILL_ID_WUG_DASH, SKILL_ID_WUG_STRIKE, SKILL_ID_YOMIGAESHI, SKILL_ID_ZIRAISHIN,
-    SKILL_ID_ZYUMONZIGIRI
+    SKILL_ID_ZYUMONZIGIRI,
+    SKILL_ID_CHUL_HO_BATTERING, SKILL_ID_TIGER_HARMONY, SKILL_ID_TIGER_SLASH
 } from "../skill/skill.dat.js";
 import { TIME_ITEM_ID_CHOTOTSU_MOUSHIN, TIME_ITEM_ID_SANGAKU_HELMET } from "../equip/timeitem.dat.js";
 import { IsSameJobClass } from "../data/mig.job.h.js";
@@ -3146,6 +3147,15 @@ export function GetPhysicalSkillDamageRatioChange(battleCalcInfo, charaData, spe
 	//----------------------------------------------------------------
 	if (n_A_ActiveSkill == SKILL_ID_RHYTHM_SHOOTING) {
 		if (UsedSkillSearch(SKILL_ID_MYSTIC_SYMPHONY) > 0) {
+			w1 += 50;
+		}
+	}
+
+	//----------------------------------------------------------------
+	// 「タイガーハーモニー」の、「タイガースラッシュ」「タイガーバトリング」強化
+	//----------------------------------------------------------------
+	if (n_A_ActiveSkill == SKILL_ID_TIGER_SLASH || n_A_ActiveSkill == SKILL_ID_CHUL_HO_BATTERING) {
+		if (UsedSkillSearch(SKILL_ID_TIGER_HARMONY) > 0) {
 			w1 += 50;
 		}
 	}

@@ -26,16 +26,11 @@ const DEFAULT_BASELINE_DIR = '/tmp/claude-1000/-workspace/ed728728-d42e-44b1-ba4
 
 const dest = process.argv[2] ?? process.env.SPLIT_BASELINE_DIR ?? DEFAULT_BASELINE_DIR;
 
-// 静的配信に不要な巨大ディレクトリ・アイテム検索用データ（calcx.html の起動経路では未参照）・
-// git 管理データを除外する。calcx.html が実際に読むファイルだけを持てば十分。
-// ⚠ dist/ は除外しないこと。calcx.html が `../../dist/bundle.js`（Layer 2 TypeScript の
-//   ビルド出力）を読み込んでおり、無いとセーブデータ復元自体が動かず全項目が空になる
-//   （2026-08-10 に一度この事故で split-regression.test.ts が全滅した）。
+// 静的配信に不要なディレクトリと git 管理データを除外する。
+// calcx.html が実際に読むファイルだけを持てば十分。
 const EXCLUDES = [
     '.git/', 'node_modules/', '_draft/', '解析メモ/',
     'tests/', 'util/', '.circleci/', '.github/', '.vscode/',
-    'ro4/m/items_part1.json', 'ro4/m/items_part2.json',
-    'ro4/m/items_part3.json', 'ro4/m/items_part4.json',
 ];
 
 if (existsSync(dest)) {

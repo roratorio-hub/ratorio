@@ -12,7 +12,9 @@
  *   結果（全OBJID・戦闘結果・セーブURL・ランダムオプション欄）が一致する（モード不変性）
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { chromium, type Browser, type Page } from 'playwright';
+import { type Browser, type Page } from 'playwright';
+import { launchBrowser } from '../helpers/browser.js';
+import { gotoCalcx, waitForCalcxIdle } from '../helpers/calcx-ready.js';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startStaticServer, closeServer, loadSaveDataEntries, evalObjidSnapshot } from '../helpers/objid-snapshot.js';
@@ -28,7 +30,7 @@ let browser: Browser;
 
 beforeAll(async () => {
     ({ server, baseUrl } = await startStaticServer(PROJECT_ROOT));
-    browser = await chromium.launch({ headless: true });
+    browser = await launchBrowser();
 });
 
 afterAll(async () => {
@@ -61,27 +63,11 @@ function snapshotRndOpts(page: Page): Promise<Snapshot> {
     });
 }
 
-/** ロードは非同期（ローディング表示→setTimeout）なので、画面状態が安定するまで待つ。 */
-async function settle(page: Page): Promise<void> {
-    let prev = '';
-    let stableCount = 0;
-    const deadline = Date.now() + 20000;
-    while (Date.now() < deadline) {
-        await page.waitForTimeout(400);
-        const cur = JSON.stringify([await snapshotCards(page), await snapshotRndOpts(page)]);
-        stableCount = cur === prev ? stableCount + 1 : 0;
-        prev = cur;
-        if (stableCount >= 2) return;
-    }
-    throw new Error('画面状態が安定しませんでした');
-}
-
 async function openCalcx(): Promise<Page> {
     const context = await browser.newContext();
     const page = await context.newPage();
     page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
-    await page.goto(`${baseUrl}/ro4/m/calcx.html`, { waitUntil: 'networkidle', timeout: 60000 });
-    await page.waitForTimeout(500);
+    await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
     return page;
 }
 
@@ -89,18 +75,17 @@ async function loadUrl(page: Page, query: string): Promise<void> {
     await page.check('#OBJID_SWITCH_SAVE_CTRL_MIG');
     await page.fill('#OBJID_INPUT_URL_IN_MIG', `${baseUrl}/ro4/m/calcx.html?${query}`);
     await page.click('#OBJID_BUTTON_URL_IN_MIG');
-    await settle(page);
+    await waitForCalcxIdle(page);
 }
 
 async function toggleSlotMode(page: Page): Promise<void> {
     await page.click('#OBJID_SLOT_MODE_BUTTON');
-    await settle(page);
+    await waitForCalcxIdle(page);
 }
 
 async function outputQuery(page: Page): Promise<string> {
     await page.check('#OBJID_SWITCH_SAVE_CTRL_MIG');
     await page.click('#OBJID_BUTTON_URL_OUT_MIG');
-    await page.waitForTimeout(500);
     const url = await page.inputValue('#OBJID_INPUT_URL_OUT_MIG');
     return url.split('?')[1] ?? '';
 }
@@ -169,7 +154,7 @@ describe('ランダムオプション表示のままセーブデータをロー�
                 return true;
             });
             expect(changed, 'シャドウ装備の選択肢を変更できませんでした').toBe(true);
-            await settle(page);
+            await waitForCalcxIdle(page);
 
             await toggleSlotMode(page);
             const after = await snapshotCards(page);
@@ -315,7 +300,7 @@ describe('同じ操作の結果は、操作時の表示モード（カード/ラ
                 try {
                     await loadUrl(basePage, query);
                     expect(await op.run(basePage), `${op.name}を実行できませんでした（基準側）`).toBe(true);
-                    await settle(basePage);
+                    await waitForCalcxIdle(basePage);
                     base = await captureNormalized(basePage);
                 } finally {
                     await basePage.context().close();
@@ -328,7 +313,7 @@ describe('同じ操作の結果は、操作時の表示モード（カード/ラ
                     await loadUrl(page, query);
                     await toggleSlotMode(page);
                     expect(await op.run(page), `${op.name}を実行できませんでした（検証側）`).toBe(true);
-                    await settle(page);
+                    await waitForCalcxIdle(page);
                     actual = await captureNormalized(page);
                 } finally {
                     await page.context().close();
@@ -352,7 +337,7 @@ describe('表示モードを往復しても、カード・衣装・ランダム�
             expect(await changeSelectToAnother(page, 'OBJID_HEAD_UNDER_COSTUME'), '衣装を変更できませんでした').toBe(true);
             // カードを現在値と異なる値へ変更する
             expect(await changeSelectToAnother(page, 'OBJID_HEAD_TOP_CARD_1'), 'カードを変更できませんでした').toBe(true);
-            await settle(page);
+            await waitForCalcxIdle(page);
 
             const costumeBefore = await page.evaluate(() => (document.getElementById('OBJID_HEAD_UNDER_COSTUME') as HTMLSelectElement).value);
             expect(costumeBefore).not.toBe('0');
@@ -397,7 +382,7 @@ describe('ランダムオプションの値は、モードを往復しても保�
                 return '';
             });
             expect(changed, 'ランダムオプション値を変更できませんでした').not.toBe('');
-            await settle(page);
+            await waitForCalcxIdle(page);
 
             const rndOptBefore = await snapshotRndOpts(page);
             expect(rndOptBefore[changed]).toBeDefined();

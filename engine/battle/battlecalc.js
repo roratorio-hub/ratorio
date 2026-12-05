@@ -410,7 +410,7 @@ import {
          SKILL_ID_FLAME_THROWER, SKILL_ID_FLAME_TRAP, SKILL_ID_FLANGE_SHOT,
          SKILL_ID_FLORAL_FLARE_ROAD, SKILL_ID_FREEZING_TRAP, SKILL_ID_FRIGNO_UTA,
          SKILL_ID_FROM_THE_ABYSS, SKILL_ID_FROST_DIVER, SKILL_ID_FROST_MISTY,
-         SKILL_ID_FROST_NOVA, SKILL_ID_FROZEN_SLASH, SKILL_ID_FUKYOWAON,
+         SKILL_ID_FROST_NOVA, SKILL_ID_FROZEN_SLASH, SKILL_ID_FUGUE_DES_FLECHES, SKILL_ID_FUKYOWAON,
          SKILL_ID_FULL_BASTER, SKILL_ID_FUMASHURIKEN_KOUCHIKU, SKILL_ID_FUMASHURIKEN_NAGE,
          SKILL_ID_FUMASHURIKEN_RANKA, SKILL_ID_FUMASHURIKEN_SHOUAKU, SKILL_ID_FUZIN,
          SKILL_ID_FU_COUNT_OF_FU, SKILL_ID_FU_ELEMENT_OF_FU, SKILL_ID_GALE_STORM,
@@ -3315,6 +3315,7 @@ function RenderCalcResults(battleCalcResultAll, attackMethodConfArray, w_BONUS) 
 	HtmlRemoveAllChild(objTd);
 
 	// 状況に応じて追加
+	// この注意書きの文言は tests/helpers/objid-snapshot.ts の UNMEASURED_NOTICE と一致させること
 	if (g_skillManager.GetSkillName(attackMethodConfArray[0].GetSkillId()).indexOf("(×)") == 0) {
 		objSpan = HtmlCreateElement("span", objTd);
 		objSpan.setAttribute("class", "CSSCLS_GENERAL_COLOR_RED");
@@ -4265,6 +4266,7 @@ export function SET_ZOKUSEI(mobData, attackMethodConfArray) {
 					case SKILL_ID_SEVERE_RAINSTORM_EX:
 					case SKILL_ID_ROSE_BLOSSOM:
 					case SKILL_ID_RHYTHM_SHOOTING:
+					case SKILL_ID_FUGUE_DES_FLECHES:
 						bApplyArrowElement = true;
 						break;
 				}
