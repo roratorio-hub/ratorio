@@ -9,6 +9,9 @@ let sm: any;
 let S: any;
 let CHARA: number[];
 let Used: Record<number, number>;
+let Learned: Record<number, number>;
+let Spec: Record<number, number>;
+let P: any;
 const idByRef: Record<string, number> = {};
 
 const opt = (v = 0) => ({ GetOptionValue: (i: number) => (i === 0 ? v : 0) });
@@ -22,9 +25,10 @@ beforeAll(async () => {
     sm = new mod.CSkillManager();
     const search = await import('@engine/bridge/skill-search-bridge.js');
     search.RegisterUsedSkillSearch((id: number) => Used[id] ?? 0);
-    search.RegisterLearnedSkillSearch(() => 0);
+    search.RegisterLearnedSkillSearch((id: number) => Learned[id] ?? 0);
     const hmjob = await import('@engine/bridge/hmjob-bridge.js');
-    hmjob.__registerHmjobFunctions({ GetTotalSpecStatus: () => 0 });
+    hmjob.__registerHmjobFunctions({ GetTotalSpecStatus: (id: number) => Spec[id] ?? 0 });
+    P = await import('@engine/const/EnumMigItemParamId.js');
     const state = await import('@engine/runtime/ro4-state.js');
     state.set_n_A_BaseLV(100);
     // MaxHP・MaxSP を参照するスキル（ドラゴニックブレス）用。公式の攻撃力は 0 のときの値
@@ -37,6 +41,8 @@ beforeAll(async () => {
 
 beforeEach(() => {
     Used = {};
+    Learned = {};
+    Spec = {};
 });
 
 type State = { option?: number; used?: () => [number, number] };
@@ -156,6 +162,43 @@ describe('2026-12 スキルリニューアル: 攻撃力（公式サイトの値
             }
             const actual = range(expected.length, (lv) => sm.GetPower(sid, lv, CHARA, opt(state?.option), [], 0));
             expect(actual).toEqual(expected);
+        });
+    }
+});
+
+// 特性ステータス・習得Lvの係数（情報提供で確定した値）。
+// BaseLv100 で「その項目を入れた攻撃力 − 入れない攻撃力」を比較する。
+type Input = { spec?: [string, number]; learned?: [string, number] };
+// [公式スキルコード, 状態と入力の名前, 入れる項目, 増分(Lv1→最大Lv), 状態の作り方]
+type CoefCase = [string, string, Input, number[], State?];
+
+const spec = (name: string, v = 100): Input => ({ spec: [name, v] });
+
+const COEF_CASES: CoefCase[] = [
+    // ウィンドホーク
+    ['WH_HAWKRUSH', 'Con100', spec('MIG_PARAM_ID_CON'), [500, 600, 600, 700, 700]],
+    ['WH_HAWKBOOMERANG', 'Con100', spec('MIG_PARAM_ID_CON'), [1000, 1100, 1200, 1400, 1500]],
+];
+
+describe('2026-12 スキルリニューアル: 係数', () => {
+    for (const [ref, name, input, expected, state] of COEF_CASES) {
+        it(`${ref}: ${name}`, () => {
+            const sid = idByRef[ref];
+            if (state?.used) {
+                const [usedId, value] = state.used();
+                Used[usedId] = value;
+            }
+            const power = () => range(expected.length, (lv) => sm.GetPower(sid, lv, CHARA, opt(state?.option), [], 0));
+            const without = power();
+            if (input.spec) {
+                expect(P[input.spec[0]]).toBeDefined();
+                Spec[P[input.spec[0]]] = input.spec[1];
+            }
+            if (input.learned) {
+                expect(S[input.learned[0]]).toBeDefined();
+                Learned[S[input.learned[0]]] = input.learned[1];
+            }
+            expect(power().map((v, i) => v - without[i])).toEqual(expected);
         });
     }
 });
