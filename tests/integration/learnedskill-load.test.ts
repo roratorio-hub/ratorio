@@ -14,7 +14,9 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { chromium, type Browser } from 'playwright';
+import { type Browser } from 'playwright';
+import { launchBrowser } from '../helpers/browser.js';
+import { gotoCalcx, waitForCalcxIdle } from '../helpers/calcx-ready.js';
 import { createServer, type Server } from 'node:http';
 import { createReadStream, existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
@@ -66,7 +68,7 @@ beforeAll(async () => {
     const addr = server.address();
     const port = typeof addr === 'object' && addr !== null ? addr.port : 0;
     baseUrl = `http://127.0.0.1:${port}`;
-    browser = await chromium.launch({ headless: true });
+    browser = await launchBrowser();
 });
 
 afterAll(async () => {
@@ -81,10 +83,7 @@ describe('習得スキル URL入力/クリアの状態反映', () => {
         const context = await browser.newContext();
         const page = await context.newPage();
         page.on('dialog', (d) => d.dismiss().catch(() => {}));
-        await page.goto(`${baseUrl}/ro4/m/calcx.html`, {
-            waitUntil: 'networkidle',
-            timeout: 60000,
-        });
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
 
         // 習得スキル欄が未展開なら展開する
         const expandLearned = async () => {
@@ -142,7 +141,7 @@ describe('習得スキル URL入力/クリアの状態反映', () => {
         await page.evaluate(() => {
             (document.getElementById('ID_SKILL_LEARNED_URL_CLEAR') as HTMLButtonElement | null)?.click();
         });
-        await page.waitForTimeout(600); // load ハンドラは setTimeout(...,0) で非同期
+        await waitForCalcxIdle(page); // load ハンドラは読込中表示つきで非同期に走る
 
         // ★ バグありの場合: .change() がネイティブハンドラを発火しないため
         //   n_A_LearnedSkill が stale のまま → ヘッダは #ff7777 / 設定中 のまま（FAIL）

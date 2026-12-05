@@ -135,16 +135,11 @@ describe('2026-09 追加スキルの基本データ（公式サイトの値）',
 });
 
 // Power（特性ステータス0・習得Lv0・BaseLv100 での公式の「攻撃力」%）
+// 2026-12-01 の調整で攻撃力が変わったスキルは skill-renewal-2026-12.test.ts で検証する
 describe('2026-09 追加スキルのスキル倍率（公式サイトの「攻撃力」）', () => {
     const power = (c: string, lv: number, o = opt()) => sm.GetPower(S['SKILL_ID_' + c], lv, null, o, [], 0);
     const powers = (c: string, n: number, o = opt()) => range(n, (l) => power(c, l, o));
 
-    it('クリーブ: 通常 / ヴィゴール状態', () => {
-        expect(powers('SERVANT_WEAPON_CLEAVE', 5)).toEqual([2400, 3600, 4800, 6000, 7200]);
-        // ヴィゴール状態は習得Lv1以上が前提なので、公式値（3000%〜）に「450 × ヴィゴールLv(1)」が加わる
-        Used[S.SKILL_ID_VIGOR] = 1;
-        expect(powers('SERVANT_WEAPON_CLEAVE', 5)).toEqual([3450, 4950, 6450, 7950, 9450]);
-    });
     it('シールドスラム', () => expect(powers('SHIELD_SLAM', 5)).toEqual([1000, 2400, 3800, 5200, 6600]));
     it('レイスダッシュ', () => expect(powers('WRAITH_DASH', 3)).toEqual([1500, 2250, 3000]));
     it('プライムド4種は同じ倍率', () => {
@@ -174,17 +169,7 @@ describe('2026-09 追加スキルのスキル倍率（公式サイトの「攻�
         Yozi[ConfYozi.CONF_ID_COMPETENTIA] = 3;
         expect(power('LEX_EXPIATRIX', 5)).toBe(9000 + 45 * 100);
     });
-    it('プニティオ', () => expect(powers('PUNITIO', 5)).toEqual([1050, 2100, 3150, 4200, 5250]));
-    it('第零撃：破天撃', () => expect(powers('DAIZEROGEKI_HATENGEKI', 5)).toEqual([7500, 9000, 10500, 12000, 13500]));
     it('ファントムダガー', () => expect(powers('PHANTOM_DAGGER', 5)).toEqual([4700, 6000, 7300, 8600, 9900]));
-    it('オーバードライブプロトコル: 通常 / デュアルキャノン召喚中', () => {
-        expect(powers('OVERDRIVE_PROTOCOL', 4)).toEqual([2700, 4200, 5700, 7200]);
-        expect(powers('OVERDRIVE_PROTOCOL', 4, opt(1))).toEqual([3300, 5700, 8100, 10500]);
-    });
-    it('ランパントヴァイン: 通常 / クリーパー召喚中', () => {
-        expect(powers('RAMPANT_VINE', 5)).toEqual([2300, 3450, 4600, 5750, 6900]);
-        expect(powers('RAMPANT_VINE', 5, opt(1))).toEqual([3150, 4850, 6550, 8250, 9950]);
-    });
     it('七星天脚: 通常 / 強化時', () => {
         expect(powers('SHICHISEI_TENKYAKU', 5)).toEqual([1500, 2250, 3000, 3750, 4500]);
         expect(powers('SHICHISEI_TENKYAKU', 5, opt(1))).toEqual([4500, 6750, 9000, 11250, 13500]);
@@ -194,12 +179,6 @@ describe('2026-09 追加スキルのスキル倍率（公式サイトの「攻�
         Used[S.SKILL_ID_SHIHO_FU_ZYOTAI] = 5;
         expect(powers('KORYU_ZIN', 5)).toEqual([5200, 7300, 9400, 11500, 13600]);
     });
-    it('影激流: 通常 / 影満ち状態', () => {
-        expect(powers('KAGE_GEKIRYU', 10)).toEqual([1280, 1760, 2240, 2720, 3200, 3680, 4160, 4640, 5120, 5600]);
-        Used[S.SKILL_ID_KAGE_MICHI] = 1;
-        expect(powers('KAGE_GEKIRYU', 10)).toEqual([1600, 2200, 2800, 3400, 4000, 4600, 5200, 5800, 6400, 7000]);
-    });
-    it('プルームピアサー', () => expect(powers('PLUME_PIERCER', 5)).toEqual([5500, 6750, 8000, 9250, 10500]));
     it('ネイチャーレイジ', () => expect(powers('NATURE_RAGE', 5)).toEqual([6000, 7200, 8400, 9600, 10800]));
     it('ウィンドカッターターボ', () =>
         expect(powers('WIND_CUTTER_TURBO', 10)).toEqual([2250, 2800, 3350, 3900, 4450, 5000, 5550, 6100, 6650, 7200]));
@@ -208,8 +187,6 @@ describe('2026-09 追加スキルのスキル倍率（公式サイトの「攻�
             expect(powers(c, 5), c).toEqual([750, 2250, 3750, 5250, 6750]);
         }
     });
-    it('ハイマグナムブレイク', () =>
-        expect(powers('HIGH_MAGNUM_BREAK', 10)).toEqual([1725, 1950, 2175, 2400, 2625, 2850, 3075, 3300, 3525, 3750]));
 });
 
 describe('2026-09 追加スキルの距離・属性・使用条件・ヒット数', () => {
@@ -273,9 +250,7 @@ describe('2026-09 追加スキルの距離・属性・使用条件・ヒット�
         expect(sm.GetElement(id('WRAITH_DASH'), null, null, undefined)).toBe(CSkillData.ELEMENT_FORCE_PSYCO);
         expect(sm.GetSkillType(id('WRAITH_DASH')) & CSkillData.TYPE_MAGICAL).toBeTruthy();
     });
-    it('第零撃：破天撃: 第二章：審判者状態は2ヒット、第一章：信念の力状態でクリティカル', () => {
-        expect(sm.GetHitCount(id('DAIZEROGEKI_HATENGEKI'), 1, opt(0), 0)).toBe(1);
-        expect(sm.GetHitCount(id('DAIZEROGEKI_HATENGEKI'), 1, opt(1), 0)).toBe(2);
+    it('第零撃：破天撃: 第一章：信念の力状態でクリティカル', () => {
         const d = sm.dataArray[id('DAIZEROGEKI_HATENGEKI')];
         d._CriActRate100 = () => 100;
         expect([0, 1, 2].map((v) => d.CriActRate(1, null, null, [], opt(v)))).toEqual([100, 0, 0]);

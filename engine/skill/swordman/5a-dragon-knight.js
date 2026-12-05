@@ -37,7 +37,7 @@ export const skills = [
 		// 参照 https://siarodiary.blog.fc2.com/blog-entry-972.html
 		// SKILL_ID_SERVANT_WEAPON
 		defineSkill(SKILL_ID_SERVANT_WEAPON, function() {
-			this.name = "サーヴァントウェポン";	// 公式サイトでは「サーヴァントウェポンアタック」と表記
+			this.name = "(×)サーヴァントウェポン";	// 公式サイトでは「サーヴァントウェポンアタック」と表記
 			this.kana = "サアウアントウエホン";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -52,13 +52,13 @@ export const skills = [
 				let ratio = 0;
 				let used_lv_vigor = UsedSkillSearch(SKILL_ID_VIGOR);
 				if (used_lv_vigor > 0) {
-					ratio = 1000 + 1000 * skillLv;
-					ratio += 30 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+					ratio = [0, 5250, 5900, 6600, 7300, 8000][skillLv];
+					ratio += 30 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: ヴィゴール状態のPowはLv1で減少・Lv3以上で増加）
 				} else {
-					ratio = 800 + 800 * skillLv;
-					ratio += 24 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+					ratio = [0, 4750, 5450, 6150, 6800, 7500][skillLv];
+					ratio += 24 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: 非ヴィゴール状態のPowはLv4以下で減少・Lv5で増加）
 				}
-				ratio += 300 * Math.max(used_lv_vigor, LearnedSkillSearch(SKILL_ID_VIGOR));
+				ratio += 300 * Math.max(used_lv_vigor, LearnedSkillSearch(SKILL_ID_VIGOR));	// TODO: 2026-12-01 係数未調査（公式: ヴィゴール習得Lvの影響は増加）
 				// オートスペルとして通常攻撃から呼び出されるのでoptionで分岐させることが出来ない
 				if (n_B_IJYOU[MOB_CONF_DEBUF_ID_SERVANT_SIGN]) {
 					ratio *= 1.5;
@@ -151,7 +151,7 @@ export const skills = [
 		// 参照 https://siarodiary.blog.fc2.com/blog-entry-975.html
 		// SKILL_ID_SERVANT_WEAPON_PHANTOM
 		defineSkill(SKILL_ID_SERVANT_WEAPON_PHANTOM, function() {
-			this.name = "サーヴァントウェポン：ファントム";
+			this.name = "(×)サーヴァントウェポン：ファントム";
 			this.kana = "サアウアントウエホンファントム";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -164,8 +164,8 @@ export const skills = [
 			}
 			this.Power = function(skillLv, charaData) {      		 	// スキル倍率
 				let ratio = 0;
-				ratio += 800 + 800 * skillLv;
-				ratio += 16 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+				ratio += [0, 3850, 4250, 4650, 5000, 5400][skillLv];
+				ratio += 16 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: PowはLv3以下で減少・Lv4以上で増加）
 				ratio = Math.floor(ratio * n_A_BaseLV / 100);
 				return ratio;
 			}
@@ -205,7 +205,7 @@ export const skills = [
 		// 参照 https://siarodiary.blog.fc2.com/blog-entry-976.html
 		// SKILL_ID_SERVANT_WEAPON_DEMOLISION
 		defineSkill(SKILL_ID_SERVANT_WEAPON_DEMOLISION, function() {
-			this.name = "サーヴァントウェポン：デモリッション";
+			this.name = "(×)サーヴァントウェポン：デモリッション";
 			this.kana = "サアウアントウエホンテモリツシヨン";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -218,8 +218,8 @@ export const skills = [
 			}
 			this.Power = function(skillLv, charaData) {       // スキル倍率
 				let ratio = 0;
-				ratio += 800 + 800 * skillLv;
-				ratio += 16 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+				ratio += [0, 3850, 4250, 4650, 5000, 5400][skillLv];
+				ratio += 16 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: PowはLv3以下で減少・Lv4以上で増加）
 				ratio = Math.floor(ratio * n_A_BaseLV / 100);
 				return ratio;
 			}
@@ -305,7 +305,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_HACK_AND_SLASHER
 		defineSkill(SKILL_ID_HACK_AND_SLASHER, function() {
-			this.name = "ハックアンドスラッシャー";
+			this.name = "(×)ハックアンドスラッシャー";
 			this.kana = "ハツクアントスラツシヤア";
 			this.maxLv = 10;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -321,8 +321,8 @@ export const skills = [
 			}
 			this.Power = function(skillLv, charaData, option, mobData, weapon) { // スキル倍率
 				let ratio = 0;
-				ratio = 2400 + 300 * skillLv;
-				ratio += 18 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// Pow係数
+				ratio = [0, 4000, 4350, 4700, 5050, 5400, 5800, 6150, 6500, 6850, 7200][skillLv];
+				ratio += 18 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: PowはLv4以下で減少・Lv6以上で増加）
 				ratio = Math.floor(ratio * n_A_BaseLV / 100);
 				return ratio;
 			}
@@ -491,7 +491,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_STORM_SLASH
 		defineSkill(SKILL_ID_STORM_SLASH, function() {
-			this.name = "ストームスラッシュ";
+			this.name = "(×)ストームスラッシュ";
 			this.kana = "ストオムスラツシユ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -509,8 +509,8 @@ export const skills = [
 				let ratio = 0;
 				// ジャイアントグロース(スリサズルーンストーン)はスキル倍率だけでなく基礎ステータスにも影響を与えるので職固有自己支援で設定する
 				const state_giant_growth = UsedSkillSearch(SKILL_ID_GIANT_GROWTH) === 1;
-				ratio += 1850 + 50 * skillLv;
-				ratio += 7 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// Pow係数
+				ratio += [0, 2150, 2300, 2450, 2550, 2700][skillLv];
+				ratio += 7 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
 				if (state_giant_growth) {
 					ratio *= 2;
 				}
@@ -566,7 +566,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_DRAGONIC_BREATH
 		defineSkill(SKILL_ID_DRAGONIC_BREATH, function() {
-			this.name = "ドラゴニックブレス";
+			this.name = "(×)ドラゴニックブレス";
 			this.kana = "トラコニツクフレス";
 			this.maxLv = 10;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -583,14 +583,14 @@ export const skills = [
 				let ratio = 0;
 				if (UsedSkillSearch(SKILL_ID_DRAGONIC_AURA_STATE) > 1) {
 					// ドラゴニックオーラ時
-					ratio = 3500 + 400 * skillLv;
-					ratio += 25 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+					ratio = 6500 + 1000 * skillLv;
+					ratio += 25 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
 					ratio += charaData[CHARA_DATA_INDEX_MAXHP] / 24
 					ratio += charaData[CHARA_DATA_INDEX_MAXSP] / 2;
 				} else {
 					// 通常時
-					ratio = 2750 + 325 * skillLv;
-					ratio += 20 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+					ratio = 5200 + 800 * skillLv;
+					ratio += 20 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
 					ratio += charaData[CHARA_DATA_INDEX_MAXHP] / 30
 					ratio += charaData[CHARA_DATA_INDEX_MAXSP] / 2.5;
 				}
@@ -624,7 +624,7 @@ export const skills = [
 		/** ドラゴニックピアース */
 		// SKILL_ID_DRAGONIC_PIERCE
 		defineSkill(SKILL_ID_DRAGONIC_PIERCE, function() {
-			this.name = "ドラゴニックピアース";
+			this.name = "(×)ドラゴニックピアース";
 			this.kana = "ドラゴニックピアース";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -638,11 +638,11 @@ export const skills = [
 				let ratio = 0;
 				const state_dragonic_aura = option.GetOptionValue(0);
 				if (state_dragonic_aura == 0) {
-					ratio += 5450 + 2150 * skillLv;
-					ratio += 54 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// Pow係数
+					ratio += [0, 15450, 16950, 18500, 20050, 21600][skillLv];
+					ratio += 54 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: PowはLv1で減少・Lv2以上で増加）
 				} else {
-					ratio += 6900 + 2700 * skillLv;
-					ratio += 68 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// Pow係数
+					ratio += [0, 19300, 21200, 23150, 25050, 27000][skillLv];
+					ratio += 68 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: PowはLv1で減少・Lv2以上で増加）
 				}
 				return Math.floor(ratio * n_A_BaseLV / 100);
 			}
@@ -680,7 +680,7 @@ export const skills = [
 		// 参照 https://siarodiary.blog.fc2.com/blog-entry-964.html
 		// SKILL_ID_SERVANT_WEAPON_CLEAVE
 		defineSkill(SKILL_ID_SERVANT_WEAPON_CLEAVE, function() {
-			this.name = "サーヴァントウェポン：クリーブ";
+			this.name = "(×)サーヴァントウェポン：クリーブ";
 			this.kana = "サアウアントウエホンクリイフ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -691,13 +691,13 @@ export const skills = [
 				const state_vigor = UsedSkillSearch(SKILL_ID_VIGOR) > 0;
 				const vigor_lv = Math.max(LearnedSkillSearch(SKILL_ID_VIGOR), UsedSkillSearch(SKILL_ID_VIGOR));
 				if (state_vigor) {
-					ratio += 1500 + 1500 * skillLv;
-					ratio += 45 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+					ratio += [0, 7850, 8900, 9900, 10950, 12000][skillLv];
+					ratio += 45 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: ヴィゴール状態のPowはLv2以下で減少・Lv3以上で増加）
 				} else {
-					ratio += 1200 + 1200 * skillLv;
-					ratio += 36 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// 数値合わせの結果 30 ではなく 36 が正しいと思われる
+					ratio += 6150 + 1050 * skillLv;
+					ratio += 36 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: 非ヴィゴール状態のPowはLv4以下で減少・Lv5で増加）
 				}
-				ratio += 450 * vigor_lv;
+				ratio += 450 * vigor_lv;	// TODO: 2026-12-01 係数未調査（公式: ヴィゴール習得Lvの影響は増加）
 				// サーヴァントウェポンの定義に合わせて意図的にデバフで分岐させている
 				if (n_B_IJYOU[MOB_CONF_DEBUF_ID_SERVANT_SIGN]) {
 					ratio *= 1.5;

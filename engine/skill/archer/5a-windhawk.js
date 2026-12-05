@@ -113,9 +113,9 @@ export const skills = [
 				// ワシの目の習得レベルは射程が伸びるだけでダメージ倍率に寄与しない
 				let ratio = 0;
 				// 基本倍率
-				ratio = 1000 + 100 * skillLv;
+				ratio = 1450 + 150 * skillLv;
 				// CON補正
-				ratio += 5 * GetTotalSpecStatus(MIG_PARAM_ID_CON);
+				ratio += [0, 5, 6, 6, 7, 7][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_CON);
 				// 自然親和補正
 				const shizen_shinwa_lv = Math.max(LearnedSkillSearch(SKILL_ID_SHIZEN_SHINWA), UsedSkillSearch(SKILL_ID_SHIZEN_SHINWA));
 				ratio *= (1 + 0.2 * shizen_shinwa_lv);
@@ -210,9 +210,9 @@ export const skills = [
 				// ワシの目の習得レベルは射程が伸びるだけでダメージ倍率に寄与しない
 				let ratio = 0;
 				// 基本倍率
-				ratio = 2000 + 200 * skillLv;
+				ratio = 2500 + 400 * skillLv;
 				// CON補正
-				ratio += 10 * GetTotalSpecStatus(MIG_PARAM_ID_CON);
+				ratio += [0, 10, 11, 12, 14, 15][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_CON);
 				// 自然親和補正
 				const shizen_shinwa_lv = Math.max(LearnedSkillSearch(SKILL_ID_SHIZEN_SHINWA), UsedSkillSearch(SKILL_ID_SHIZEN_SHINWA));
 				ratio *= (1 + 0.2 * shizen_shinwa_lv);

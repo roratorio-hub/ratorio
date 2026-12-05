@@ -18,7 +18,8 @@
  * ベースラインが無い場合は全テストをスキップする（初回セットアップ前でも壊れない）。
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { chromium, type Browser } from 'playwright';
+import { type Browser } from 'playwright';
+import { launchBrowser } from '../helpers/browser.js';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -59,7 +60,7 @@ beforeAll(async () => {
     if (!baselineAvailable) return;
     ({ server: worktreeServer, baseUrl: worktreeUrl } = await startStaticServer(WORKTREE_ROOT));
     ({ server: baselineServer, baseUrl: baselineUrl } = await startStaticServer(BASELINE_ROOT));
-    browser = await chromium.launch({ headless: true });
+    browser = await launchBrowser();
 });
 
 afterAll(async () => {

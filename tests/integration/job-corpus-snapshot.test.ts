@@ -22,7 +22,9 @@
  *   … 照合の代わりに <dir>/default.json へ生JSONを書き出す（コーパス再生成後の再固定用）
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { chromium, type Browser } from 'playwright';
+import { type Browser } from 'playwright';
+import { launchBrowser } from '../helpers/browser.js';
+import { gotoCalcx } from '../helpers/calcx-ready.js';
 import { join } from 'node:path';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -63,7 +65,7 @@ let browser: Browser;
 
 beforeAll(async () => {
     ({ server, baseUrl } = await startStaticServer(PROJECT_ROOT));
-    browser = await chromium.launch({ headless: true });
+    browser = await launchBrowser();
 });
 
 afterAll(async () => {
@@ -90,10 +92,7 @@ describe('職業×攻撃手段コーパス 全 OBJID_* スナップショット'
         const zeroDamagePassCLabels: string[] = [];
         let entryIndex = 0;
         for (const { label, query } of entries) {
-            await page.goto(`${baseUrl}/ro4/m/calcx.html?${query}`, {
-                waitUntil: 'networkidle',
-                timeout: 60000,
-            });
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html?${query}`);
             out[label] = await captureFullObjidSnapshot(page);
             // 戦闘結果パネル（battle:）が空振りしていないことを確認する（残件台帳 B-29）。
             // ここを見ずにゴールデンを再固定すると、空振りしたまま「正しいスナップショット」

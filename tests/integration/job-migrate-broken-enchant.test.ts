@@ -27,7 +27,9 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { chromium, type Browser, type Page } from 'playwright';
+import { type Browser, type Page } from 'playwright';
+import { launchBrowser } from '../helpers/browser.js';
+import { gotoCalcx, waitForCalcxIdle } from '../helpers/calcx-ready.js';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createStaticServer, loadSaveDataEntries } from '../helpers/objid-snapshot.js';
@@ -71,7 +73,7 @@ beforeAll(async () => {
     const addr = server.address();
     const port = typeof addr === 'object' && addr !== null ? addr.port : 0;
     baseUrl = `http://127.0.0.1:${port}`;
-    browser = await chromium.launch({ headless: true });
+    browser = await launchBrowser();
 });
 
 afterAll(async () => {
@@ -95,19 +97,7 @@ describe('職業変更「維持ON」× 壊れたエンチャント定義セー�
         const context = await browser.newContext();
         const page = await context.newPage();
 
-        await page.goto(`${baseUrl}/ro4/m/calcx.html?${query}`, {
-            waitUntil: 'networkidle',
-            timeout: 60000,
-        });
-
-        // ロード完了を待機（職業値がデフォルト "0" から変化するまで）
-        await page.waitForFunction(
-            () => {
-                const job = document.getElementById('OBJID_SELECT_JOB') as HTMLSelectElement | null;
-                return job !== null && job.value !== '' && job.value !== '0';
-            },
-            { timeout: 10000 },
-        );
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html?${query}`);
 
         const snapshot = await readEquipSnapshot(page);
 
@@ -124,18 +114,7 @@ describe('職業変更「維持ON」× 壊れたエンチャント定義セー�
         const errors: string[] = [];
         page.on('pageerror', (err) => errors.push(`[pageerror] ${err.message}`));
 
-        await page.goto(`${baseUrl}/ro4/m/calcx.html?${query}`, {
-            waitUntil: 'networkidle',
-            timeout: 60000,
-        });
-
-        await page.waitForFunction(
-            () => {
-                const job = document.getElementById('OBJID_SELECT_JOB') as HTMLSelectElement | null;
-                return job !== null && job.value !== '' && job.value !== '0';
-            },
-            { timeout: 10000 },
-        );
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html?${query}`);
 
         // 前提: 盾が装備されている（アイアンシールド）
         const before = await readEquipSnapshot(page);
@@ -144,19 +123,10 @@ describe('職業変更「維持ON」× 壊れたエンチャント定義セー�
         // 「職業変更時に装備等を維持する」をON
         await page.check('#OBJID_CHK_MIGRATE_SETTING');
 
-        // 職業をスピリットハンドラーへ変更（migrateOtherJob 内部は setTimeout(…, 0) を
-        // 2段挟むため、変更完了を職業値そのもので待つ）
+        // 職業をスピリットハンドラーへ変更する。維持ONの移行は読込中表示つきで非同期に走る
+        // （職業欄の値は選択した時点で変わるため、完了の判定には使えない）
         await page.selectOption('#OBJID_SELECT_JOB', String(MIG_JOB_ID_SPIRIT_HANDLER));
-        await page.waitForFunction(
-            (expected) => {
-                const job = document.getElementById('OBJID_SELECT_JOB') as HTMLSelectElement | null;
-                return job !== null && job.value === expected;
-            },
-            String(MIG_JOB_ID_SPIRIT_HANDLER),
-            { timeout: 10000 },
-        );
-        // インジケーター非表示・DOM再構築の完了を少し待つ
-        await page.waitForTimeout(500);
+        await waitForCalcxIdle(page);
 
         const after = await readEquipSnapshot(page);
 

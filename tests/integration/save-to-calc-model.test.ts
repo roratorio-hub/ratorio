@@ -8,7 +8,9 @@
  * 先頭コメント参照。
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { chromium, type Browser } from 'playwright';
+import { type Browser } from 'playwright';
+import { launchBrowser } from '../helpers/browser.js';
+import { gotoCalcx } from '../helpers/calcx-ready.js';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startStaticServer, closeServer, loadSaveDataEntries, waitForBattleResultRendered } from '../helpers/objid-snapshot.js';
@@ -24,7 +26,7 @@ let browser: Browser;
 
 beforeAll(async () => {
     ({ server, baseUrl } = await startStaticServer(PROJECT_ROOT));
-    browser = await chromium.launch({ headless: true });
+    browser = await launchBrowser();
 });
 
 afterAll(async () => {
@@ -56,7 +58,7 @@ describe('toCalcModel(extractSaveModelFromState()) と ExtractModelFromDom() の
             const qi = query.indexOf('?');
             const q = qi >= 0 ? query.slice(qi) : `?${query}`;
             try {
-                await page.goto(`${baseUrl}/ro4/m/calcx.html${q}`, { waitUntil: 'networkidle', timeout: 60000 });
+                await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html${q}`);
                 await waitForBattleResultRendered(page);
 
                 const { domModel, projectedModel } = await page.evaluate(async (keys) => {

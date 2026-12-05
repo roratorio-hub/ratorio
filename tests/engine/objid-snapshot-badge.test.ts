@@ -26,6 +26,20 @@ describe('stripUnmeasuredBadge（スナップショットから「(×)」を取�
         expect(stripUnmeasuredBadge({ a: '' })).not.toEqual(prod);
     });
 
+    it('「(×)」のスキルで出る実測注意書きを取り除き、「(×)」の有無で値が変わらないようにする', () => {
+        const out = stripUnmeasuredBadge({
+            OBJID_TD_CALC_BUTTON_NOTICE: '※ダメージ計算式が実測されていないスキルです。　計算結果を過信しすぎないよう、ご注意ください。',
+        });
+        expect(out.OBJID_TD_CALC_BUTTON_NOTICE).toBe('');
+    });
+
+    it('同じ欄の他の注意書きは残す', () => {
+        const out = stripUnmeasuredBadge({
+            OBJID_TD_CALC_BUTTON_NOTICE: '※ダメージ計算式が実測されていないスキルです。　計算結果を過信しすぎないよう、ご注意ください。※別の注意書き',
+        });
+        expect(out.OBJID_TD_CALC_BUTTON_NOTICE).toBe('※別の注意書き');
+    });
+
     it('元のオブジェクトを書き換えない', () => {
         const src = { a: '(×)ファントムダガー' };
         stripUnmeasuredBadge(src);
