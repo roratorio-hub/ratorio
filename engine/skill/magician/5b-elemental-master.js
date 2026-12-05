@@ -164,7 +164,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_DIAMOND_STORM
 		defineSkill(SKILL_ID_DIAMOND_STORM, function() {
-			this.name = "(×)ダイヤモンドストーム";
+			this.name = "ダイヤモンドストーム";
 			this.kana = "タイヤモントストオム";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;
@@ -176,11 +176,11 @@ export const skills = [
 				if (UsedSkillSearch(SKILL_ID_SERE) == SERE_KIND_DILBIO) {
 					// 四次精霊あり
 					ratio = [0, 9650, 10600, 11550, 12600, 13500][Math.min(skillLv, 5)];
-					ratio += 45 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);	// TODO: 2026-12-01 係数未調査（公式: 召喚中のSplはLv4以下で減少）
+					ratio += [0, 32, 35, 39, 42, 45][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_SPL);
 				} else {
 					// 四次精霊なし
 					ratio = 6750 + 750 * skillLv;
-					ratio += 30 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);	// TODO: 2026-12-01 係数未調査（公式: SplはLv2以下で減少・Lv4以上で増加）
+					ratio += [0, 25, 28, 30, 33, 35][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_SPL);
 				}
 				// ベースレベル補正
 				return Math.floor(ratio * n_A_BaseLV / 100);
@@ -356,7 +356,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_TERA_DRIVE
 		defineSkill(SKILL_ID_TERA_DRIVE, function() {
-			this.name = "(×)テラドライブ";
+			this.name = "テラドライブ";
 			this.kana = "テラトライフ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;
@@ -368,11 +368,11 @@ export const skills = [
 				if (UsedSkillSearch(SKILL_ID_SERE) == SERE_KIND_TELEMOTUS) {
 					// 四次精霊あり
 					ratio = [0, 9650, 10600, 11550, 12600, 13500][skillLv];
-					ratio += 45 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);	// TODO: 2026-12-01 係数未調査（公式: 召喚中のSplはLv4以下で減少）
+					ratio += [0, 32, 35, 39, 42, 45][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_SPL);
 				} else {
 					// 四次精霊なし
 					ratio = 6750 + 750 * skillLv;
-					ratio += 30 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);	// TODO: 2026-12-01 係数未調査（公式: SplはLv2以下で減少・Lv4以上で増加）
+					ratio += [0, 25, 28, 30, 33, 35][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_SPL);
 				}
 				// ベースレベル補正
 				return Math.floor(ratio * n_A_BaseLV / 100);

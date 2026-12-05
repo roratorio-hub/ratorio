@@ -217,7 +217,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_VIOLENT_QUAKE
 		defineSkill(SKILL_ID_VIOLENT_QUAKE, function() {
-			this.name = "(×)バイオレントクエイク";
+			this.name = "バイオレントクエイク";
 			this.kana = "ハイオレントクエイク";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;
@@ -233,7 +233,7 @@ export const skills = [
 				// 基本倍率
 				ratio = [0, 7200, 7950, 8650, 9400, 10100][skillLv];
 				// SPL補正
-				ratio += 30 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);	// TODO: 2026-12-01 係数未調査（公式: SplはLv3以下で減少・Lv4以上で増加）
+				ratio += [0, 24, 27, 29, 32, 34][skillLv] * GetTotalSpecStatus(MIG_PARAM_ID_SPL);
 				// ベースレベル補正
 				return Math.floor(ratio * n_A_BaseLV / 100);
 			}
@@ -347,7 +347,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_ALL_BLOOM
 		defineSkill(SKILL_ID_ALL_BLOOM, function() {
-			this.name = "(×)オールブルーム";
+			this.name = "オールブルーム";
 			this.kana = "オオルフルウム";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;
@@ -375,7 +375,7 @@ export const skills = [
 					// 設置ダメージ
 					let ratio = 0;
 					ratio = [0, 7200, 7950, 8650, 9400, 10100][skillLv];
-					ratio += 30 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);	// TODO: 2026-12-01 係数未調査（公式: SplはLv3以下で減少・Lv4以上で増加）
+					ratio += [0, 24, 27, 29, 32, 34][skillLv] * GetTotalSpecStatus(MIG_PARAM_ID_SPL);
 					return Math.floor(ratio * n_A_BaseLV / 100);
 				}
 			}

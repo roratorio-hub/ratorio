@@ -45,7 +45,7 @@ beforeEach(() => {
     Spec = {};
 });
 
-type State = { option?: number; used?: () => [number, number] };
+type State = { option?: number; used?: () => [number, number]; race?: string };
 // [公式スキルコード, 状態の名前, 公式の攻撃力(Lv1→最大Lv), 状態の作り方]
 type Case = [string, string, number[], State?];
 
@@ -175,6 +175,14 @@ type CoefCase = [string, string, Input, number[], State?];
 const spec = (name: string, v = 100): Input => ({ spec: [name, v] });
 const mastery: Input = { learned: ['SKILL_ID_SPIRIT_MASTERY', 10] };
 const seven = (v: number) => range(7, () => v);
+const five = (v: number) => range(5, () => v);
+const spl = spec('MIG_PARAM_ID_SPL');
+const pow = spec('MIG_PARAM_ID_POW');
+const dilbio = used('SKILL_ID_SERE', 14);
+const telemotus = used('SKILL_ID_SERE', 16);
+const research = used('SKILL_ID_RESEARCH_REPORT');
+const researchOnPlant: State = { ...research, race: 'RACE_ID_PLANT' };
+const ACIDIFIED = ['WATER', 'GROUND', 'FIRE', 'WIND'].map((e) => `BO_ACIDIFIED_ZONE_${e}`);
 
 const COEF_CASES: CoefCase[] = [
     // ウィンドホーク
@@ -189,17 +197,38 @@ const COEF_CASES: CoefCase[] = [
     ['SH_HOWLING_OF_CHUL_HO', 'Pow100', spec('MIG_PARAM_ID_POW'), seven(500)],
     ['SH_CHUL_HO_BATTERING', 'スピリットマスタリー10', mastery, seven(2700)],
     ['SH_CHUL_HO_BATTERING', 'Pow100', spec('MIG_PARAM_ID_POW'), seven(2500)],
+    // エレメンタルマスター
+    ['EM_DIAMOND_STORM', '通常・Spl100', spl, [2500, 2800, 3000, 3300, 3500]],
+    ['EM_DIAMOND_STORM', '召喚中・Spl100', spl, [3200, 3500, 3900, 4200, 4500], dilbio],
+    ['EM_TERRA_DRIVE', '通常・Spl100', spl, [2500, 2800, 3000, 3300, 3500]],
+    ['EM_TERRA_DRIVE', '召喚中・Spl100', spl, [3200, 3500, 3900, 4200, 4500], telemotus],
+    // アークメイジ
+    ['AG_VIOLENT_QUAKE', 'Spl100', spl, [2400, 2700, 2900, 3200, 3400]],
+    ['AG_ALL_BLOOM', 'Spl100', spl, [2400, 2700, 2900, 3200, 3400]],
+    // バイオロ
+    ...ACIDIFIED.flatMap((ref): CoefCase[] => [
+        [ref, 'Pow100', pow, five(700)],
+        [ref, 'リサーチレポート状態・Pow100', pow, five(1050), research],
+        [ref, 'リサーチレポート状態・植物・Pow100', pow, five(1575), researchOnPlant],
+    ]),
 ];
 
 describe('2026-12 スキルリニューアル: 係数', () => {
     for (const [ref, name, input, expected, state] of COEF_CASES) {
-        it(`${ref}: ${name}`, () => {
+        it(`${ref}: ${name}`, async () => {
             const sid = idByRef[ref];
             if (state?.used) {
                 const [usedId, value] = state.used();
                 Used[usedId] = value;
             }
-            const power = () => range(expected.length, (lv) => sm.GetPower(sid, lv, CHARA, opt(state?.option), [], 0));
+            const mobData: number[] = [];
+            if (state?.race) {
+                const race = await import('@engine/const/EnumRaceId.js') as Record<string, any>;
+                const index = await import('@engine/const/EnumMonsterDataIndex.js');
+                expect(race[state.race]).toBeDefined();
+                mobData[index.MONSTER_DATA_INDEX_RACE] = race[state.race];
+            }
+            const power = () => range(expected.length, (lv) => sm.GetPower(sid, lv, CHARA, opt(state?.option), mobData, 0));
             const without = power();
             if (input.spec) {
                 expect(P[input.spec[0]]).toBeDefined();
@@ -218,6 +247,8 @@ describe('2026-12 スキルリニューアル: 最大Lvを超える指定', () =
     it('装備オートスペルで最大Lvより高いLvを指定しても、召喚中のダイヤモンドストームは最大Lvの値になる', () => {
         Used[S.SKILL_ID_SERE] = 14;
         expect(sm.GetPower(idByRef['EM_DIAMOND_STORM'], 10, CHARA, opt(), [], 0)).toBe(13500);
+        Spec[P.MIG_PARAM_ID_SPL] = 100;
+        expect(sm.GetPower(idByRef['EM_DIAMOND_STORM'], 10, CHARA, opt(), [], 0)).toBe(18000);
     });
 });
 

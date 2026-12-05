@@ -159,7 +159,7 @@ export const skills = [
 		// SKILL_ID_ACIDIFIED_ZONE_MIZU
 		defineSkill(SKILL_ID_ACIDIFIED_ZONE_MIZU, function() {
 
-			this.name = "(×)アシディファイドゾーン(水)";
+			this.name = "アシディファイドゾーン(水)";
 			this.kana = "アシテイフアイトソオン　ミス";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -188,9 +188,9 @@ export const skills = [
 					const effective_race = [RACE_ID_SOLID, RACE_ID_PLANT].includes(mobData[MONSTER_DATA_INDEX_RACE]);
 					if (research_report && effective_race) {
 						// リサーチレポート種族特攻は POW 補正だけに 1.5 倍率がかかる
-						wbairitu += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW) * 1.5;	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
+						wbairitu += 7 * GetTotalSpecStatus(MIG_PARAM_ID_POW) * 1.5;
 					} else {
-						wbairitu += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
+						wbairitu += 7 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 					}
 					// リサーチレポート共通補正は全体に 1.5 倍率がかかる
 					if (research_report) {
@@ -214,7 +214,7 @@ export const skills = [
 		// SKILL_ID_ACIDIFIED_ZONE_CHI
 		defineSkill(SKILL_ID_ACIDIFIED_ZONE_CHI, function() {
 
-			this.name = "(×)アシディファイドゾーン(地)";
+			this.name = "アシディファイドゾーン(地)";
 			this.kana = "アシテイフアイトソオン　チ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -243,9 +243,9 @@ export const skills = [
 					const effective_race = [RACE_ID_SOLID, RACE_ID_PLANT].includes(mobData[MONSTER_DATA_INDEX_RACE]);
 					if (research_report && effective_race) {
 						// リサーチレポート種族特攻は POW 補正だけに 1.5 倍率がかかる
-						wbairitu += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW) * 1.5;	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
+						wbairitu += 7 * GetTotalSpecStatus(MIG_PARAM_ID_POW) * 1.5;
 					} else {
-						wbairitu += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
+						wbairitu += 7 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 					}
 					// リサーチレポート共通補正は全体に 1.5 倍率がかかる
 					if (research_report) {
@@ -269,7 +269,7 @@ export const skills = [
 		// SKILL_ID_ACIDIFIED_ZONE_HI
 		defineSkill(SKILL_ID_ACIDIFIED_ZONE_HI, function() {
 
-			this.name = "(×)アシディファイドゾーン(火)";
+			this.name = "アシディファイドゾーン(火)";
 			this.kana = "アシテイフアイトソオン　ヒ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -298,9 +298,9 @@ export const skills = [
 					const effective_race = [RACE_ID_SOLID, RACE_ID_PLANT].includes(mobData[MONSTER_DATA_INDEX_RACE]);
 					if (research_report && effective_race) {
 						// リサーチレポート種族特攻は POW 補正だけに 1.5 倍率がかかる
-						wbairitu += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW) * 1.5;	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
+						wbairitu += 7 * GetTotalSpecStatus(MIG_PARAM_ID_POW) * 1.5;
 					} else {
-						wbairitu += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
+						wbairitu += 7 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 					}
 					// リサーチレポート共通補正は全体に 1.5 倍率がかかる
 					if (research_report) {
@@ -323,7 +323,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_ACIDIFIED_ZONE_KAZE
 		defineSkill(SKILL_ID_ACIDIFIED_ZONE_KAZE, function() {
-			this.name = "(×)アシディファイドゾーン(風)";
+			this.name = "アシディファイドゾーン(風)";
 			this.kana = "アシテイフアイトソオン　カセ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -352,9 +352,9 @@ export const skills = [
 					const effective_race = [RACE_ID_SOLID, RACE_ID_PLANT].includes(mobData[MONSTER_DATA_INDEX_RACE]);
 					if (research_report && effective_race) {
 						// リサーチレポート種族特攻は POW 補正だけに 1.5 倍率がかかる
-						wbairitu += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW) * 1.5;	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
+						wbairitu += 7 * GetTotalSpecStatus(MIG_PARAM_ID_POW) * 1.5;
 					} else {
-						wbairitu += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
+						wbairitu += 7 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 					}
 					// リサーチレポート共通補正は全体に 1.5 倍率がかかる
 					if (research_report) {
