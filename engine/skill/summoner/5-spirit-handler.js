@@ -179,7 +179,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_TIGER_SLASH
 		defineSkill(SKILL_ID_TIGER_SLASH, function() {
-			this.name = "(×)タイガースラッシュ";
+			this.name = "タイガースラッシュ";
 			this.kana = "タイカアスラツシユ";
 			this.maxLv = 7;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -192,10 +192,10 @@ export const skills = [
 				const state_tekko = Math.max(UsedSkillSearch(SKILL_ID_NYANTOMO_TEKKO),LearnedSkillSearch(SKILL_ID_NYANTOMO_TEKKO)) > 0;
 				if (state_sanrei_ittai || state_tekko) {
 					ratio = [0, 6350, 7200, 8050, 8900, 9800, 10650, 11500][skillLv];
-					ratio += 200 * Math.max(LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY), UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY));	// TODO: 2026-12-01 係数未調査（公式: スピリットマスタリーの影響は増加）
+					ratio += 580 * Math.max(LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY), UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY));
 				} else {
 					ratio = [0, 4950, 5650, 6350, 7000, 7700, 8400, 9100][skillLv];
-					ratio += 160 * Math.max(LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY), UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY));	// TODO: 2026-12-01 係数未調査（公式: スピリットマスタリーの影響は増加）
+					ratio += 460 * Math.max(LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY), UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY));
 				}
 				// POW補正
 				ratio += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
@@ -237,7 +237,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_TIGER_HOWLING
 		defineSkill(SKILL_ID_TIGER_HOWLING, function() {
-			this.name = "(×)タイガーハウリング";
+			this.name = "タイガーハウリング";
 			this.kana = "タイカアハウリンク";
 			this.maxLv = 7;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -255,11 +255,11 @@ export const skills = [
 					) {
 					// 基礎倍率
 					pow = [0, 3250, 3700, 4200, 4650, 5150, 5600, 6100][skillLv];
-					pow += 100 * Math.max(LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY), UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY));	// TODO: 2026-12-01 係数未調査（公式: スピリットマスタリーの影響は増加）
+					pow += 300 * Math.max(LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY), UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY));
 				} else {
 					// 基礎倍率
 					pow = [0, 2400, 2800, 3200, 3550, 3950, 4300, 4700][skillLv];
-					pow += 50 * Math.max(LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY), UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY));	// TODO: 2026-12-01 係数未調査（公式: スピリットマスタリーの影響は増加）
+					pow += 240 * Math.max(LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY), UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY));
 				}
 				// POW補正
 				pow += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
@@ -625,8 +625,8 @@ export const skills = [
 				let ratio = 0;
 				const spirit_mastery_lv = Math.max(UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY), LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY));
 				ratio += [0, 3650, 3900, 4150, 4350, 4600, 4850, 5100][skillLv];
-				ratio += 15 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
-				ratio += 75 * spirit_mastery_lv;	// TODO: 2026-12-01 係数未調査（公式: スピリットマスタリーの影響は増加）
+				ratio += 25 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 POW係数と修練係数の切り分けが未検証（Lv7・POW100・習得Lv10の合計だけ実測と一致）
+				ratio += 270 * spirit_mastery_lv;	// TODO: 2026-12-01 POW係数と修練係数の切り分けが未検証（Lv7・POW100・習得Lv10の合計だけ実測と一致）
 				ratio = Math.floor(ratio * n_A_BaseLV / 100);
 				return ratio;
 			}

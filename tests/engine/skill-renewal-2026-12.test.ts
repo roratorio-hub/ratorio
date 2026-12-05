@@ -173,11 +173,22 @@ type Input = { spec?: [string, number]; learned?: [string, number] };
 type CoefCase = [string, string, Input, number[], State?];
 
 const spec = (name: string, v = 100): Input => ({ spec: [name, v] });
+const mastery: Input = { learned: ['SKILL_ID_SPIRIT_MASTERY', 10] };
+const seven = (v: number) => range(7, () => v);
 
 const COEF_CASES: CoefCase[] = [
     // ウィンドホーク
     ['WH_HAWKRUSH', 'Con100', spec('MIG_PARAM_ID_CON'), [500, 600, 600, 700, 700]],
     ['WH_HAWKBOOMERANG', 'Con100', spec('MIG_PARAM_ID_CON'), [1000, 1100, 1200, 1400, 1500]],
+    // スピリットハンドラー
+    ['SH_CHUL_HO_SONIC_CLAW', '通常・スピリットマスタリー10', mastery, seven(4600)],
+    ['SH_CHUL_HO_SONIC_CLAW', '強化状態・スピリットマスタリー10', mastery, seven(5800), used('SKILL_ID_SANREI_ITTAI')],
+    ['SH_CHUL_HO_SONIC_CLAW', 'Pow100', spec('MIG_PARAM_ID_POW'), seven(500)],
+    ['SH_HOWLING_OF_CHUL_HO', '通常・スピリットマスタリー10', mastery, seven(2400)],
+    ['SH_HOWLING_OF_CHUL_HO', '強化状態・スピリットマスタリー10', mastery, seven(3000), used('SKILL_ID_SANREI_ITTAI')],
+    ['SH_HOWLING_OF_CHUL_HO', 'Pow100', spec('MIG_PARAM_ID_POW'), seven(500)],
+    ['SH_CHUL_HO_BATTERING', 'スピリットマスタリー10', mastery, seven(2700)],
+    ['SH_CHUL_HO_BATTERING', 'Pow100', spec('MIG_PARAM_ID_POW'), seven(2500)],
 ];
 
 describe('2026-12 スキルリニューアル: 係数', () => {
