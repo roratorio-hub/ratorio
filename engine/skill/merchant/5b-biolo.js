@@ -183,14 +183,14 @@ export const skills = [
 			this.Power = function(skillLv, charaDataManger, option, mobData) {
 				if (option.GetOptionValue(0) == 0) {
 					// 初段ダメージ。バイオニックファーマシーはダメージ倍率に寄与しない
-					let wbairitu = 2000 + 200 * skillLv;
+					let wbairitu = 1850 + 350 * skillLv;
 					const research_report = (UsedSkillSearch(SKILL_ID_RESEARCH_REPORT) > 0);
 					const effective_race = [RACE_ID_SOLID, RACE_ID_PLANT].includes(mobData[MONSTER_DATA_INDEX_RACE]);
 					if (research_report && effective_race) {
 						// リサーチレポート種族特攻は POW 補正だけに 1.5 倍率がかかる
-						wbairitu += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW) * 1.5;
+						wbairitu += 7 * GetTotalSpecStatus(MIG_PARAM_ID_POW) * 1.5;
 					} else {
-						wbairitu += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+						wbairitu += 7 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 					}
 					// リサーチレポート共通補正は全体に 1.5 倍率がかかる
 					if (research_report) {
@@ -238,14 +238,14 @@ export const skills = [
 			this.Power = function(skillLv, charaDataManger, option, mobData) {
 				if (option.GetOptionValue(0) == 0) {
 					// 初段ダメージ。バイオニックファーマシーはダメージ倍率に寄与しない
-					let wbairitu = 2000 + 200 * skillLv;
+					let wbairitu = 1850 + 350 * skillLv;
 					const research_report = (UsedSkillSearch(SKILL_ID_RESEARCH_REPORT) > 0);
 					const effective_race = [RACE_ID_SOLID, RACE_ID_PLANT].includes(mobData[MONSTER_DATA_INDEX_RACE]);
 					if (research_report && effective_race) {
 						// リサーチレポート種族特攻は POW 補正だけに 1.5 倍率がかかる
-						wbairitu += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW) * 1.5;
+						wbairitu += 7 * GetTotalSpecStatus(MIG_PARAM_ID_POW) * 1.5;
 					} else {
-						wbairitu += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+						wbairitu += 7 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 					}
 					// リサーチレポート共通補正は全体に 1.5 倍率がかかる
 					if (research_report) {
@@ -293,14 +293,14 @@ export const skills = [
 			this.Power = function(skillLv, charaDataManger, option, mobData) {
 				if (option.GetOptionValue(0) == 0) {
 					// 初段ダメージ。バイオニックファーマシーはダメージ倍率に寄与しない
-					let wbairitu = 2000 + 200 * skillLv;
+					let wbairitu = 1850 + 350 * skillLv;
 					const research_report = (UsedSkillSearch(SKILL_ID_RESEARCH_REPORT) > 0);
 					const effective_race = [RACE_ID_SOLID, RACE_ID_PLANT].includes(mobData[MONSTER_DATA_INDEX_RACE]);
 					if (research_report && effective_race) {
 						// リサーチレポート種族特攻は POW 補正だけに 1.5 倍率がかかる
-						wbairitu += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW) * 1.5;
+						wbairitu += 7 * GetTotalSpecStatus(MIG_PARAM_ID_POW) * 1.5;
 					} else {
-						wbairitu += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+						wbairitu += 7 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 					}
 					// リサーチレポート共通補正は全体に 1.5 倍率がかかる
 					if (research_report) {
@@ -347,14 +347,14 @@ export const skills = [
 			this.Power = function(skillLv, charaDataManger, option, mobData) {
 				if (option.GetOptionValue(0) == 0) {
 					// 初段ダメージ。バイオニックファーマシーはダメージ倍率に寄与しない
-					let wbairitu = 2000 + 200 * skillLv;
+					let wbairitu = 1850 + 350 * skillLv;
 					const research_report = (UsedSkillSearch(SKILL_ID_RESEARCH_REPORT) > 0);
 					const effective_race = [RACE_ID_SOLID, RACE_ID_PLANT].includes(mobData[MONSTER_DATA_INDEX_RACE]);
 					if (research_report && effective_race) {
 						// リサーチレポート種族特攻は POW 補正だけに 1.5 倍率がかかる
-						wbairitu += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW) * 1.5;
+						wbairitu += 7 * GetTotalSpecStatus(MIG_PARAM_ID_POW) * 1.5;
 					} else {
-						wbairitu += 5 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+						wbairitu += 7 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 					}
 					// リサーチレポート共通補正は全体に 1.5 倍率がかかる
 					if (research_report) {
@@ -562,7 +562,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_MEYHEMIC_THORNS
 		defineSkill(SKILL_ID_MEYHEMIC_THORNS, function() {
-			this.name = "メイヘミックソーンズ";
+			this.name = "(×)メイヘミックソーンズ";
 			this.kana = "メイヘミツクソオンス";
 			this.maxLv = 10;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -573,14 +573,14 @@ export const skills = [
 				let ratio = 0;
 				if (UsedSkillSearch(SKILL_ID_RESEARCH_REPORT) > 0) {
 					// レポートあり
-					ratio = 3200 + 400 * skillLv;
+					ratio = [0, 8550, 8950, 9350, 9700, 10100, 10500, 10850, 11250, 11600, 12000][skillLv];
 					// 特性ステータス補正
-					ratio += 24 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+					ratio += 24 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
 				} else {
 					// レポートなし
-					ratio = 2700 + 300 * skillLv;
+					ratio = [0, 6850, 7150, 7450, 7750, 8100, 8400, 8700, 9000, 9300, 9600][skillLv];
 					// 特性ステータス補正
-					ratio += 19 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+					ratio += 19 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
 				}
 				// BaseLv補正
 				return Math.floor(ratio * n_A_BaseLV / 100);
@@ -665,7 +665,7 @@ export const skills = [
 		/** ダストエクスプロージョン */
 		// SKILL_ID_DUST_EXPLOSION
 		defineSkill(SKILL_ID_DUST_EXPLOSION, function() {
-			this.name = "ダストエクスプロージョン";
+			this.name = "(×)ダストエクスプロージョン";
 			this.kana = "ダストエクスプロージョン";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -677,11 +677,11 @@ export const skills = [
 				// TODO: リサーチレポートはスキル倍率のみに影響するので職固有自己支援から攻撃オプションへ移行する
 				const state_research_report = Math.max(UsedSkillSearch(SKILL_ID_RESEARCH_REPORT), option.GetOptionValue(0)) === 1;
 				if (state_research_report) {
-					ratio += 7000 + 1900 * skillLv;
-					ratio += 55 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// Pow係数 検証済み
+					ratio += [0, 14700, 16150, 17650, 19100, 20600][skillLv];
+					ratio += 55 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: PowはLv2以下で減少・Lv3以上で増加）
 				} else {
-					ratio += 5950 + 1450 * skillLv;
-					ratio += 44 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// Pow係数 検証済み
+					ratio += [0, 11800, 12950, 14150, 15300, 16500][skillLv];
+					ratio += 44 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: PowはLv2以下で減少・Lv3以上で増加）
 				}
 				return Math.floor(ratio * n_A_BaseLV / 100);
 			}
@@ -721,7 +721,7 @@ export const skills = [
 		// 参照 https://siarodiary.blog.fc2.com/blog-entry-959.html
 		// SKILL_ID_RAMPANT_VINE
 		defineSkill(SKILL_ID_RAMPANT_VINE, function() {
-			this.name = "ランパントヴァイン";
+			this.name = "(×)ランパントヴァイン";
 			this.kana = "ランハントウアイン";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -732,13 +732,13 @@ export const skills = [
 				const bionics_mastery_lv = Math.max(LearnedSkillSearch(SKILL_ID_BIONICS_MASTERY), UsedSkillSearch(SKILL_ID_BIONICS_MASTERY));
 				// クリーパー召喚中はより大きなダメージを与える
 				if (option.GetOptionValue(0) === 1) {
-					ratio += 1450 + 1700 * skillLv;
-					ratio += 43 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+					ratio += 8150 + 1250 * skillLv;
+					ratio += 43 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
 				} else {
-					ratio += 1150 + 1150 * skillLv;
-					ratio += 23 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+					ratio += [0, 8550, 9800, 11050, 12250, 13500][skillLv];
+					ratio += 23 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
 				}
-				ratio += 300 * bionics_mastery_lv;
+				ratio += 300 * bionics_mastery_lv;	// TODO: 2026-12-01 係数未調査（公式: バイオニックスマスタリーの影響は増加）
 				return Math.floor(ratio * n_A_BaseLV / 100);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP

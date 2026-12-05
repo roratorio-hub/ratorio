@@ -89,24 +89,26 @@ export function CCharaConfYozi(confArray) {
 		CCharaConfYozi.CONF_ID_RERIGIO = confId;
 		confData = [
 			confId,
-			CConfBase.ConfText("(△)レリギオ"),
+			CConfBase.ConfText("レリギオ"),
 			CConfBase.ConfControlType(CONTROL_TYPE_SELECTBOX_NUMBER),
 			CConfBase.ConfDefaultValue(0),
 			CConfBase.ConfMinValue(0),
-			CConfBase.ConfMaxValue(5)
+			CConfBase.ConfMaxValue(7)
 		];
+		confData[CConfBase.CONF_DATA_INDEX_OPTION_TEXTS] = { 6: '5 (H.Plus100)', 7: '5 (H.Plus200)' };
 		this.confDataObj[confId] = confData;
 		confId++;
 
 		CCharaConfYozi.CONF_ID_BENEDICTUM = confId;
 		confData = [
 			confId,
-			CConfBase.ConfText("(△)ベネディクトゥム"),
+			CConfBase.ConfText("ベネディクトゥム"),
 			CConfBase.ConfControlType(CONTROL_TYPE_SELECTBOX_NUMBER),
 			CConfBase.ConfDefaultValue(0),
 			CConfBase.ConfMinValue(0),
-			CConfBase.ConfMaxValue(5)
+			CConfBase.ConfMaxValue(7)
 		];
+		confData[CConfBase.CONF_DATA_INDEX_OPTION_TEXTS] = { 6: '5 (H.Plus100)', 7: '5 (H.Plus200)' };
 		this.confDataObj[confId] = confData;
 		confId++;
 
