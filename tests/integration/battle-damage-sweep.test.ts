@@ -38,7 +38,9 @@
  * __snapshots__/battle-damage-sweep/weapon-variants.json に固定する。
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { chromium, type Browser } from 'playwright';
+import { type Browser } from 'playwright';
+import { launchBrowser } from '../helpers/browser.js';
+import { gotoCalcx } from '../helpers/calcx-ready.js';
 import { join } from 'node:path';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -60,7 +62,7 @@ let browser: Browser;
 
 beforeAll(async () => {
     ({ server, baseUrl } = await startStaticServer(PROJECT_ROOT));
-    browser = await chromium.launch({ headless: true });
+    browser = await launchBrowser();
 });
 
 afterAll(async () => {
@@ -155,11 +157,7 @@ async function runSweep(browserRef: Browser, query: string) {
     const page = await browserRef.newPage();
     const pageErrors: string[] = [];
     page.on('pageerror', (e) => pageErrors.push(String(e)));
-    await page.goto(`${baseUrl}/ro4/m/calcx.html${query ? `?${query}` : ''}`, {
-        waitUntil: 'networkidle',
-        timeout: 60000,
-    });
-    await page.waitForTimeout(500);
+    await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html${query ? `?${query}` : ''}`);
 
     const result = (await page.evaluate(SWEEP_SCRIPT)) as {
         out: Record<string, Record<string, string>>;

@@ -15,7 +15,9 @@
  * テンプレートの列位置が変わっても崩れにくくしている。
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { chromium, type Browser } from 'playwright';
+import { type Browser } from 'playwright';
+import { launchBrowser } from '../helpers/browser.js';
+import { gotoCalcx } from '../helpers/calcx-ready.js';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startStaticServer, closeServer, loadSaveDataEntries } from '../helpers/objid-snapshot.js';
@@ -48,7 +50,7 @@ let browser: Browser;
 
 beforeAll(async () => {
     ({ server, baseUrl } = await startStaticServer(PROJECT_ROOT));
-    browser = await chromium.launch({ headless: true });
+    browser = await launchBrowser();
 });
 
 afterAll(async () => {
@@ -73,22 +75,7 @@ describe('generateImage() の出力が画面表示と一致する（マージ前
 
             const qi = query.indexOf('?');
             const q = qi >= 0 ? query.slice(qi) : `?${query}`;
-            await page.goto(`${baseUrl}/ro4/m/calcx.html${q}`, { waitUntil: 'networkidle', timeout: 60000 });
-            // 固定700ms待機は、フルスイート実行時の負荷次第でページ読み込み後の初回自動計算が
-            // 間に合わないことがあった（saveimage-old[5]のflake。残件台帳 B-13）。
-            // generateImage() が読む g_extraInfoDataBridge.charaData に加え、
-            // これから呼び出す reg.generateImage 自体の登録完了も条件待機に含める
-            // （フルスイート負荷下で reg.generateImage is not a function が発生した実例あり。
-            // memory: project-calc-headless-test-flake「1つの readiness signal だけでは
-            // 不十分」の教訓を適用）。
-            await page.waitForFunction(async () => {
-                const dynamicImport = new Function('specifier', 'return import(specifier);') as
-                    (specifier: string) => Promise<Record<string, any>>;
-                const mod = await dynamicImport('/engine/ui/CExtraInfoDataBridge.js');
-                const reg = (globalThis as any)._ratorioReg;
-                return mod.g_extraInfoDataBridge?.charaData != null
-                    && typeof reg?.generateImage === 'function';
-            });
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html${q}`);
 
             const result = await page.evaluate(async () => {
                 const dynamicImport = new Function('specifier', 'return import(specifier);') as
@@ -224,15 +211,7 @@ describe('generateImage() がシャドウ装備のエンチャントを出力す
         const baseQuery = entries[0]?.query ?? '';
         const qi = baseQuery.indexOf('?');
         const q = qi >= 0 ? baseQuery.slice(qi) : (baseQuery ? `?${baseQuery}` : '');
-        await page.goto(`${baseUrl}/ro4/m/calcx.html${q}`, { waitUntil: 'networkidle', timeout: 60000 });
-        await page.waitForFunction(async () => {
-            const dynamicImport = new Function('specifier', 'return import(specifier);') as
-                (specifier: string) => Promise<Record<string, any>>;
-            const mod = await dynamicImport('/engine/ui/CExtraInfoDataBridge.js');
-            const reg = (globalThis as any)._ratorioReg;
-            return mod.g_extraInfoDataBridge?.charaData != null
-                && typeof reg?.generateImage === 'function';
-        });
+        await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html${q}`);
 
         const result = await page.evaluate(async (regions) => {
             const dynamicImport = new Function('specifier', 'return import(specifier);') as

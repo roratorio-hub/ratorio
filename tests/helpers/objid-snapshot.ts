@@ -345,7 +345,8 @@ export function evalObjidSnapshot(page: Page): Promise<Record<string, string>> {
  */
 export const waitForBattleResultRendered = (page: Page): Promise<unknown> => page.waitForFunction(
     () => (document.getElementById('BATTLE_RESULT_BASIC')?.childElementCount ?? 0) > 0,
-    { timeout: 30000 },
+    undefined,
+    { timeout: 45000 },
 );
 
 /**
@@ -358,6 +359,7 @@ export async function captureFullObjidSnapshot(page: Page): Promise<Record<strin
             const job = document.getElementById('OBJID_SELECT_JOB') as HTMLSelectElement | null;
             return job !== null && job.value !== '' && job.value !== '0';
         },
+        undefined,
         { timeout: 5000 }
     ).catch(() => { /* 職業未設定のセーブデータはそのまま続行 */ });
     await expandAllSections(page);

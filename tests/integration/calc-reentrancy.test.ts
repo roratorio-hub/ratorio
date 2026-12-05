@@ -35,7 +35,9 @@
  * 経験的な確認にとどまる。
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { chromium, type Browser } from 'playwright';
+import { type Browser } from 'playwright';
+import { launchBrowser } from '../helpers/browser.js';
+import { gotoCalcx } from '../helpers/calcx-ready.js';
 import { join } from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -82,7 +84,7 @@ let foreignModel: unknown;
 
 beforeAll(async () => {
     ({ server, baseUrl } = await startStaticServer(PROJECT_ROOT));
-    browser = await chromium.launch({ headless: true });
+    browser = await launchBrowser();
     if (adversarialForeignEntry) {
         const { context, page } = await gotoFixture(adversarialForeignEntry.query);
         foreignModel = await page.evaluate(() => (globalThis as any)._ratorioReg.extractModelFromDom());
@@ -95,9 +97,7 @@ afterAll(async () => {
     await closeServer(server);
 });
 
-// calc-headless.test.ts の gotoFixture と同一の条件待機（flakeの既知パターン。
-// memory project_calc_headless_test_flake / 残件台帳 B-13 参照）。エクスポートされていない
-// ローカル関数のため複製する（コメントも含め挙動を変えない）。
+// calc-headless.test.ts の gotoFixture と同じもの（エクスポートされていないため複製する）。
 async function gotoFixture(query: string) {
     const context = await browser.newContext();
     const page = await context.newPage();
@@ -105,18 +105,7 @@ async function gotoFixture(query: string) {
     page.on('pageerror', (e) => errors.push(String(e)));
     const qi = query.indexOf('?');
     const q = qi >= 0 ? query.slice(qi) : `?${query}`;
-    await page.goto(`${baseUrl}/ro4/m/calcx.html${q}`, { waitUntil: 'networkidle', timeout: 60000 });
-    await page.waitForFunction(async () => {
-        const dynamicImport = new Function('specifier', 'return import(specifier);') as
-            (specifier: string) => Promise<Record<string, any>>;
-        const mod = await dynamicImport('/engine/battle/CAttackMethodAreaComponentManager.js');
-        const mgr = mod.CAttackMethodAreaComponentManager;
-        const sel = mgr?.selectObjectArray?.[0];
-        if (!sel) return false;
-        if (mgr.GetAttackMethodData(sel.value) == null) return false;
-        const reg = (globalThis as any)._ratorioReg;
-        return typeof reg?.extractModelFromDom === 'function' && typeof reg?.calcFromModel === 'function';
-    });
+    await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html${q}`);
     return { context, page, errors };
 }
 
