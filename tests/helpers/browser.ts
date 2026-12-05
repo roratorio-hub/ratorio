@@ -1,10 +1,9 @@
 /**
  * integration テスト用のブラウザ起動。外部CDNの応答を1回だけ取得して使い回す。
  *
- * calcx.html は Chart.js を CDN から静的 import している（engine/ui/calchistory.js）。
- * この取得が1回でも失敗するとモジュールグラフ全体が評価されず、計算機は起動しない
- * （例外も出ない）。テストは新しいコンテキストで何百回もページを開くため、
- * そのまま CDN へ取りに行くと一部が接続断（ERR_CONNECTION_CLOSED）で失敗する。
+ * calcx.html は html2canvas などを CDN から読む。テストは新しいコンテキストで何百回も
+ * ページを開くため、そのまま取りに行くと一部が接続断（ERR_CONNECTION_CLOSED）になり、
+ * それを使う機能のテストが失敗しうる。
  */
 import { chromium, type Browser, type Route } from 'playwright';
 

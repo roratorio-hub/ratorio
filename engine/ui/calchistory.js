@@ -10,8 +10,8 @@ import { get as registryGet } from "../runtime/engine-registry.js";
 import { OnDomReady } from "../runtime/dom-ready.js";
 import { HtmlGetObjectCheckedById } from "../runtime/util.js";
 import { runWithLoadingIndicator } from "./loading-indicator.js";
-// Chart.js ESM（auto = 全チャートタイプ登録済みビルド）
-import Chart from 'https://cdn.jsdelivr.net/npm/chart.js@4.5.1/auto/+esm';
+// Chart.js（全チャートタイプ登録済みビルド）。CDN から import すると、取得失敗で計算機全体が起動しなくなる
+import Chart from "../../lib/chartjs/index.js";
 
 /** 現在表示中の clip 履歴パネルの Chart.js インスタンス（CSaveController.js#encodeToURL が読む）。 */
 export let g_Chart;
