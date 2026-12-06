@@ -257,6 +257,21 @@ describe('2026-12 スキルリニューアル: 係数', () => {
     }
 });
 
+describe('2026-12 スキルリニューアル: ランパントヴァインの BaseLv 補正', () => {
+    it('BaseLv261 では BaseLv/100 を単精度で計算するため、倍率21600 は整数演算の56376ではなく56375になる', async () => {
+        const state = await import('@engine/runtime/ro4-state.js');
+        Spec[P.MIG_PARAM_ID_POW] = 100;
+        Learned[S.SKILL_ID_BIONICS_MASTERY] = 5;
+        state.set_n_A_BaseLV(261);
+        try {
+            // 13500 + 45 * Pow100 + 720 * バイオニックスマスタリー5 = 21600
+            expect(sm.GetPower(idByRef['BO_RAMPANT_VINE'], 5, CHARA, opt(0), [], 0)).toBe(56375);
+        } finally {
+            state.set_n_A_BaseLV(100);
+        }
+    });
+});
+
 describe('2026-12 スキルリニューアル: 最大Lvを超える指定', () => {
     it('装備オートスペルで最大Lvより高いLvを指定しても、召喚中のダイヤモンドストームは最大Lvの値になる', () => {
         Used[S.SKILL_ID_SERE] = 14;

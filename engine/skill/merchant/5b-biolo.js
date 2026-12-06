@@ -24,6 +24,7 @@ import {
     SKILL_ID_MEYHEMIC_THORNS, SKILL_ID_MYSTERY_POWDER, SKILL_ID_RESEARCH_REPORT
 } from "../skill.dat.js";
 import { LearnedSkillSearch } from "../../bridge/skill-search-bridge.js";
+import { ScaleByBaseLvF32 } from "../../runtime/float32.js";
 import { SKILL_ID_RAMPANT_VINE } from "../skill.dat.js";
 
 /** アシディファイドゾーン（水/地/火/風）共通のダメージ計算式（属性のみ異なる）。 */
@@ -740,7 +741,7 @@ export const skills = [
 					ratio += [0, 29, 33, 37, 41, 45][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				}
 				ratio += 720 * bionics_mastery_lv;
-				return Math.floor(ratio * n_A_BaseLV / 100);
+				return ScaleByBaseLvF32(ratio, n_A_BaseLV);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
 				return 170;
