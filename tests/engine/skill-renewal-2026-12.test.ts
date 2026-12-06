@@ -176,6 +176,7 @@ const spec = (name: string, v = 100): Input => ({ spec: [name, v] });
 const mastery: Input = { learned: ['SKILL_ID_SPIRIT_MASTERY', 10] };
 const seven = (v: number) => range(7, () => v);
 const five = (v: number) => range(5, () => v);
+const ten = (v: number) => range(10, () => v);
 const spl = spec('MIG_PARAM_ID_SPL');
 const pow = spec('MIG_PARAM_ID_POW');
 const dilbio = used('SKILL_ID_SERE', 14);
@@ -211,6 +212,19 @@ const COEF_CASES: CoefCase[] = [
         [ref, 'リサーチレポート状態・Pow100', pow, five(1050), research],
         [ref, 'リサーチレポート状態・植物・Pow100', pow, five(1575), researchOnPlant],
     ]),
+    ['BO_DUST_EXPLOSION', 'Pow100', pow, [3900, 4300, 4700, 5100, 5500]],
+    ['BO_DUST_EXPLOSION', 'リサーチレポート状態・Pow100', pow, [4900, 5400, 5900, 6400, 6900], research],
+    ['BO_RAMPANT_VINE', 'Pow100', pow, [2900, 3300, 3700, 4100, 4500], option(0)],
+    ['BO_RAMPANT_VINE', 'クリーパー召喚中・Pow100', pow, [4700, 5300, 6000, 6600, 7200], option(1)],
+    ['BO_RAMPANT_VINE', 'バイオニックスマスタリー10', { learned: ['SKILL_ID_BIONICS_MASTERY', 10] }, five(7200)],
+    // ハイパーノービス
+    ['HN_HIGH_MAGNUM_BREAK', 'Pow100', pow, [2200, 2300, 2400, 2500, 2700, 2800, 2900, 3000, 3200, 3300]],
+    ['HN_HIGH_MAGNUM_BREAK', '独学 -戦闘学-10', { learned: ['SKILL_ID_DOKUGAKU_SENTOGAKU', 10] }, ten(3300)],
+    // 蜃気楼・不知火
+    ['SS_KAGEGEKIRYU', 'Pow100', pow, [1500, 1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400]],
+    ['SS_KAGEGEKIRYU', '影満ち・Pow100', pow, [2500, 2600, 2800, 2900, 3100, 3200, 3400, 3500, 3700, 3800], used('SKILL_ID_KAGE_MICHI')],
+    ['SS_KAGEGEKIRYU', '影の舞10', { learned: ['SKILL_ID_KAGE_NO_MAI', 10] }, ten(3700)],
+    ['SS_KAGEGISSEN', '影の舞10', { learned: ['SKILL_ID_KAGE_NO_MAI', 10] }, range(10, (lv) => 210 * lv)],
 ];
 
 describe('2026-12 スキルリニューアル: 係数', () => {

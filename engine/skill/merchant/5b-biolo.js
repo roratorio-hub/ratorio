@@ -663,9 +663,10 @@ export const skills = [
 		}),
 
 		/** ダストエクスプロージョン */
+		// 参照 https://siarodiary.blog.fc2.com/blog-entry-993.html
 		// SKILL_ID_DUST_EXPLOSION
 		defineSkill(SKILL_ID_DUST_EXPLOSION, function() {
-			this.name = "(×)ダストエクスプロージョン";
+			this.name = "ダストエクスプロージョン";
 			this.kana = "ダストエクスプロージョン";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -678,10 +679,10 @@ export const skills = [
 				const state_research_report = Math.max(UsedSkillSearch(SKILL_ID_RESEARCH_REPORT), option.GetOptionValue(0)) === 1;
 				if (state_research_report) {
 					ratio += [0, 14700, 16150, 17650, 19100, 20600][skillLv];
-					ratio += 55 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: PowはLv2以下で減少・Lv3以上で増加）
+					ratio += [0, 49, 54, 59, 64, 69][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				} else {
 					ratio += [0, 11800, 12950, 14150, 15300, 16500][skillLv];
-					ratio += 44 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: PowはLv2以下で減少・Lv3以上で増加）
+					ratio += [0, 39, 43, 47, 51, 55][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				}
 				return Math.floor(ratio * n_A_BaseLV / 100);
 			}
@@ -718,10 +719,10 @@ export const skills = [
 		}),
 
 		/** ランパントヴァイン */
-		// 参照 https://siarodiary.blog.fc2.com/blog-entry-959.html
+		// 参照 https://siarodiary.blog.fc2.com/blog-entry-994.html
 		// SKILL_ID_RAMPANT_VINE
 		defineSkill(SKILL_ID_RAMPANT_VINE, function() {
-			this.name = "(×)ランパントヴァイン";
+			this.name = "ランパントヴァイン";
 			this.kana = "ランハントウアイン";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -733,12 +734,12 @@ export const skills = [
 				// クリーパー召喚中はより大きなダメージを与える
 				if (option.GetOptionValue(0) === 1) {
 					ratio += 8150 + 1250 * skillLv;
-					ratio += 43 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
+					ratio += [0, 47, 53, 60, 66, 72][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				} else {
 					ratio += [0, 8550, 9800, 11050, 12250, 13500][skillLv];
-					ratio += 23 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
+					ratio += [0, 29, 33, 37, 41, 45][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				}
-				ratio += 300 * bionics_mastery_lv;	// TODO: 2026-12-01 係数未調査（公式: バイオニックスマスタリーの影響は増加）
+				ratio += 720 * bionics_mastery_lv;
 				return Math.floor(ratio * n_A_BaseLV / 100);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
