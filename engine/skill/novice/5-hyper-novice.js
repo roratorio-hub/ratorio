@@ -758,10 +758,10 @@ export const skills = [
 		}),
 
 		/** ハイマグナムブレイク */
-		// 参照 https://siarodiary.blog.fc2.com/blog-entry-956.html
+		// 参照 https://siarodiary.blog.fc2.com/blog-entry-995.html
 		// SKILL_ID_HIGH_MAGNUM_BREAK
 		defineSkill(SKILL_ID_HIGH_MAGNUM_BREAK, function() {
-			this.name = "(×)ハイマグナムブレイク";
+			this.name = "ハイマグナムブレイク";
 			this.kana = "ハイマクナムフレイク";
 			this.maxLv = 10;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -771,8 +771,8 @@ export const skills = [
 				let ratio = 0;
 				const sentogaku_lv = Math.max(LearnedSkillSearch(SKILL_ID_DOKUGAKU_SENTOGAKU), UsedSkillSearch(SKILL_ID_DOKUGAKU_SENTOGAKU));
 				ratio += [0, 4450, 4700, 4950, 5250, 5500, 5750, 6000, 6300, 6550, 6800][skillLv];
-				ratio += 225 * sentogaku_lv;	// TODO: 2026-12-01 係数未調査（公式: 独学 -戦闘学-の影響は増加）
-				ratio += 20 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
+				ratio += 330 * sentogaku_lv;
+				ratio += [0, 22, 23, 24, 25, 27, 28, 29, 30, 32, 33][Math.min(skillLv, 10)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				return Math.floor(ratio * n_A_BaseLV / 100);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
