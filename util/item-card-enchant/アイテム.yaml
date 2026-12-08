@@ -1,302 +1,532 @@
 item_list:
-- name: レイディアントアビスグリーブ
-  yomi: レイディアントアビスグリーブ
-  desc: 精錬値が10の時、追加で[Mクラウドキル]で受けるダメージ - 50%
+- name: '[YE] アックス'
+  yomi: ワイイーアックス
+  type: 片手斧
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 180
+  weight: 180
+  required_lv: 260
+  required_job: 4次職ソードマン系 4次職マーチャント系 アリテア
+  capabilities:
+  - name: 破損しない
+    value: 1
+  - name: 武器のMATK
+    value: 110
+  - name: プレイヤー耐性
+    value: 10
+- name: '[YE] ウィップ'
+  yomi: ワイイーウィップ
+  type: 鞭
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 150
+  weight: 50
+  required_lv: 260
+  required_job: トルヴェール
+  capabilities:
+  - name: 武器のMATK
+    value: 120
+  - name: プレイヤー耐性
+    value: 10
+- name: '[YE] カタール'
+  yomi: ワイイーカタール
+  type: カタール
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 150
+  weight: 280
+  required_lv: 260
+  required_job: シャドウクロス
+  capabilities:
+  - name: 武器のMATK
+    value: 250
+  - name: 一般耐性
+    value: 40
+  - name: プレイヤー耐性
+    value: 45
+- name: '[YE] ガトリングガン'
+  yomi: ワイイーガトリングガン
+  type: ガトリングガン
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 120
+  weight: 250
+  required_lv: 260
+  required_job: ナイトウォッチ
+  capabilities:
+  - name: 一般耐性
+    value: 40
+  - name: プレイヤー耐性
+    value: 45
+- name: '[YE] グレネードガン'
+  yomi: ワイイーグレネードガン
+  type: グレネードガン
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 210
+  weight: 140
+  required_lv: 260
+  required_job: ナイトウォッチ
+  capabilities:
+  - name: 一般耐性
+    value: 40
+  - name: プレイヤー耐性
+    value: 45
+- name: '[YE] スタッフ'
+  yomi: ワイイースタッフ
+  type: 両手杖
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 120
+  weight: 240
+  required_lv: 260
+  required_job: ハイパーノービス 4次職マジシャン系 4次職アコライト系 ソウルアセティック
+  capabilities:
+  - name: 破損しない
+    value: 1
+  - name: 両手杖
+    value: 1
+  - name: 武器のMATK
+    value: 270
+  - name: 一般耐性
+    value: 40
+  - name: プレイヤー耐性
+    value: 45
+- name: '[YE] スピア'
+  yomi: ワイイースピア
+  type: 片手槍
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 150
+  weight: 180
+  required_lv: 260
+  required_job: 4次職ソードマン系
+  capabilities:
+  - name: 武器のMATK
+    value: 110
+  - name: プレイヤー耐性
+    value: 10
+- name: '[YE] ソード'
+  yomi: ワイイーソード
+  type: 片手剣
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 150
+  weight: 120
+  required_lv: 260
+  required_job: 4次職ソードマン系 4次職シーフ系 4次職マーチャント系
+  capabilities:
+  - name: 武器のMATK
+    value: 130
+  - name: プレイヤー耐性
+    value: 10
+- name: '[YE] ツーハンドアックス'
+  yomi: ワイイーツーハンドアックス
+  type: 両手斧
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 320
+  weight: 400
+  required_lv: 260
+  required_job: 4次職ソードマン系 4次職マーチャント系
+  capabilities:
+  - name: 破損しない
+    value: 1
+  - name: 武器のMATK
+    value: 200
+  - name: 一般耐性
+    value: 40
+  - name: プレイヤー耐性
+    value: 45
+- name: '[YE] ツーハンドソード'
+  yomi: ワイイーツーハンドソード
+  type: 両手剣
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 280
+  weight: 340
+  required_lv: 260
+  required_job: 4次職ソードマン系
+  capabilities:
+  - name: 武器のMATK
+    value: 230
+  - name: 一般耐性
+    value: 40
+  - name: プレイヤー耐性
+    value: 45
+- name: '[YE] ナイフ'
+  yomi: ワイイーナイフ
+  type: 短剣
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 120
+  weight: 60
+  required_lv: 260
+  required_job: ハイパーノービス 4次職ソードマン系 4次職マジシャン系 4次職アーチャー系 4次職シーフ系 4次職マーチャント系 ソウルアセティック 蜃気楼 不知火 アリテア
+  capabilities:
+  - name: 武器のMATK
+    value: 120
+  - name: プレイヤー耐性
+    value: 10
+- name: '[YE] ナックル'
+  yomi: ワイイーナックル
+  type: 爪
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 140
+  weight: 40
+  required_lv: 260
+  required_job: 4次職アコライト系
+  capabilities:
+  - name: 武器のMATK
+    value: 100
+  - name: プレイヤー耐性
+    value: 10
+- name: '[YE] バイオリン'
+  yomi: ワイイーバイオリン
+  type: 楽器
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 180
+  weight: 25
+  required_lv: 260
+  required_job: トルバドゥール
+  capabilities:
+  - name: 武器のMATK
+    value: 120
+  - name: プレイヤー耐性
+    value: 10
+- name: '[YE] フォックステイル'
+  yomi: ワイイーフォックステイル
+  type: 片手杖
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 150
+  weight: 40
+  required_lv: 260
+  required_job: スピリットハンドラー
+  capabilities:
+  - name: 破損しない
+    value: 1
+  - name: 武器のMATK
+    value: 180
+  - name: プレイヤー耐性
+    value: 10
+- name: '[YE] ブック'
+  yomi: ワイイーブック
+  type: 本
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 120
+  weight: 80
+  required_lv: 260
+  required_job: カーディナル エレメンタルマスター 天帝
+  capabilities:
+  - name: 破損しない
+    value: 1
+  - name: 武器のMATK
+    value: 140
+  - name: プレイヤー耐性
+    value: 10
+- name: '[YE] ボウ'
+  yomi: ワイイーボウ
+  type: 弓
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 160
+  weight: 90
+  required_lv: 260
+  required_job: 4次職アーチャー系 アビスチェイサー
+  capabilities:
+  - name: 武器のMATK
+    value: 170
+  - name: 一般耐性
+    value: 40
+  - name: プレイヤー耐性
+    value: 45
+- name: '[YE] メイス'
+  yomi: ワイイーメイス
+  type: 鈍器
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 150
+  weight: 150
+  required_lv: 260
+  required_job: ハイパーノービス 4次職ソードマン系 4次職アコライト系 4次職マーチャント系
+  capabilities:
+  - name: 破損しない
+    value: 1
+  - name: 武器のMATK
+    value: 110
+  - name: プレイヤー耐性
+    value: 10
+- name: '[YE] ライフル'
+  yomi: ワイイーライフル
+  type: ライフル
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 170
+  weight: 85
+  required_lv: 260
+  required_job: ナイトウォッチ
+  capabilities:
+  - name: 一般耐性
+    value: 40
+  - name: プレイヤー耐性
+    value: 45
+- name: '[YE] ランス'
+  yomi: ワイイーランス
+  type: 両手槍
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 200
+  weight: 2000
+  required_lv: 260
+  required_job: 4次職ソードマン系
+  capabilities:
+  - name: 武器のMATK
+    value: 230
+  - name: 一般耐性
+    value: 40
+  - name: プレイヤー耐性
+    value: 45
+- name: '[YE] ワンド'
+  yomi: ワイイーワンド
+  type: 片手杖
+  slot: 0
+  weapon_lv: 4
+  atk_or_def: 60
+  weight: 30
+  required_lv: 260
+  required_job: ハイパーノービス 4次職マジシャン系 4次職アコライト系 ソウルアセティック
+  capabilities:
+  - name: 破損しない
+    value: 1
+  - name: 武器のMATK
+    value: 180
+  - name: プレイヤー耐性
+    value: 10
+- name: '[YE] ガード'
+  yomi: ワイイーガード
+  desc: 一部の回復アイテムによるHP回復量 + 15%
+  type: 盾
+  slot: 0
+  weapon_lv: 0
+  atk_or_def: 95
+  weight: 120
+  required_lv: 260
+  required_job: 4次職 拡張4次職
+  capabilities:
+  - name: プレイヤー耐性
+    value: 35
+  - name: 一般耐性
+    value: 40
+  - name: MAXHP増加
+    value: 30
+  - name: ヒール系スキルを受けた時のHP回復量増加
+    value: 15
+- name: '[YE] 羽のベレー'
+  yomi: ワイイーハネノベレー
+  type: 上段
+  slot: 0
+  weapon_lv: 0
+  atk_or_def: 10
+  weight: 50
+  required_lv: 260
+  required_job: 4次職 拡張4次職
+  capabilities:
+  - name: プレイヤー耐性
+    value: 13
+  - name: 一般耐性
+    value: 20
+  - name: MAXHP増加
+    value: 25
+  - name: スキルディレイ減少
+    value: 30
+  - name: 物理ダメージ増加
+    value: 40
+  - name: 魔法ダメージ増加
+    value: 40
+- name: '[YE] シルクローブ'
+  yomi: ワイイーシルクローブ
+  type: 鎧
+  slot: 0
+  weapon_lv: 0
+  atk_or_def: 100
+  weight: 100
+  required_lv: 260
+  required_job: 4次職 拡張4次職
+  capabilities:
+  - name: プレイヤー耐性
+    value: 7
+  - name: MAXHP増加
+    value: 70
+  - name: ASPD増加
+    value: 10
+  - name: CRI加算
+    value: 25
+  - name: 必中
+    value: 25
+  - name: ATK加算
+    value: 300
+  - name: MATK加算
+    value: 300
+  - name: 全種族への物理ダメージ増加
+    value: 70
+  - name: 全種族への魔法ダメージ増加
+    value: 70
+- name: '[YE] ガラスの靴'
+  yomi: ワイイーガラスノクツ
   type: 靴
-  slot: 1
+  slot: 0
   weapon_lv: 0
   atk_or_def: 20
   weight: 60
-  required_lv: 200
+  required_lv: 260
   required_job: 4次職 拡張4次職
   capabilities:
   - name: 破損しない
     value: 1
   - name: MDEF加算
     value: 15
-  - name: 一般耐性
-    value: 5
-  - name: ボス耐性
-    value: 5
   - name: プレイヤー耐性
     value: 10
-  - name: 物理ダメージ増加
-    value: 40
-  - name: 魔法ダメージ増加
-    value: 40
-  - name: 全基本ステータス加算
-    value: 3
-    per_refine: 1
+  - name: 一般耐性
+    value: 5
   - name: MAXHP増加
-    value: 15
-    at_refine: 5
-  - name: スキルディレイ減少
-    value: 15
-    at_refine: 5
-  - name: MAXHP増加
+    value: 75
+  - name: CRI加算
     value: 25
-    at_refine: 7
   - name: スキルディレイ減少
-    value: 25
-    at_refine: 7
-  - name: 物理ダメージ増加
     value: 30
-    at_refine: 9
-  - name: 魔法ダメージ増加
-    value: 30
-    at_refine: 9
-  - name: 相手の防御力が高いほど与えるダメージが増加
-    value: 1
-    at_refine: 9
   - name: 必中
     value: 25
-    at_refine: 10
-  - name: 全属性への物理ダメージ増加
-    value: 15
-    at_refine: 10
-  - name: 全属性への魔法ダメージ増加
-    value: 15
-    at_refine: 10
-  set_list:
-  - set:
-    entity_list:
-    - card_name: アルカナ
-    separate: true
-    capabilities:
-    - name: 石化耐性
-      value: 50
-  - set:
-    entity_list:
-    - card_name: シンソウの王
-    separate: true
-    capabilities:
-    - name: 石化耐性
-      value: 50
-  - set:
-    entity_list:
-    - card_name: 極限の魔力
-    desc: 物理・魔法攻撃命中時、一定確率で10秒間、1秒毎にSP + 10%
-  - set:
-    entity_list:
-    - card_name: 悠遠なる天上の都
-    desc: 物理・魔法攻撃命中時、一定確率で自分に発生している[エルヴィラキャンディ]、[エルヴィラキャンディ(YE)]の再使用待機時間を解除する
-    capabilities:
-    - name: 毒属性耐性
-      value: 15
-  - set:
-    entity_list:
-    - card_name: アナザーアルカナ
-    separate: true
-    capabilities:
-    - name: スタン耐性
-      value: 50
-- name: トリニティサーベラス
-  yomi: トリニティサーベラス
-  type: 盾
-  slot: 1
-  weapon_lv: 0
-  atk_or_def: 60
-  weight: 30
-  required_lv: 200
-  required_job: 4次職 拡張4次職
-  capabilities:
-  - name: 破損しない
-    value: 1
-  - name: MAXHP増加
-    value: 3
-    per_refine: 1
-  - name: MAXSP増加
-    value: 3
-    per_refine: 1
-  - name: 全種族への物理ダメージ増加
-    value: 5
-    at_refine: 7
-  - name: 全種族への魔法ダメージ増加
-    value: 5
-    at_refine: 7
-  - name: 闇属性耐性
-    value: 25
-    at_refine: 7
-  - name: 全種族への物理ダメージ増加
-    value: 10
-    at_refine: 9
-  - name: 全種族への魔法ダメージ増加
-    value: 10
-    at_refine: 9
-  - name: 無属性耐性
-    value: 10
-    at_refine: 9
-  - name: 全基本ステータス加算
-    value: 30
-    at_refine: 10
-- name: ヴィクトール・カエリ・アウラ
-  yomi: ヴィクトール・カエリ・アウラ
-  desc: 精錬値が10の時、追加で物理・魔法攻撃命中時、一定確率で60秒間、[疾走]状態になる
+  - name: 物理ダメージ増加
+    value: 70
+  - name: 魔法ダメージ増加
+    value: 70
+- name: '[YE] ぼろマント'
+  yomi: ワイイーボロマント
   type: 肩にかける物
-  slot: 1
+  slot: 0
   weapon_lv: 0
   atk_or_def: 38
   weight: 40
-  required_lv: 200
+  required_lv: 260
   required_job: 4次職 拡張4次職
   capabilities:
   - name: 破損しない
     value: 1
-  - name: 一般耐性
-    value: 5
-  - name: ボス耐性
-    value: 5
   - name: プレイヤー耐性
     value: 5
+  - name: 一般耐性
+    value: 5
   - name: MAXHP増加
-    value: 2
-    per_refine: 1
-  - name: MAXSP増加
-    value: 2
-    per_refine: 1
-  - name: CON加算
-    value: 1
-    per_refine: 1
-  - name: スキルディレイ減少
-    value: 25
-    at_refine: 7
-  - name: 全属性への物理ダメージ増加
-    value: 10
-    at_refine: 7
-  - name: 全属性への魔法ダメージ増加
-    value: 10
-    at_refine: 7
+    value: 35
   - name: ASPD増加
     value: 20
-    at_refine: 9
+  - name: CRI加算
+    value: 25
+  - name: スキルディレイ減少
+    value: 20
+  - name: 必中
+    value: 25
   - name: 全属性への物理ダメージ増加
-    value: 15
-    at_refine: 9
+    value: 20
   - name: 全属性への魔法ダメージ増加
-    value: 15
-    at_refine: 9
-  - name: 小・中・大型モンスターへの物理ダメージ増加
-    value: 15
-    at_refine: 10
-  - name: 小・中・大型モンスターへの魔法ダメージ増加
-    value: 15
-    at_refine: 10
-  set_list:
-  - set:
-    entity_list:
-    - card_name: 蒼穹の覇者
-    desc: 物理・魔法攻撃命中時、一定確率で10秒間、[神力]状態になる
-    capabilities:
-    - name: スキルディレイ減少
-      value: 15
-- name: アウェイキング・グリモワール
-  yomi: アウェイキング・グリモワール
-  type: 下段
+    value: 20
+- name: '[YE] スモールブックペンダント'
+  yomi: ワイイースモールブックペンダント
+  type: アクセサリー(1)
   slot: 0
   weapon_lv: 0
   atk_or_def: 0
   weight: 10
-  required_lv: 200
+  required_lv: 260
   required_job: 4次職 拡張4次職
   capabilities:
   - name: 破損しない
     value: 1
   - name: プレイヤー耐性
     value: 3
-  - name: 小・中・大型モンスターへの物理ダメージ増加
-    value: 1
-    per_lv: 10
-  - name: 小・中・大型モンスターへの魔法ダメージ増加
-    value: 1
-    per_lv: 10
-- name: クロノアルケミア
-  yomi: クロノアルケミア
+  - name: MAXHP増加
+    value: 15
+  - name: ASPD増加
+    value: 15
+  - name: CRI加算
+    value: 25
+  - name: スキルディレイ減少
+    value: 10
+  - name: 物理ダメージ増加
+    value: 10
+  - name: 魔法ダメージ増加
+    value: 10
+- name: '[YE] 妖精の耳'
+  yomi: ワイイーヨウセイノミミ
   type: 中段
   slot: 0
   weapon_lv: 0
   atk_or_def: 2
   weight: 10
-  required_lv: 100
-  required_job: 全ての職業
+  required_lv: 260
+  required_job: 4次職 拡張4次職
   capabilities:
   - name: 破損しない
     value: 1
+  - name: プレイヤー耐性
+    value: 5
   - name: ATK加算
     value: 1
     per_lv: 1
   - name: MATK加算
     value: 1
     per_lv: 1
-  set_list:
-  - set:
-    entity_list:
-    - card_name: 禁断の構築
-    capabilities:
-    - name: プレイヤー耐性
-      value: 5
-    - name: 聖属性耐性
-      value: 5
-    - name: 毒属性耐性
-      value: 5
-- name: '[シャドウ] ディファレントイヤリング'
-  yomi: シャドウディファレントイヤリング
-  type: シャドウアクセサリー(1)
+- name: '[YE] 花びら'
+  yomi: ワイイーハナビラ
+  type: 下段
   slot: 0
   weapon_lv: 0
   atk_or_def: 0
-  weight: 0
-  required_lv: 200
+  weight: 10
+  required_lv: 260
   required_job: 4次職 拡張4次職
   capabilities:
-  - name: 魔法ダメージ増加
+  - name: 破損しない
     value: 1
-    per_refine: 1
-  - name: 物理ダメージ増加
-    value: 2
-    at_refine: 7
-  - name: 魔法ダメージ増加
-    value: 2
-    at_refine: 7
-  - name: 石化耐性
+  - name: プレイヤー耐性
+    value: 3
+  - name: MAXHP増加
     value: 10
-    at_refine: 7
-  - name: 物理ダメージ増加
-    value: 3
-    at_refine: 9
-  - name: 魔法ダメージ増加
-    value: 3
-    at_refine: 9
-  - name: 石化耐性
-    value: 15
-    at_refine: 9
-- name: '[シャドウ] ディファレントペンダント'
-  yomi: シャドウディファレントペンダント
-  type: シャドウアクセサリー(2)
+- name: '[YE] クイールペンリング'
+  yomi: ワイイークイールペンリング
+  type: アクセサリー(2)
   slot: 0
   weapon_lv: 0
   atk_or_def: 0
-  weight: 0
-  required_lv: 200
+  weight: 10
+  required_lv: 260
   required_job: 4次職 拡張4次職
   capabilities:
-  - name: 物理ダメージ増加
+  - name: 破損しない
     value: 1
-    per_refine: 1
-  - name: 物理ダメージ増加
-    value: 2
-    at_refine: 7
-  - name: 魔法ダメージ増加
-    value: 2
-    at_refine: 7
-  - name: 石化耐性
-    value: 10
-    at_refine: 7
-  - name: 物理ダメージ増加
+  - name: プレイヤー耐性
     value: 3
-    at_refine: 9
-  - name: 魔法ダメージ増加
-    value: 3
-    at_refine: 9
-  - name: 石化耐性
+  - name: MAXHP加算
+    value: 12500
+  - name: ASPD増加
     value: 15
-    at_refine: 9
+  - name: スキルディレイ減少
+    value: 10
+  - name: 必中
+    value: 25
+  - name: ATK加算
+    value: 1
+    per_lv: 1
+  - name: MATK加算
+    value: 1
+    per_lv: 1
+  - name: 物理ダメージ増加
+    value: 20
+  - name: 魔法ダメージ増加
+    value: 20
