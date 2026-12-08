@@ -154,4 +154,5 @@ export const ITEM_EQPFLG_4TH_ACOLYTE                           = 203;
 export const ITEM_EQPFLG_4TH_HAMMER_USER                       = 204;
 export const ITEM_EQPFLG_4TH_BOW_USER                          = 205;
 export const ITEM_EQPFLG_4TH_SWORDMAN_MERCHANT_ALITEA          = 206;
+export const ITEM_EQPFLG_4TH_SWORDMAN_THIEF_MERCHANT           = 207;
 export const ITEM_EQPFLG_END                                   = 999;
