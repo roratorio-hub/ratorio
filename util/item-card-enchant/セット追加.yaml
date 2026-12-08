@@ -1,37 +1,46 @@
 set_add_list:
-  - item_name: 英雄マント
-    set_list:
-      - set:
-        entity_list:
-          - card_name: 禁断の構築
-          - card_name: Sユンケア
-        capabilities:
-          - {name: カードの効果が発動しない, value: 4721}
-      - set:
-        entity_list:
-          - card_name: 禁断の構築
-          - card_name: 侵食されたタン
-        capabilities:
-          - {name: カードの効果が発動しない, value: 4723}
-  - item_name: サバイバルマント
-    set_list:
-      - set:
-        entity_list:
-          - card_name: 禁断の構築
-          - card_name: Sユンケア
-        capabilities:
-          - {name: カードの効果が発動しない, value: 4721}
-      - set:
-        entity_list:
-          - card_name: 禁断の構築
-          - card_name: 侵食されたタン
-        capabilities:
-          - {name: カードの効果が発動しない, value: 4723}
-  - item_name: 覚醒深淵の王の指輪
-    set_list:
-      - set:
-        entity_list:
-          - card_name: 深層の古王グローザ
-          - card_name: 悠遠なる天上の都
-        capabilities:
-          - {name: アイテムの効果が発動しない, value: 4347}
+- item_name: '[YE] 妖精の耳'
+  set_list:
+  - set:
+    entity_list_any:
+    - item_name: '[YE] 羽のベレー'
+    - item_name: '[YE] シルクローブ'
+    capabilities:
+    - name: 全属性への物理ダメージ増加
+      value: 15
+    - name: 全属性への魔法ダメージ増加
+      value: 15
+  - set:
+    entity_list_any:
+    - item_name: '[YE] ぼろマント'
+    - item_name: '[YE] ガラスの靴'
+    capabilities:
+    - name: 小・中・大型モンスターへの物理ダメージ増加
+      value: 15
+    - name: 小・中・大型モンスターへの魔法ダメージ増加
+      value: 15
+  - set:
+    entity_list_any:
+    - item_name: '[YE] スモールブックペンダント'
+    - item_name: '[YE] クイールペンリング'
+    capabilities:
+    - name: 物理ダメージ増加
+      value: 30
+    - name: 魔法ダメージ増加
+      value: 30
+  - set:
+    entity_list:
+    - item_name: '[YE] 花びら'
+    capabilities:
+    - name: スキル使用可能
+      skill: 気功(気弾数)
+      skill_lv: 2
+  - set:
+    entity_list_any:
+    - card_name: '[YE] セレスティアル(片手)'
+    - card_name: '[YE] セレスティアル(両手)'
+    capabilities:
+    - name: 変動詠唱減少
+      value: 100
+    - name: MAXHP増加
+      value: 25
