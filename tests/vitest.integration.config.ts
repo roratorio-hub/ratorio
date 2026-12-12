@@ -5,11 +5,6 @@ export default defineConfig({
         environment: 'node',
         globals: true,
         include: ['integration/**/*.test.ts', 'integration/**/*.test.js'],
-        exclude: [
-            // ステージング環境へのデプロイ運用がないため除外
-            'integration/**/staging-vs-prod.test.ts',
-            // 'integration/**/job-corpus-snapshot.test.ts',
-        ],
         testTimeout: 60000,
         hookTimeout: 30000,
         // 各テストファイルが beforeAll で個別に Chromium を起動するため、並列数を抑えて
