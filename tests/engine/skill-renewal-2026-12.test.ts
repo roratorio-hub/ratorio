@@ -225,6 +225,23 @@ const COEF_CASES: CoefCase[] = [
     ['SS_KAGEGEKIRYU', '影満ち・Pow100', pow, [2500, 2600, 2800, 2900, 3100, 3200, 3400, 3500, 3700, 3800], used('SKILL_ID_KAGE_MICHI')],
     ['SS_KAGEGEKIRYU', '影の舞10', { learned: ['SKILL_ID_KAGE_NO_MAI', 10] }, ten(3700)],
     ['SS_KAGEGISSEN', '影の舞10', { learned: ['SKILL_ID_KAGE_NO_MAI', 10] }, range(10, (lv) => 210 * lv)],
+    // マイスター
+    ['MT_TRIPLE_LASER', 'Pow100', pow, [1100, 1300, 1400, 1500, 1600]],
+    ['MT_OVERDRIVE_PROTOCAL', '通常・Pow100', pow, [3200, 3800, 4400, 5000], option(0)],
+    ['MT_OVERDRIVE_PROTOCAL', 'デュアルキャノン召喚中・Pow100', pow, [5200, 6200, 7100, 8000], option(1)],
+    ['MT_OVERDRIVE_PROTOCAL', 'ABRマスタリー10', { learned: ['SKILL_ID_ABR_MASTERY', 10] }, range(4, () => 8000)],
+    // アビスチェイサー
+    ['ABC_FROM_THE_ABYSS', 'Spl100', spl, [2500, 2800, 3000, 3300, 3500]],
+    // アリテア（狂気の有無で Pow の係数は変わらない）
+    ['AT_PRIMAL_CLAW', 'Pow100', pow, [2400, 2700, 2900, 3200, 3400], option(0)],
+    ['AT_PRIMAL_CLAW', '狂気状態・Pow100', pow, [2400, 2700, 2900, 3200, 3400], option(1)],
+    ['AT_FERAL_CLAW', 'Pow100', pow, [2900, 3100, 3400, 3700, 4000], option(0)],
+    ['AT_FERAL_CLAW', '狂気状態・Pow100', pow, [2900, 3100, 3400, 3700, 4000], option(1)],
+    ['AT_ALPHA_CLAW', 'Pow100', pow, [3300, 3600, 3900, 4300, 4600], option(0)],
+    ['AT_ALPHA_CLAW', '狂気状態・Pow100', pow, [3300, 3600, 3900, 4300, 4600], option(1)],
+    ['AT_SAVAGE_LUNGE', 'Pow100', pow, [6200, 6600, 7000, 7400, 7700, 8100, 8500, 8900, 9200, 9600], option(0)],
+    ['AT_SAVAGE_LUNGE', '狂気状態・Pow100', pow, [6200, 6600, 7000, 7400, 7700, 8100, 8500, 8900, 9200, 9600], option(1)],
+    ['AT_PLUME_PIERCER', 'Con100', spec('MIG_PARAM_ID_CON'), [3600, 3900, 4300, 4600, 5000]],
 ];
 
 describe('2026-12 スキルリニューアル: 係数', () => {
@@ -269,6 +286,33 @@ describe('2026-12 スキルリニューアル: ランパントヴァインの Ba
         } finally {
             state.set_n_A_BaseLV(100);
         }
+    });
+});
+
+describe('2026-12 スキルリニューアル: 実測で確認した BaseLv 補正の丸め', () => {
+    const atBaseLv = async (baseLv: number, f: () => void) => {
+        const state = await import('@engine/runtime/ro4-state.js');
+        state.set_n_A_BaseLV(baseLv);
+        try { f(); } finally { state.set_n_A_BaseLV(100); }
+    };
+
+    it('プライマルクロー: BaseLv260 では単精度で計算するため、倍率10700は整数演算の27820ではなく27819になる', async () => {
+        Spec[P.MIG_PARAM_ID_POW] = 100;
+        // 狂気状態Lv2: 8000 + 27 * Pow100 = 10700
+        await atBaseLv(260, () => expect(sm.GetPower(idByRef['AT_PRIMAL_CLAW'], 2, CHARA, opt(1), [], 0)).toBe(27819));
+    });
+
+    it('オーバードライブプロトコル: BaseLv211 では単精度で計算するため、倍率23600は整数演算の49796ではなく49795になる', async () => {
+        Spec[P.MIG_PARAM_ID_POW] = 65;
+        Learned[S.SKILL_ID_ABR_MASTERY] = 3;
+        // デュアルキャノン召喚中Lv4: 16000 + 80 * Pow65 + 800 * ABRマスタリー3 = 23600
+        await atBaseLv(211, () => expect(sm.GetPower(idByRef['MT_OVERDRIVE_PROTOCAL'], 4, CHARA, opt(1), [], 0)).toBe(49795));
+    });
+
+    it('フロムジアビス: BaseLv230 では BaseLv/100 を先に割るため、倍率11050は整数演算の25415ではなく25414になる', async () => {
+        Spec[P.MIG_PARAM_ID_SPL] = 100;
+        // Lv2: 8250 + 28 * Spl100 = 11050
+        await atBaseLv(230, () => expect(sm.GetPower(idByRef['ABC_FROM_THE_ABYSS'], 2, CHARA, opt(0), [], 0)).toBe(25414));
     });
 });
 
