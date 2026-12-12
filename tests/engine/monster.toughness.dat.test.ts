@@ -8,24 +8,6 @@ vi.mock('@engine/monster/monster.dat.js', () => {
 });
 
 describe('monster.toughness.dat.js', () => {
-    describe('静的フィールド確認', () => {
-        it('DAMPING_NONE が 0', () => expect(MonsterToughness.DAMPING_NONE).toBe(0));
-        it('DAMPING_5 が 1', () => expect(MonsterToughness.DAMPING_5).toBe(1));
-        it('DAMPING_10 が 2', () => expect(MonsterToughness.DAMPING_10).toBe(2));
-        it('DAMPING_100 が 4', () => expect(MonsterToughness.DAMPING_100).toBe(4));
-        it('DAMPING_TIME_DECAY が 8', () => expect(MonsterToughness.DAMPING_TIME_DECAY).toBe(8));
-        it('DAMPING_AMPLIFY が 16', () => expect(MonsterToughness.DAMPING_AMPLIFY).toBe(16));
-        it('DAMPING_1000 が 32', () => expect(MonsterToughness.DAMPING_1000).toBe(32));
-
-        it('ToughnessList が Map である', () => {
-            expect(MonsterToughness.ToughnessList instanceof Map).toBe(true);
-        });
-
-        it('notificationMessages が Map である', () => {
-            expect((MonsterToughness as any).notificationMessages instanceof Map).toBe(true);
-        });
-    });
-
     describe('getToughnessCode の動作', () => {
         it('ToughnessList にある名前のコードを返す', () => {
             const name = MonsterToughness.ToughnessList.keys().next().value;

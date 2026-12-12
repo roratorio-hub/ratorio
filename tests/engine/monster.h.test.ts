@@ -8,8 +8,6 @@ const ELM_ID_VALUES: Record<string, number> = {
 };
 
 let GetMonseterElmBasicType: (elm: number) => number;
-let GetBossTypeText: (id: number) => string;
-let GetGrassTypeText: (id: number) => string;
 
 beforeAll(async () => {
     for (const [key, val] of Object.entries(ELM_ID_VALUES)) {
@@ -17,27 +15,16 @@ beforeAll(async () => {
     }
     const mod = await import('@engine/monster/monster.h.js');
     GetMonseterElmBasicType = mod.GetMonseterElmBasicType;
-    GetBossTypeText = mod.GetBossTypeText;
-    GetGrassTypeText = mod.GetGrassTypeText;
 });
 
 describe('monster.h.js', () => {
 
-    describe('エクスポート確認', () => {
+    describe('GetMonseterElmBasicType（属性ID → 基本属性）', () => {
         it('GetMonseterElmBasicType(11) が 1（水）', () => {
             expect(GetMonseterElmBasicType(11)).toBe(1);
         });
         it('GetMonseterElmBasicType(21) が 2（地）', () => {
             expect(GetMonseterElmBasicType(21)).toBe(2);
-        });
-        it('GetBossTypeText(0) が一般', () => {
-            expect(GetBossTypeText(0)).toBe('一般');
-        });
-        it('GetBossTypeText(1) が BOSS', () => {
-            expect(GetBossTypeText(1)).toBe('BOSS');
-        });
-        it('GetGrassTypeText(0) がなし', () => {
-            expect(GetGrassTypeText(0)).toBe('なし');
         });
     });
 

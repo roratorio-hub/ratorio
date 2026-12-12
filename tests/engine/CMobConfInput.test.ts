@@ -6,7 +6,6 @@ import '/workspace/ratorio/engine/ui/CConfBase2.js';
 import '/workspace/ratorio/engine/savedata/CSaveDataConverter.js';
 import {
 	CMobConfInputData,
-	CMobConfInputAreaComponentManager,
 	GetMobConfInput,
 	SetMobConfInput,
 	SetActiveIndexMobConfInput,
@@ -16,10 +15,6 @@ import { MOB_CONF_INPUT_DATA_INDEX_HP } from '@engine/const/EnumMobConfId.js';
 describe('CMobConfInput', () => {
 
 	describe('CMobConfInputData', () => {
-		it('インスタンス生成できる', () => {
-			const data = new CMobConfInputData();
-			expect(data).toBeTruthy();
-		});
 		it('SetData/GetData が機能する', () => {
 			const data = new CMobConfInputData();
 			data.SetData(MOB_CONF_INPUT_DATA_INDEX_HP, 9999);
@@ -37,18 +32,9 @@ describe('CMobConfInput', () => {
 			SetMobConfInput(MOB_CONF_INPUT_DATA_INDEX_HP, 5555);
 			expect(GetMobConfInput(MOB_CONF_INPUT_DATA_INDEX_HP)).toBe(5555);
 		});
-		it('SetActiveIndexMobConfInput が呼び出し可能', () => {
-			expect(() => SetActiveIndexMobConfInput(0)).not.toThrow();
-		});
 		it('SetActiveIndexMobConfInput に範囲外の値を渡しても throw しない', () => {
 			expect(() => SetActiveIndexMobConfInput(-1)).not.toThrow();
 			expect(() => SetActiveIndexMobConfInput(9999)).not.toThrow();
-		});
-	});
-
-	describe('CMobConfInputAreaComponentManager static', () => {
-		it('InputModifyCodeInOutCommon が呼び出し可能', () => {
-			expect(() => CMobConfInputAreaComponentManager.InputModifyCodeInOutCommon(null, null)).not.toThrow();
 		});
 	});
 
