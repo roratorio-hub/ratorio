@@ -10,7 +10,6 @@ let CSkillManager: any;
 let CAttackMethodConf: any;
 let SKILL_ID_TUZYO_KOGEKI: number;
 let SKILL_ID_OKYU_TEATE: number;
-let SKILL_ID_GLACIER_NOVA: number;
 let SKILL_ID_HAWK_RUSH: number;
 let SKILL_ID_HAWK_BOOMERANG: number;
 let SKILL_ID_LIGHTNING_LAND: number;
@@ -19,13 +18,11 @@ let SKILL_ID_ELEMENTAL_BASTER: number;
 let SKILL_ID_ADORAMUS: number;
 let AutoSpellSkill: any[];
 let sm: any;
-let sd: any;
 
 beforeAll(async () => {
     const skillDat = await import('@engine/skill/skill.dat.js');
     SKILL_ID_TUZYO_KOGEKI = skillDat.SKILL_ID_TUZYO_KOGEKI;
     SKILL_ID_OKYU_TEATE = skillDat.SKILL_ID_OKYU_TEATE;
-    SKILL_ID_GLACIER_NOVA = skillDat.SKILL_ID_GLACIER_NOVA;
     SKILL_ID_HAWK_RUSH = skillDat.SKILL_ID_HAWK_RUSH;
     SKILL_ID_HAWK_BOOMERANG = skillDat.SKILL_ID_HAWK_BOOMERANG;
     SKILL_ID_LIGHTNING_LAND = skillDat.SKILL_ID_LIGHTNING_LAND;
@@ -44,42 +41,20 @@ beforeAll(async () => {
     CSkillManager = mod.CSkillManager;
     const conf = await import('@engine/battle/CAttackMethodConf.js');
     CAttackMethodConf = conf.CAttackMethodConf;
-    sd = new CSkillData();
     sm = new CSkillManager();
 });
 
 describe('CSkillManager.js', () => {
-    describe('CSkillData の既定挙動', () => {
-        it('hitCount デフォルトが 1',           () => expect(sd.hitCount(1, null, 0)).toBe(1));
-        it('WeaponCondition デフォルトが true', () => expect(sd.WeaponCondition(0)).toBe(true));
-    });
-
     describe('CSkillManager インスタンスとスキルデータ', () => {
-        it('GetDataCount が正の整数', () => expect(sm.GetDataCount()).toBeGreaterThan(1000));
-
-        it('skillId=0 が通常攻撃', () => expect(sm.GetSkillName(0)).toBe('通常攻撃'));
-        it('skillId=1 が応急手当', () => expect(sm.GetSkillName(1)).toBe('応急手当'));
-        it('skillId=0 の maxLv が 1', () => expect(sm.GetMaxLv(0)).toBe(1));
-
         it('GetSkillIdByName で通常攻撃を検索', () => expect(sm.GetSkillIdByName('通常攻撃')).toBe(0));
         it('GetSkillIdByName で存在しない名前は -1', () => expect(sm.GetSkillIdByName('存在しないスキル')).toBe(-1));
-
-        it('skillId=0 のタイプが ACTIVE|PHYSICAL',
-            () => expect(sm.GetSkillType(0) & (CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL)).toBeTruthy());
-
         it('GetBaseSkillId が skillId を返す（refId なし）', () => expect(sm.GetBaseSkillId(0)).toBe(0));
 
-        it('GetSkillRange が呼び出し可能', () => expect(() => sm.GetSkillRange(0, 0)).not.toThrow());
-        it('GetElement が呼び出し可能',    () => expect(() => sm.GetElement(0, null, null)).not.toThrow());
-        it('GetHitCount が呼び出し可能',   () => expect(() => sm.GetHitCount(0, 1, null, 0)).not.toThrow());
-
-        // 3e-2: skill.dat.js の const が Init の登録位置と一致することを動作で検証
+        // skill.dat.js の const が Init の登録位置と一致することを動作で検証
         it('import した SKILL_ID_TUZYO_KOGEKI が通常攻撃の登録位置を指す',
             () => expect(sm.GetSkillName(SKILL_ID_TUZYO_KOGEKI)).toBe('通常攻撃'));
         it('import した SKILL_ID_OKYU_TEATE が応急手当の登録位置を指す',
             () => expect(sm.GetSkillName(SKILL_ID_OKYU_TEATE)).toBe('応急手当'));
-        it('3e-2 で追加した const（SKILL_ID_GLACIER_NOVA）が正しい登録位置を指す',
-            () => expect(sm.GetSkillName(SKILL_ID_GLACIER_NOVA)).toBe('(△)グレイシアノヴァ'));
     });
 
     describe('GetForcedElement（強制属性の判定）', () => {

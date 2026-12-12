@@ -2,12 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { CardPrefix } from '@engine/equip/card.prefix.dat.js';
 
 describe('card.prefix.dat.js', () => {
-    describe('インスタンス動作', () => {
-        it('インスタンスが生成できる', () => {
-            expect(() => new CardPrefix()).not.toThrow();
-        });
-    });
-
     describe('メソッド確認', () => {
         it('get_index_by_name は存在するカード名のインデックスを返す', () => {
             const obj = new CardPrefix();

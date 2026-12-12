@@ -1,6 +1,4 @@
 import { vi, describe, it, expect, beforeAll } from 'vitest';
-import { CCustomSelectBase } from '@engine/monster/CCustomSelectBase.js';
-import { CCustomSelectMapBase } from '@engine/monster/CCustomSelectMapBase.js';
 import { CCustomSelectMapCategory } from '@engine/monster/CCustomSelectMapCategory.js';
 
 const mockCategoryRefs = vi.hoisted(() => ({ categoryArr: [] as any[] }));
@@ -15,18 +13,6 @@ beforeAll(() => {
 });
 
 describe('CCustomSelectMapCategory.js', () => {
-    describe('エクスポート確認', () => {
-        it('CCustomSelectMapCategory が関数（コンストラクタ）', () => {
-            expect(typeof CCustomSelectMapCategory).toBe('function');
-        });
-        it('CCustomSelectMapBase を継承している', () => {
-            expect(CCustomSelectMapCategory.prototype).toBeInstanceOf(CCustomSelectMapBase);
-        });
-        it('CCustomSelectBase を継承している', () => {
-            expect(CCustomSelectMapCategory.prototype).toBeInstanceOf(CCustomSelectBase);
-        });
-    });
-
     describe('インスタンスメソッド確認', () => {
         let obj: any;
         beforeAll(() => {

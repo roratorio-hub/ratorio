@@ -24,6 +24,7 @@ import {
     SKILL_ID_ZEPHYR_LINK
 } from "../skill.dat.js";
 import { SKILL_ID_NATURE_RAGE, SKILL_ID_PLUME_PIERCER, SKILL_ID_WERERAPTOR } from "../skill.dat.js";
+import { ScaleByBaseLvF32 } from "../../runtime/float32.js";
 
 export const skills = [
 		/** パルスオブマッドネス */
@@ -210,7 +211,7 @@ export const skills = [
 		/** プライマルクロー */
 		// SKILL_ID_PRIMAL_CLAW
 		defineSkill(SKILL_ID_PRIMAL_CLAW, function() {
-			this.name = "(×)プライマルクロー";
+			this.name = "プライマルクロー";
 			this.kana = "プライマルクロロ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -224,8 +225,8 @@ export const skills = [
 				} else {
 					ratio += [0, 4600, 5000, 5450, 5850, 6300][skillLv];
 				}
-				ratio += 25 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: PowはLv1で減少・Lv2以上で増加）
-				return Math.floor(ratio * n_A_BaseLV / 100);
+				ratio += [0, 24, 27, 29, 32, 34][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+				return ScaleByBaseLvF32(ratio, n_A_BaseLV);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
 				return 230;
@@ -479,7 +480,7 @@ export const skills = [
 		/** フェラルクロー */
 		// SKILL_ID_FERAL_CLAW
 		defineSkill(SKILL_ID_FERAL_CLAW, function() {
-			this.name = "(×)フェラルクロー";
+			this.name = "フェラルクロー";
 			this.kana = "フェラルクロロ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -493,8 +494,8 @@ export const skills = [
 				} else {
 					ratio += 4650 + 550 * skillLv;
 				}
-				ratio += 30 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: PowはLv1で減少・Lv2以上で増加）
-				return Math.floor(ratio * n_A_BaseLV / 100);
+				ratio += [0, 29, 31, 34, 37, 40][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+				return ScaleByBaseLvF32(ratio, n_A_BaseLV);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
 				return 230;
@@ -740,7 +741,7 @@ export const skills = [
 		/** アルファクロー */
 		// SKILL_ID_ALPHA_CLAW
 		defineSkill(SKILL_ID_ALPHA_CLAW, function() {
-			this.name = "(×)アルファクロー";
+			this.name = "アルファクロー";
 			this.kana = "アルファクロロ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -754,8 +755,8 @@ export const skills = [
 				} else {
 					ratio += [0, 6050, 6700, 7350, 7950, 8600][skillLv];
 				}
-				ratio += 35 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: PowはLv1で減少・Lv2以上で増加）
-				return Math.floor(ratio * n_A_BaseLV / 100);
+				ratio += [0, 33, 36, 39, 43, 46][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+				return ScaleByBaseLvF32(ratio, n_A_BaseLV);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
 				return 230;
@@ -1060,7 +1061,7 @@ export const skills = [
 		/** サベージランジ */
 		// SKILL_ID_SAVAGE_LUNGE
 		defineSkill(SKILL_ID_SAVAGE_LUNGE, function() {
-			this.name = "(×)サベージランジ";
+			this.name = "サベージランジ";
 			this.kana = "サベベジランジ";
 			this.maxLv = 10;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -1074,8 +1075,8 @@ export const skills = [
 				} else {
 					ratio += [0, 14150, 15000, 15850, 16700, 17500, 18350, 19200, 20050, 20850, 21700][skillLv];
 				}
-				ratio += 90 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: PowはLv8以下で減少・Lv9以上で増加）
-				return Math.floor(ratio * n_A_BaseLV / 100);
+				ratio += [0, 62, 66, 70, 74, 77, 81, 85, 89, 92, 96][Math.min(skillLv, 10)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+				return ScaleByBaseLvF32(ratio, n_A_BaseLV);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
 				return 340;
@@ -1167,7 +1168,7 @@ export const skills = [
 		// 参照 https://siarodiary.blog.fc2.com/blog-entry-966.html
 		// SKILL_ID_PLUME_PIERCER
 		defineSkill(SKILL_ID_PLUME_PIERCER, function() {
-			this.name = "(×)プルームピアサー";
+			this.name = "プルームピアサー";
 			this.kana = "フルウムヒアサア";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -1179,8 +1180,8 @@ export const skills = [
 			this.Power = function(skillLv, charaData, option) {       // スキル倍率
 				let ratio = 0;
 				ratio += [0, 10700, 11800, 12850, 13950, 15000][skillLv];
-				ratio += 35 * GetTotalSpecStatus(MIG_PARAM_ID_CON);	// TODO: 2026-12-01 係数未調査（公式: Conは増加）
-				return Math.floor(ratio * n_A_BaseLV / 100);
+				ratio += [0, 36, 39, 43, 46, 50][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_CON);
+				return ScaleByBaseLvF32(ratio, n_A_BaseLV);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
 				return 190;

@@ -52,10 +52,6 @@ import {
 import { DISP_DATA_KEY_STRDEX_BONUS, g_extraInfoDataBridge } from '@engine/ui/CExtraInfoDataBridge.js';
 
 describe('CExtraInfoAreaComponentManager.js', () => {
-    describe('エクスポート確認', () => {
-        it('dispDataMap が Map', () => expect(CExtraInfoAreaComponentManager.dispDataMap instanceof Map).toBe(true));
-    });
-
     describe('STRボーナス（dispDataMap 連携）', () => {
         it('g_extraInfoDataBridge.setDispDataValue は battlecalc.js 等から dispDataMap への書き込みを中継する', () => {
             g_extraInfoDataBridge.setDispDataValue(DISP_DATA_KEY_STRDEX_BONUS, 42);
