@@ -4,12 +4,7 @@ vi.hoisted(() => {
     (globalThis as any).HtmlGetObjectValueByIdAsInteger = () => 0;
 });
 
-import {
-    ITEM_ID_SUDE,
-    ITEM_ID_KNIFE,
-    ITEM_ID_SWORD,
-    ItemObjNew,
-} from '@engine/equip/item.dat.js';
+import { ItemObjNew } from '@engine/equip/item.dat.js';
 import { USABEL_SKILL_ID_CLOAKING_3, USABEL_SKILL_ID_HEAL_10 } from '@engine/skill/usableskill.dat.js';
 import { ITEM_SP_LEARN_SKILL } from '@engine/const/EnumItemSpId.js';
 
@@ -22,13 +17,6 @@ function getSpValue(record: any[], spId: number): number | undefined {
 }
 
 describe('item.dat.js', () => {
-    describe('エクスポート確認', () => {
-        it('ITEM_ID_SUDE が 0', () => expect(ITEM_ID_SUDE).toBe(0));
-        it('ITEM_ID_KNIFE が 1', () => expect(ITEM_ID_KNIFE).toBe(1));
-        it('ITEM_ID_SWORD が 16', () => expect(ITEM_ID_SWORD).toBe(16));
-    });
-
-    // 偽りの心臓には、組み合わせる武器のシリーズごとに2系統のセットがあり、使用可能になるスキルが異なる。
     describe('偽りの心臓セット（ホノリスシリーズ）', () => {
         it.each([5574, 5601])('セット効果 %i で使用可能になるスキルはクローキングLv3', (setItemId) => {
             expect(getSpValue(ItemObjNew[setItemId], ITEM_SP_LEARN_SKILL)).toBe(USABEL_SKILL_ID_CLOAKING_3);

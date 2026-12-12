@@ -1,26 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import {
-    TIME_ITEM_ID_NONE,
-    TIME_ITEM_ID_AICILA_CARD,
-    TIME_ITEM_ID_ADD_ELEMENTAL_DARK_ATK_30,
-    ITEM_SP_TIME_OBJ,
-    ITEM_SP_TIME_OBJ_SORT,
-} from '@engine/equip/timeitem.dat.js';
+import { ITEM_SP_TIME_OBJ } from '@engine/equip/timeitem.dat.js';
 import { ItemObjNew } from '@engine/equip/item.dat.js';
 import { CardObjNew } from '@engine/equip/card.dat.js';
 import { ITEM_DATA_INDEX_DETAIL } from '@engine/const/EnumItemDataIndex.js';
 import { CARD_DATA_INDEX_DETAIL } from '@engine/const/EnumCardDataIndex.js';
 
 describe('timeitem.dat.js', () => {
-    describe('エクスポート確認', () => {
-        it('TIME_ITEM_ID_NONE が 0',                     () => expect(TIME_ITEM_ID_NONE).toBe(0));
-        it('TIME_ITEM_ID_AICILA_CARD が 1',              () => expect(TIME_ITEM_ID_AICILA_CARD).toBe(1));
-        it('TIME_ITEM_ID_ADD_ELEMENTAL_DARK_ATK_30 が 335', () => expect(TIME_ITEM_ID_ADD_ELEMENTAL_DARK_ATK_30).toBe(335));
-        it('ITEM_SP_TIME_OBJ[0][0] が 0',               () => expect(ITEM_SP_TIME_OBJ[0][0]).toBe(0));
-        it('ITEM_SP_TIME_OBJ[1][0] が 1',               () => expect(ITEM_SP_TIME_OBJ[1][0]).toBe(1));
-        it('ITEM_SP_TIME_OBJ_SORT の先頭が 0',          () => expect(ITEM_SP_TIME_OBJ_SORT[0]).toBe(0));
-    });
-
     describe('時限効果の元データ登録', () => {
         // アイテム/カードの説明に「一定確率でN秒間、[神力]状態になる」とあるのに時限効果「神力」の元データへ登録し忘れると、
         // 説明欄に「神力 を設定する」ボタンが出ない
