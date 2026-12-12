@@ -32,7 +32,9 @@ type Row = {
     refSkill?: string | null;
     pow?: number;
     spl?: number;
+    con?: number;
     patk?: number;
+    smatk?: number;
     plus12?: number[];
     passive?: Record<string, number>;
     learned?: Record<string, number>;
@@ -53,6 +55,8 @@ type Table = {
     customPlus?: number;
     fit?: { basic: number[]; spec: number[] };
     atkPlus?: number;
+    /** 敵のモンスターID。省略時はサンドバッグマン[一般][無形][小型]（1886）。 */
+    mob?: number;
     skill?: string | number;
     refSkill: string;
     round5?: boolean;
@@ -95,7 +99,9 @@ type RowResult = {
     refGot: number | null;
     pow: number;
     spl: number;
+    con: number;
     patk: number;
+    smatk: number;
 };
 
 // page.evaluate に渡す関数は Vitest の変換を通ってから文字列化されるため、構文上の import(...) は
@@ -115,12 +121,12 @@ async function measureTable(page: Page, table: Table): Promise<RowResult[]> {
         const HM = await dynamicImport('/engine/chara/hmjob.js');
         const RS = await dynamicImport('/engine/runtime/roro-state.js');
 
-        // 敵: サンドバッグマン[一般][無形][小型]（モンスターID 1886）
-        const TARGET_MOB_ID = 1886;
+        // 敵: サンドバッグマン[一般][無形][小型]（モンスターID 1886）。表ごとに t.mob で差し替える
+        const TARGET_MOB_ID = t.mob ?? 1886;
         const RACE_INDEX = 19;
         const sel = [...document.querySelectorAll('select')].find((s) =>
-            [...s.options].some((o) => o.value === String(TARGET_MOB_ID) && /サンドバッグマン\[一般\]\[無形\]\[小型\]/.test(o.text)));
-        if (!sel) throw new Error('サンドバッグマン[一般][無形][小型] が見つかりません');
+            [...s.options].some((o) => o.value === String(TARGET_MOB_ID) && /サンドバッグマン\[一般\]\[無形\]/.test(o.text)));
+        if (!sel) throw new Error(`サンドバッグマン[一般][無形]（モンスターID ${TARGET_MOB_ID}）が見つかりません`);
         sel.value = String(TARGET_MOB_ID);
         sel.dispatchEvent(new Event('change', { bubbles: true }));
         await new Promise((r) => setTimeout(r, 1500));
@@ -203,13 +209,15 @@ async function measureTable(page: Page, table: Table): Promise<RowResult[]> {
                 const refGot = refSkill === null ? null : unitOf(refResult);
                 const pow = HM.GetTotalSpecStatus(6);
                 const spl = HM.GetTotalSpecStatus(9);
+                const con = HM.GetTotalSpecStatus(10);
                 const patk = HM.GetPAtk();
+                const smatk = HM.GetSMatk();
 
                 const r = calcAttack(m, skillId(row.skill ?? t.skill!), row.lv, row.option ?? []);
                 const unit = unitOf(r);
                 const hits = t.hits === 'calc' ? (r.activeResultArray?.[0]?.hitCountArray?.[0]?.[0] ?? 1) : t.hits;
                 const got = t.round5 ? Math.floor(unit / 5) * 5 : unit * hits;
-                results.push({ n: row.n, lv: row.lv, got, unit, hits, refGot, pow, spl, patk });
+                results.push({ n: row.n, lv: row.lv, got, unit, hits, refGot, pow, spl, con, patk, smatk });
             }
         } finally {
             MD.MonsterObjNew[TARGET_MOB_ID][RACE_INDEX] = originalRace;
@@ -231,13 +239,15 @@ describe('SIA氏の実測表と計算機のダメージが一致する', () => {
             results.forEach((res, i) => {
                 const row = table.rows[i];
                 const where = `#${row.n} Lv${row.lv}`;
-                const stat = `Pow ${res.pow} Spl ${res.spl} P.Atk ${res.patk}`;
+                const stat = `Pow ${res.pow} Spl ${res.spl} Con ${res.con} P.Atk ${res.patk} S.Matk ${res.smatk}`;
                 if (row.ref !== undefined && res.refGot !== null && res.refGot !== row.ref) {
                     failures.push(`${where} 基準値: 計算機 ${res.refGot} / 実測 ${row.ref}（${stat}）`);
                 }
                 if (row.pow !== undefined && res.pow !== row.pow) failures.push(`${where} Pow: 計算機 ${res.pow} / 実測 ${row.pow}`);
                 if (row.spl !== undefined && res.spl !== row.spl) failures.push(`${where} Spl: 計算機 ${res.spl} / 実測 ${row.spl}`);
+                if (row.con !== undefined && res.con !== row.con) failures.push(`${where} Con: 計算機 ${res.con} / 実測 ${row.con}`);
                 if (row.patk !== undefined && res.patk !== row.patk) failures.push(`${where} P.Atk: 計算機 ${res.patk} / 実測 ${row.patk}`);
+                if (row.smatk !== undefined && res.smatk !== row.smatk) failures.push(`${where} S.Matk: 計算機 ${res.smatk} / 実測 ${row.smatk}`);
                 const deviation = res.got - row.dmg;
                 if (deviation !== (row.knownDeviation ?? 0)) {
                     const known = row.knownDeviation === undefined ? '' : `（既知の差 ${row.knownDeviation} と不一致）`;
