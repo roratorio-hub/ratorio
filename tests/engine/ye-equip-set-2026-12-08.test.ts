@@ -78,10 +78,11 @@ describe('[YE] 妖精の耳のセット効果', () => {
         expect(setBonus(SP_USABLE_SKILL, [[R.EQUIP_REGION_ID_HEAD_UNDER, '花びら']])).toBe(110);
     });
 
+    // 変動詠唱の倍率は 100 + 値 なので、完全に無くす「-100％」の値は -100（正の値だと +100％で2倍になる）
     it.each(['[YE] セレスティアル(片手)', '[YE] セレスティアル(両手)'])(
-        '%s を付けた武器と共に装備すると、変動詠唱 -100%% と MaxHP +25%%', (enchant) => {
+        '%s を付けた武器と共に装備すると、変動詠唱 -100（％）と MaxHP +25（％）', (enchant) => {
             const bonus = (spid: number) => spOf(spid, [EAR], enchant) - spOf(spid, [EAR]);
-            expect(bonus(SP_VARCAST_DOWN)).toBe(100);
+            expect(bonus(SP_VARCAST_DOWN)).toBe(-100);
             expect(bonus(SP_MAXHP_PER)).toBe(25);
         });
 });

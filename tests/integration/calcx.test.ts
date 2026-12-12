@@ -101,7 +101,7 @@ async function collectPageErrors(
     return errors;
 }
 
-// ─── 到達可能性チェック（staging-vs-prod.test.ts と同型）────────────────────────
+// ─── 到達可能性チェック ──────────────────────────────────────────────────────────
 
 /** url に到達できるか（5xx 未満で応答するか）を確認する。 */
 async function isReachable(browser: Browser, url: string): Promise<boolean> {
@@ -1198,9 +1198,6 @@ describe('URL セーブ/ロード 往復テスト（新形式フィクスチャ�
 // .folding-switch-MIG チェックボックスを全て展開してから全 OBJID_* 要素を収集し、
 // 本番と比較する。折りたたみセクション内の要素（CConfBase 等がクリックで生成する要素）も
 // 含めて検証するため、セーブデータ復元の確認として最も広いカバレッジを持つ。
-//
-// staging-vs-prod.test.ts の「セーブデータ復元比較」に対応するローカル版。
-// staging-vs-prod はネット接続・staging 環境が必要で pnpm test:staging-diff でのみ実行される。
 
 /**
  * url を開いて初回計算完了を待ち、全 OBJID_* スナップショットを取る。context は必ず閉じる。
