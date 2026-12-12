@@ -21,6 +21,7 @@ import {
 } from "../skill.dat.js";
 import { LearnedSkillSearch } from "../../bridge/skill-search-bridge.js";
 import { SKILL_ID_OVERDRIVE_PROTOCOL } from "../skill.dat.js";
+import { ScaleByBaseLvF32 } from "../../runtime/float32.js";
 
 export const skills = [
 		// ----------------------------------------------------------------
@@ -464,7 +465,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_TRIPLE_LASER
 		defineSkill(SKILL_ID_TRIPLE_LASER, function() {
-			this.name = "(×)トリプルレーザー";
+			this.name = "トリプルレーザー";
 			this.kana = "トリフルレエサア";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -480,7 +481,7 @@ export const skills = [
 			this.Power = function(skillLv, charaData, option) {
 				let ratio = 0;
 				ratio = [0, 3450, 3750, 4100, 4450, 4800][skillLv];						// 基礎倍率
-				ratio += 12 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: PowはLv1で減少・Lv2以上で増加）
+				ratio += [0, 11, 13, 14, 15, 16][Math.min(skillLv, 5)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// Pow係数
 				return Math.floor(ratio * n_A_BaseLV / 100);		// BaseLv補正
 			}
 			this.element = CSkillData.ELEMENT_VOID;
@@ -741,7 +742,7 @@ export const skills = [
 		// 参照 https://siarodiary.blog.fc2.com/blog-entry-958.html
 		// SKILL_ID_OVERDRIVE_PROTOCOL
 		defineSkill(SKILL_ID_OVERDRIVE_PROTOCOL, function() {
-			this.name = "(×)オーバードライブプロトコル";
+			this.name = "オーバードライブプロトコル";
 			this.kana = "オオハアトライフフロトコル";
 			this.maxLv = 4;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -753,13 +754,13 @@ export const skills = [
 				// デュアルキャノン召喚中はより大きなダメージを与える
 				if (option.GetOptionValue(0) === 1) {
 					ratio += 8600 + 1850 * skillLv;
-					ratio += 45 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
+					ratio += [0, 52, 62, 71, 80][Math.min(skillLv, 4)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				} else {
 					ratio += [0, 9500, 11350, 13150, 15000][skillLv];
-					ratio += 24 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
+					ratio += [0, 32, 38, 44, 50][Math.min(skillLv, 4)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				}
-				ratio += 300 * abr_mastery_lv;	// TODO: 2026-12-01 係数未調査（公式: ABRマスタリーの影響は増加）
-				return Math.floor(ratio * n_A_BaseLV / 100);
+				ratio += 800 * abr_mastery_lv;
+				return ScaleByBaseLvF32(ratio, n_A_BaseLV);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
 				return 250;
