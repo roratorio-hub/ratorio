@@ -242,6 +242,22 @@ const COEF_CASES: CoefCase[] = [
     ['AT_SAVAGE_LUNGE', 'Pow100', pow, [6200, 6600, 7000, 7400, 7700, 8100, 8500, 8900, 9200, 9600], option(0)],
     ['AT_SAVAGE_LUNGE', '狂気状態・Pow100', pow, [6200, 6600, 7000, 7400, 7700, 8100, 8500, 8900, 9200, 9600], option(1)],
     ['AT_PLUME_PIERCER', 'Con100', spec('MIG_PARAM_ID_CON'), [3600, 3900, 4300, 4600, 5000]],
+    ['AT_FRENZY_FANG', 'Pow100', pow, [4300, 4700, 5100, 5600, 6000], option(0)],
+    ['AT_FRENZY_FANG', '狂気III状態・Pow100', pow, [4300, 4700, 5100, 5600, 6000], option(3)],
+    ['AT_PINION_SHOT', 'Con100', spec('MIG_PARAM_ID_CON'), [5400, 5600, 5800, 6100, 6300, 6500, 6800, 7000, 7300, 7500]],
+    ['AT_QUILL_SPEAR', 'Con100', spec('MIG_PARAM_ID_CON'), [3600, 3700, 3900, 4000, 4200, 4400, 4500, 4700, 4800, 5000]],
+    ['AT_TEMPEST_FLAP', 'Con100', spec('MIG_PARAM_ID_CON'), [7800, 8300, 8700, 9200, 9700, 10100, 10600, 11100, 11500, 12000]],
+    // インペリアルガード
+    ['IG_RADIANT_SPEAR', '通常・Pow100', pow, [1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400, 2500], option(0)],
+    ['IG_RADIANT_SPEAR', 'グランドジャッジメント状態・Pow100', pow, [2600, 2800, 2900, 3100, 3200, 3400, 3500, 3700, 3800, 4000], option(1)],
+    ['IG_RADIANT_SPEAR', '槍＆片手剣修練10', { learned: ['SKILL_ID_YARI_KATATE_KEN_SHUREN', 10] }, ten(4000)],
+    // インクイジター
+    ['IQ_OLEUM_SANCTUM', 'Pow100', pow, [1400, 1500, 1600, 1800, 1900]],
+    ['IQ_EXPOSION_BLASTER', 'Pow100', pow, [1400, 1500, 1600, 1800, 1900]],
+    ['IQ_MASSIVE_F_BLASTER', 'Pow100', pow, [3800, 4000, 4200, 4400, 4700, 4900, 5100, 5300, 5600, 5800]],
+    ['IQ_BROKENHEAVEN', 'Pow100', pow, [2100, 2400, 2700, 3000, 3300]],
+    ['IQ_BLAZING_FLAME_BLAST', 'Pow100', pow, [3400, 3800, 4100, 4500, 4800], option(0)],
+    ['IQ_BLAZING_FLAME_BLAST', '炎火滅魔神弾状態・Pow100', pow, [4300, 4700, 5100, 5600, 6000], option(1)],
 ];
 
 describe('2026-12 スキルリニューアル: 係数', () => {
@@ -313,6 +329,36 @@ describe('2026-12 スキルリニューアル: 実測で確認した BaseLv 補�
         Spec[P.MIG_PARAM_ID_SPL] = 100;
         // Lv2: 8250 + 28 * Spl100 = 11050
         await atBaseLv(230, () => expect(sm.GetPower(idByRef['ABC_FROM_THE_ABYSS'], 2, CHARA, opt(0), [], 0)).toBe(25414));
+    });
+
+    it('フレンジファング: BaseLv260 では単精度で計算するため、倍率12250は整数演算の31850ではなく31849になる', async () => {
+        Spec[P.MIG_PARAM_ID_POW] = 100;
+        // Lv1: 7950 + 43 * Pow100 = 12250
+        await atBaseLv(260, () => expect(sm.GetPower(idByRef['AT_FRENZY_FANG'], 1, CHARA, opt(0), [], 0)).toBe(31849));
+    });
+
+    it('ピニオンショット: BaseLv260 では単精度で計算するため、倍率21450は整数演算の55770ではなく55769になる', async () => {
+        Spec[P.MIG_PARAM_ID_CON] = 100;
+        // Lv1: 16050 + 54 * Con100 = 21450
+        await atBaseLv(260, () => expect(sm.GetPower(idByRef['AT_PINION_SHOT'], 1, CHARA, opt(0), [], 0)).toBe(55769));
+    });
+
+    it('クイールスピア: BaseLv260 では単精度で計算するため、倍率20600は整数演算の53560ではなく53559になる', async () => {
+        Spec[P.MIG_PARAM_ID_CON] = 112;
+        // Lv10: 15000 + 50 * Con112 = 20600
+        await atBaseLv(260, () => expect(sm.GetPower(idByRef['AT_QUILL_SPEAR'], 10, CHARA, opt(0), [], 0)).toBe(53559));
+    });
+
+    it('テンペストフラップ: BaseLv260 では単精度で計算するため、倍率42400は整数演算の110240ではなく110239になる', async () => {
+        Spec[P.MIG_PARAM_ID_CON] = 100;
+        // Lv7: 31800 + 106 * Con100 = 42400
+        await atBaseLv(260, () => expect(sm.GetPower(idByRef['AT_TEMPEST_FLAP'], 7, CHARA, opt(0), [], 0)).toBe(110239));
+    });
+
+    it('烈火気弾: BaseLv230 では BaseLv/100 を先に割るため、倍率13700は整数演算の31510ではなく31509になる', async () => {
+        Spec[P.MIG_PARAM_ID_POW] = 100;
+        // Lv1: 10300 + 34 * Pow100 = 13700
+        await atBaseLv(230, () => expect(sm.GetPower(idByRef['IQ_BLAZING_FLAME_BLAST'], 1, CHARA, opt(0), [], 0)).toBe(31509));
     });
 });
 

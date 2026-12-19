@@ -7721,6 +7721,15 @@ CardIdToSetIdMap[4463] = [3610,];
 	ItemIdToSetIdMap[5955] = [3922,];
 	CardIdToSetIdMap[4730] = [3924,];
 	CardIdToSetIdMap[4731] = [3925,];
+	w_SE[3926] = [-4734,-4733,-1348,];
+	CardIdToSetIdMap[4733] = [3926,];
+	w_SE[3927] = [-4736,-4735,-1348,];
+	CardIdToSetIdMap[4735] = [3927,];
+	w_SE[3928] = [-4738,-4737,-1348,];
+	CardIdToSetIdMap[4737] = [3928,];
+	w_SE[3929] = [-4740,-4739,-1348,];
+	CardIdToSetIdMap[4739] = [3929,];
+	CardIdToSetIdMap[1348] = CardIdToSetIdMap[1348].concat([3926,3927,3928,3929]);
 	// <<< INSERT NEW DATA ABOVE THIS LINE >>>
 
 	// itemset はセーブデータに書き出されないので

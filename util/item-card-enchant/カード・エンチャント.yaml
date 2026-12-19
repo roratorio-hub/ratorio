@@ -1,25 +1,48 @@
 card_list:
-- name: '[YE] セレスティアル(片手)'
-  yomi: ワイイーセレスティアルカタテ
+- name: 潜在解放(シャドウクロスXXII)
+  yomi: センザイカイホウシャドウクロス22
   type: エンチャント
-  capabilities:
-  - name: 全種族への物理ダメージ増加
-    value: 140
-  - name: 全種族への魔法ダメージ増加
-    value: 110
-- name: '[YE] セレスティアル(両手)'
-  yomi: ワイイーセレスティアルリョウテ
+  set_list:
+  - set:
+    entity_list:
+    - card_name: 豪傑
+    capabilities:
+    - name: 再使用待機時間減少
+      skill: フェイタルシャドウクロー
+      value: 1500
+- name: 潜在解放(マイスターXXII)
+  yomi: センザイカイホウマイスター22
   type: エンチャント
-  capabilities:
-  - name: MAXHP増加
-    value: 20
-  - name: 全種族への物理ダメージ増加
-    value: 140
-  - name: 全種族への魔法ダメージ増加
-    value: 110
-- name: '[YE] 一般耐性5'
-  yomi: ワイイーイッパンタイセイ5
+  set_list:
+  - set:
+    entity_list:
+    - card_name: 豪傑
+    capabilities:
+    - name: 再使用待機時間減少
+      skill: オーバードライブプロトコル
+      value: 100
+- name: 潜在解放(ウィンドホークXXVI)
+  yomi: センザイカイホウウィンドホーク26
   type: エンチャント
-  capabilities:
-  - name: 一般耐性
-    value: 5
+  set_list:
+  - set:
+    entity_list:
+    - card_name: 豪傑
+    capabilities:
+    - name: 再使用待機時間減少
+      skill: フラグメントボルト
+      value: 100
+- name: 潜在解放(ハイパーノービスXXVIII)
+  yomi: センザイカイホウハイパーノービス28
+  type: エンチャント
+  set_list:
+  - set:
+    entity_list:
+    - card_name: 豪傑
+    capabilities:
+    - name: 再使用待機時間減少
+      skill: ダブルボウリングバッシュ
+      value: 100
+    - name: 再使用待機時間減少
+      skill: ハイマグナムブレイク
+      value: 200

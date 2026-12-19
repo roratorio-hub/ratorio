@@ -51,7 +51,7 @@ type Table = {
     jobLv: number;
     status: number[];
     pure: number[];
-    weapon: 'rod' | 'knife';
+    weapon: 'rod' | 'knife' | 'pike';
     customPlus?: number;
     fit?: { basic: number[]; spec: number[] };
     atkPlus?: number;
@@ -155,7 +155,10 @@ async function measureTable(page: Page, table: Table): Promise<RowResult[]> {
             const [str, agi, vit, int, dex, luk] = t.status;
             Object.assign(m.status, { baseLv: t.baseLv, jobLv: t.jobLv, str, agi, vit, int, dex, luk });
             t.pure.forEach((v, i) => { m.pureStatus[6 + i] = v; });
-            if (t.weapon === 'rod') { m.equip[0] = 85; m.weapon.type = 9; } else { m.equip[0] = 1; m.weapon.type = 1; }
+            // 未精錬のロッド / ナイフ / パイク
+            const [itemId, kind] = { rod: [85, 9], knife: [1, 1], pike: [50, 4] }[t.weapon];
+            m.equip[0] = itemId;
+            m.weapon.type = kind;
             m.weapon.atkPlus = 0;
             for (const k of KEYS) m.confCustomStatus[CS[`CONF_ID_${k}_PLUS`]] = t.customPlus ?? 0;
             m.confSanzi[C3.CONF_ID_EXPIATIO] = 5;

@@ -548,7 +548,7 @@ export const skills = [
 		/** レイディアントスピア */
 		// SKILL_ID_RADIANT_SPEAR
 		defineSkill(SKILL_ID_RADIANT_SPEAR, function() {
-			this.name = "(×)レイディアントスピア";
+			this.name = "レイディアントスピア";
 			this.kana = "レイディアントスピア";
 			this.maxLv = 10;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -566,12 +566,12 @@ export const skills = [
 				const yari_katate_shuren_lv = Math.max(UsedSkillSearch(SKILL_ID_YARI_KATATE_KEN_SHUREN), LearnedSkillSearch(SKILL_ID_YARI_KATATE_KEN_SHUREN));
 				if (state_grand_judgement) {
 					ratio += [0, 5250, 5550, 5850, 6150, 6450, 6750, 7100, 7400, 7700, 8000][skillLv];
-					ratio += 32 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: グランドジャッジメント状態のPowはLv4以下で減少・Lv6以上で増加）
+					ratio += [0, 26, 28, 29, 31, 32, 34, 35, 37, 38, 40][Math.min(skillLv, 10)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				} else {
 					ratio += [0, 4750, 5050, 5350, 5650, 5950, 6300, 6600, 6900, 7200, 7500][skillLv];
-					ratio += 26 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: 非グランドジャッジメント状態のPowは減少）
+					ratio += [0, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25][Math.min(skillLv, 10)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				}
-				ratio += 390 * yari_katate_shuren_lv; // TODO: 2026-12-01 係数未調査（公式: 槍＆片手剣修練の影響は増加）
+				ratio += 400 * yari_katate_shuren_lv;
 				return Math.floor(ratio * n_A_BaseLV / 100);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
