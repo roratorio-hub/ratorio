@@ -822,11 +822,7 @@ export function GetPAtk() {
 	value += g_objCharaConfCustomSpecStatus.GetConf(CCharaConfCustomSpecStatus.CONF_ID_P_ATK_PLUS)
 	// 「インペリアルガード」スキル「アタックスタンス」による効果
 	if ((sklLv = UsedSkillSearch(SKILL_ID_ATTACK_STANCE)) > 0) {
-
-		// 盾装備時限定
-		if (n_A_Equip[EQUIP_REGION_ID_SHIELD] != ITEM_ID_NOEQUIP_SHIELD) {
-			value += [0, 1, 3, 5, 10, 15][sklLv];
-		}
+		value += [0, 1, 3, 5, 10, 15][sklLv];
 	}
 	// 「アビスチェイサー」スキル「アビススレイヤー」による効果
 	if ((sklLv = UsedSkillSearch(SKILL_ID_ABYSS_SLAYER)) > 0) {
@@ -949,11 +945,7 @@ export function GetSMatk() {
 
 	// 「インペリアルガード」スキル「アタックスタンス」による効果
 	if ((sklLv = UsedSkillSearch(SKILL_ID_ATTACK_STANCE)) > 0) {
-
-		// 盾装備時限定
-		if (n_A_Equip[EQUIP_REGION_ID_SHIELD] != ITEM_ID_NOEQUIP_SHIELD) {
-			value += [0, 1, 3, 5, 10, 15][sklLv];
-		}
+		value += [0, 1, 3, 5, 10, 15][sklLv];
 	}
 
 	// 「アビスチェイサー」スキル「アビススレイヤー」による効果
