@@ -10,18 +10,20 @@ import { CSkillData } from '@engine/skill/CSkillData.js';
 import * as AS from '@engine/skill/calcautospell.js';
 import { setN_Skill1SW } from '@engine/ui/BuffJobSpecificSelf.js';
 import { CONST_DATA_KIND_JOB } from '@engine/const/EnumConstDataKind.js';
-import { ApplySpecModify } from '@engine/chara/hmjob.js';
+import { ApplySpecModify, GetPAtk, GetSMatk } from '@engine/chara/hmjob.js';
 import {
     ITEM_SP_CRITICAL_DAMAGE_UP, ITEM_SP_HIT_PLUS, ITEM_SP_DAMAGE_UP_EXCLUDING_CRITICAL,
     ITEM_SP_LONGRANGE_DAMAGE_UP, ITEM_SP_SHORTRANGE_DAMAGE_UP,
 } from '@engine/const/EnumItemSpId.js';
-import { MIG_JOB_ID_ELEMENTAL_MASTER, MIG_JOB_ID_SHADOW_CROSS, MIG_JOB_ID_SHINKIROU, MIG_JOB_ID_SHIRANUI, MIG_JOB_ID_SPIRIT_HANDLER } from '@engine/data/mig.job.dat.js';
+import { MIG_JOB_ID_ELEMENTAL_MASTER, MIG_JOB_ID_IMPERIAL_GUARD, MIG_JOB_ID_SHADOW_CROSS, MIG_JOB_ID_SHINKIROU, MIG_JOB_ID_SHIRANUI, MIG_JOB_ID_SPIRIT_HANDLER } from '@engine/data/mig.job.dat.js';
 import { CCharaConfIchizi } from '@engine/chara/CCharaConfIchizi.js';
 import { CCharaConfNizi } from '@engine/chara/CCharaConfNizi.js';
 import { CCharaConfSanzi } from '@engine/chara/CCharaConfSanzi.js';
 import { CCharaConfYozi } from '@engine/chara/CCharaConfYozi.js';
 import { CCharaConfDebuff } from '@engine/chara/CCharaConfDebuff.js';
 import * as S from '@engine/skill/skill.dat.js';
+import { ITEM_ID_NOEQUIP_SHIELD } from '@engine/equip/item.dat.js';
+import { EQUIP_REGION_ID_SHIELD } from '@engine/const/EnumEquipRegionId.js';
 
 // 自己支援スキル（ベナムイグニッション・影満ち）が計算の中間値（HIT・特性値）へ与える効果を固定する。
 // 職固有自己支援欄の Lv は model.passiveSkill[配列上の位置] で渡す。
@@ -100,6 +102,24 @@ describe('ベナムイグニッション（シャドウクロス）', () => {
         for (let lv = 1; lv <= 5; lv++) {
             expect(run(J, id(), lv).sp(ITEM_SP_DAMAGE_UP_EXCLUDING_CRITICAL) - base, `Lv${lv}`).toBe(10 * lv);
         }
+    });
+});
+
+describe('アタックスタンス（インペリアルガード）', () => {
+    const J = MIG_JOB_ID_IMPERIAL_GUARD;
+    const patkSmatk = (lv: number): number[] => {
+        const model = buildModel(J, S.SKILL_ID_ATTACK_STANCE, lv);
+        model.equip[EQUIP_REGION_ID_SHIELD] = ITEM_ID_NOEQUIP_SHIELD;
+        calcCoreFromModel(model);
+        return [GetPAtk() as number, GetSMatk() as number];
+    };
+
+    // 公式の効果詳細と実測（siarodiary blog-entry-1008: 盾なしで P.Atk 38 / S.Matk 11）に合わせる
+    it('盾を装備していなくても P.Atk と S.Matk が増える', () => {
+        const [basePatk, baseSmatk] = patkSmatk(0);
+        [1, 3, 5, 10, 15].forEach((plus, i) => {
+            expect(patkSmatk(i + 1), `Lv${i + 1}`).toEqual([basePatk + plus, baseSmatk + plus]);
+        });
     });
 });
 

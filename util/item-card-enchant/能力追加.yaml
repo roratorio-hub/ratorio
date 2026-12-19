@@ -1,21 +1,13 @@
 patch_list:
-  - card_name: 天地崩壊
-    set_with: [{card_name: タナトスの記憶(後悔)}]
+  - card_name: 潜在解放(マイスターIV)
+    set_with: [{card_name: 豪傑}]
     capabilities:
-      - {name: 無属性耐性, value: 35, replace: true}
-  - card_name: 天地崩壊
-    set_with: [{card_name: タナトスの記憶(憤怒)}]
+      - {name: 再使用待機時間減少, skills: ["スパークブラスター", "トリプルレーザー", "エナジーキャノネード", "攻撃装置有効化", "オーバードライブプロトコル"], value: 100}
+  - card_name: 潜在解放(マイスターIX)
+    set_with: [{card_name: 豪傑}]
     capabilities:
-      - {name: 無属性耐性, value: 35, replace: true}
-  - card_name: 法王のカード
-    set_with: [{card_name: アルカナ}]
-    desc: 一部の回復アイテムによるHP回復量 + 10%
-  - card_name: Sユンケア
-    set_with: [{card_name: 知識の探求者}]
-    desc: 一部の回復アイテムによるHP回復量 + 15%
-  - card_name: 悠遠なる天上の都
-    set_with: [{item_name: サタンフォックステイル}]
-    desc: 攻撃命中時、SP + 5
-  - card_name: 天地崩壊
-    set_with: [{card_name: 傲慢なタナトスの憤怒}]
-    desc: 物理攻撃命中時、一定確率で10秒間、完全回避 + 95
+      - {name: 再使用待機時間減少, skills: ["トリプルレーザー", "エナジーキャノネード", "オーバードライブプロトコル"], value: 100}
+  - card_name: 潜在解放(マイスターXIV)
+    set_with: [{card_name: 豪傑}]
+    capabilities:
+      - {name: 再使用待機時間減少, skills: ["スパークブラスター", "攻撃装置有効化", "オーバードライブプロトコル"], value: 100}
