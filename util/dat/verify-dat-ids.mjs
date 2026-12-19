@@ -15,14 +15,15 @@
  *   4. 重複           ベースに無かった重複IDが増えていないか
  *   5. 追加の報告     新しく増えた定数と行
  *
- * 追記行の検証2は、行の先頭の値が ID である表（「export const Name = [」で本体を持つ表）だけが対象。
- * `zokusei[1] = [0, ...]` のように、先頭の値が ID でない追記だけの表は対象外にする。
- *
  * 「ID付き表」= ベース時点で、行の先頭の値がその行の位置（配列リテラルの何番目か）に一致していた表、
- * または追記行 `Name[N] = [N, ...]` がすべて整合していた表。w_SE のように先頭の値が ID でない表は、
- * 自動的に検証3・4の対象外になる（セット定義は編集で先頭の値が変わるのが正常）。
+ * または追記行 `Name[N] = [N, ...]` がすべて整合していた表。検証2〜4はこの表が対象。
+ * `zokusei[1] = [0, ...]` や w_SE のように先頭の値が ID でない表は対象外になる
+ * （セット定義は編集で先頭の値が変わるのが正常）。ただし w_SE は添字がセットIDなので、
+ * 添字の重複（後の定義が前を消す）は検証4で見る。
  *
  * 定数の改名（値が同じで名前だけ変わった）は失敗にせず、報告にとどめる。
+ *
+ * 検出できないもの: 途中に行を挿入して後続の番号を振り直した場合（IDの集合は末尾が増えるだけになる）。
  *
  * 実行: node util/dat/verify-dat-ids.mjs [--base <ref>]
  *   --base 省略時は dev（解決できなければ HEAD）と比較する。
@@ -33,11 +34,15 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseDat } from './parse-dat.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ENGINE_REL = 'engine';
 const ENGINE_DIR = join(REPO, ENGINE_REL);
 const EXTRA_FILES = ['runtime/common.js'];
+
+/** 添字が ID だが、行の先頭の値は ID でない表。 */
+const INDEX_KEYED_TABLES = new Set(['w_SE']);
 
 // ---- git ヘルパ ----
 
@@ -60,60 +65,6 @@ function resolves(ref) {
     try { git(['rev-parse', '--verify', '--quiet', ref]); return true; } catch { return false; }
 }
 
-// ---- パーサ ----
-
-const RE_CONST = /^export const\s+([A-Za-z_$][\w$]*)\s*=\s*(-?\d+)\s*;/;
-const RE_TABLE_OPEN = /^export const\s+([A-Za-z_$][\w$]*)\s*=\s*\[\s*$/;
-const RE_TABLE_CLOSE = /^\]\s*;?\s*$/;
-const RE_ROW = /^\s*\[\s*(-?\d+)\s*,/;
-const RE_HOLE = /^\s*,\s*(?:\/\/.*)?$/;
-const RE_ASSIGN = /^\s*([A-Za-z_$][\w$]*)\[(\d+)\]\s*=\s*\[\s*(-?\d+)\s*,/;
-
-/**
- * dat ファイルを読み、定数・表ごとの行ID・追記行の不整合を集める。
- * 表の本体は「export const Name = [」から「];」までで、1行に1行（レコード）を書く形式を前提にする。
- */
-function parseDat(src) {
-    const consts = new Map();
-    const tables = new Map(); // name → { ids: number[], positional: boolean, literal: boolean, mismatch: string[] }
-    let current = null;
-    let position = 0;
-
-    const table = (name) => {
-        if (!tables.has(name)) tables.set(name, { ids: [], positional: true, literal: false, mismatch: [], assigns: 0 });
-        return tables.get(name);
-    };
-
-    for (const line of src.split('\n')) {
-        if (current) {
-            if (RE_TABLE_CLOSE.test(line)) { current = null; continue; }
-            if (RE_HOLE.test(line)) { current.positional = false; position++; continue; }
-            const r = RE_ROW.exec(line);
-            if (r) {
-                const id = Number(r[1]);
-                current.literal = true;
-                current.ids.push(id);
-                if (id !== position) current.positional = false;
-                position++;
-            }
-            continue;
-        }
-        const open = RE_TABLE_OPEN.exec(line);
-        if (open) { current = table(open[1]); position = 0; continue; }
-        const c = RE_CONST.exec(line);
-        if (c) { consts.set(c[1], c[2]); continue; }
-        const a = RE_ASSIGN.exec(line);
-        if (a) {
-            const [, name, idx, id] = a;
-            const t = table(name);
-            t.assigns++;
-            if (idx !== id) t.mismatch.push(`${name}[${idx}] の先頭の値が ${id}`);
-            t.ids.push(Number(id));
-        }
-    }
-    return { consts, tables };
-}
-
 /** 先頭の値が ID として使われている表か（位置と一致、または追記行がすべて整合）。 */
 function isIdTable(t) {
     if (t.ids.length === 0) return false;
@@ -125,6 +76,12 @@ function duplicates(ids) {
     const dup = new Set();
     for (const id of ids) (seen.has(id) ? dup : seen).add(id);
     return dup;
+}
+
+/** ベースには無かった重複。 */
+function addedDuplicates(oldIds, curIds) {
+    const oldDup = duplicates(oldIds);
+    return [...duplicates(curIds)].filter((id) => !oldDup.has(id));
 }
 
 // ---- ベース断面の決定 ----
@@ -144,7 +101,7 @@ const files = [
     ...EXTRA_FILES,
 ].map((f) => f.split('\\').join('/')).sort();
 
-const fail = { changed: [], removed: [], assign: [], idRemoved: [], idMoved: [], dup: [] };
+const fail = { unread: [], changed: [], removed: [], assign: [], idRemoved: [], idMoved: [], dup: [] };
 const info = { added: [], renamed: [], newRows: 0, newFiles: [] };
 let nConsts = 0;
 let nRows = 0;
@@ -155,9 +112,7 @@ for (const f of files) {
     const cur = parseDat(readFileSync(join(ENGINE_DIR, f), 'utf8'));
     nConsts += cur.consts.size;
     for (const t of cur.tables.values()) nRows += t.ids.length;
-    for (const t of cur.tables.values()) {
-        if (t.literal) for (const m of t.mismatch) fail.assign.push(`${f}: ${m}`);
-    }
+    for (const m of cur.unread) fail.unread.push(`${f}: ${m}`);
 
     const baseSrc = gitShow(base, rel);
     if (baseSrc === null) { info.newFiles.push(f); continue; }
@@ -178,20 +133,24 @@ for (const f of files) {
         if (!old.consts.has(name) && !renamedTo.has(name)) info.added.push(`${f}: ${name} = ${value}`);
     }
 
-    // 検証3・4: 行ID
+    // 検証2〜4: 行ID
     for (const [name, oldTable] of old.tables) {
         const curTable = cur.tables.get(name);
         const oldIds = new Set(oldTable.ids);
+        if (INDEX_KEYED_TABLES.has(name) && curTable) {
+            const newDupKeys = addedDuplicates(oldTable.keys, curTable.keys);
+            if (newDupKeys.length) fail.dup.push(`${f}: ${name} に重複した添字 ${newDupKeys.slice(0, 8).join(', ')}`);
+        }
         if (!isIdTable(oldTable)) continue;
         if (!curTable) { fail.idRemoved.push(`${f}: 表 ${name} が消えた`); continue; }
+        for (const m of curTable.mismatch) fail.assign.push(`${f}: ${m}`);
         const curIds = new Set(curTable.ids);
         const gone = [...oldIds].filter((id) => !curIds.has(id));
         if (gone.length) fail.idRemoved.push(`${f}: ${name} の行ID ${gone.slice(0, 8).join(', ')}${gone.length > 8 ? ` ほか${gone.length - 8}件` : ''} が消えた`);
         if (oldTable.literal && oldTable.positional && !curTable.positional) {
             fail.idMoved.push(`${f}: ${name} は行の先頭の値と位置が一致する表だったが、ずれた（途中への挿入・削除・欠番の追加）`);
         }
-        const oldDup = duplicates(oldTable.ids);
-        const newDup = [...duplicates(curTable.ids)].filter((id) => !oldDup.has(id));
+        const newDup = addedDuplicates(oldTable.ids, curTable.ids);
         if (newDup.length) fail.dup.push(`${f}: ${name} に重複した行ID ${newDup.slice(0, 8).join(', ')}`);
         info.newRows += [...curIds].filter((id) => !oldIds.has(id)).length;
         nIdTables++;
@@ -212,6 +171,7 @@ function report(label, list, limit = 40) {
 
 let ng = false;
 for (const [label, list] of [
+    ['✗ 読み取れない表（行を検査できていない。dat の書き方かこのツールを直す）', fail.unread],
     ['✗ 値が変わった定数（既存データの解釈が壊れる恐れ・要修正）', fail.changed],
     ['✗ 消えた定数（要修正）', fail.removed],
     ['✗ `Name[N] = [M, ...]` の N と先頭の値が食い違う行（要修正）', fail.assign],
