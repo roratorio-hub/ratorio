@@ -138,6 +138,15 @@ export class ItemPackageDat {
                 5909,
             ],
         },
+        {
+            name: "ラグ缶2027 January",
+            itemIds: [
+                5961,
+                5962,
+                5963,
+                5964,
+            ],
+        },
     ];
 }
 
