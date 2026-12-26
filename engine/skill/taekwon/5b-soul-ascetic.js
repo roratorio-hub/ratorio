@@ -213,7 +213,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_REIDO_FU
 		defineSkill(SKILL_ID_REIDO_FU, function() {
-			this.name = "霊道符";
+			this.name = "(×)霊道符";
 			this.kana = "レイトウフ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;
@@ -251,7 +251,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_SHIRYO_ZYOKA
 		defineSkill(SKILL_ID_SHIRYO_ZYOKA, function() {
-			this.name = "死霊浄化";
+			this.name = "(×)死霊浄化";
 			this.kana = "シリヨウシヨウカ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;
@@ -296,7 +296,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_SEIRYU_FU
 		defineSkill(SKILL_ID_SEIRYU_FU, function() {
-			this.name = "青龍符";
+			this.name = "(×)青龍符";
 			this.kana = "セイリユウフ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;
@@ -342,7 +342,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_BYAKKO_FU
 		defineSkill(SKILL_ID_BYAKKO_FU, function() {
-			this.name = "白虎符";
+			this.name = "(×)白虎符";
 			this.kana = "ヒヤツコフ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;
@@ -391,7 +391,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_SUZAKU_FU
 		defineSkill(SKILL_ID_SUZAKU_FU, function() {
-			this.name = "朱雀符";
+			this.name = "(×)朱雀符";
 			this.kana = "スサクフ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;
@@ -440,7 +440,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_GENBU_FU
 		defineSkill(SKILL_ID_GENBU_FU, function() {
-			this.name = "玄武符";
+			this.name = "(×)玄武符";
 			this.kana = "ケンフフ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;
@@ -489,7 +489,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_SHIHOZIN_FU
 		defineSkill(SKILL_ID_SHIHOZIN_FU, function() {
-			this.name = "四方神符";
+			this.name = "(×)四方神符";
 			this.kana = "シホウシンフ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;

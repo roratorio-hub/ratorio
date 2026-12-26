@@ -59,7 +59,7 @@ export const skills = [
 		// SKILL_ID_JUPITER_THUNDER_STORM
 		defineSkill(SKILL_ID_JUPITER_THUNDER_STORM, function() {
 
-			this.name = "ユピテルサンダーストーム";
+			this.name = "(×)ユピテルサンダーストーム";
 			this.kana = "ユヒテルサンタアストオム";
 			this.maxLv = 10;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;
@@ -101,7 +101,7 @@ export const skills = [
 		// SKILL_ID_HELLS_DRIVE
 		defineSkill(SKILL_ID_HELLS_DRIVE, function() {
 
-			this.name = "ヘルズドライブ";
+			this.name = "(×)ヘルズドライブ";
 			this.kana = "ヘルストライフ";
 			this.maxLv = 10;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;
@@ -144,7 +144,7 @@ export const skills = [
 		// SKILL_ID_NAPALM_VULKAN_STRIKE
 		defineSkill(SKILL_ID_NAPALM_VULKAN_STRIKE, function() {
 
-			this.name = "ナパームバルカンストライク";
+			this.name = "(×)ナパームバルカンストライク";
 			this.kana = "ナハアムハルカンストライク";
 			this.maxLv = 10;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;
