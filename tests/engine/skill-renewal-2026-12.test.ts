@@ -251,6 +251,25 @@ const COEF_CASES: CoefCase[] = [
     ['IG_RADIANT_SPEAR', '通常・Pow100', pow, [1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400, 2500], option(0)],
     ['IG_RADIANT_SPEAR', 'グランドジャッジメント状態・Pow100', pow, [2600, 2800, 2900, 3100, 3200, 3400, 3500, 3700, 3800, 4000], option(1)],
     ['IG_RADIANT_SPEAR', '槍＆片手剣修練10', { learned: ['SKILL_ID_YARI_KATATE_KEN_SHUREN', 10] }, ten(4000)],
+    // ドラゴンナイト（SIA氏の実測 https://siarodiary.blog.fc2.com/blog-entry-1014.html 、1018〜1022）
+    ['DK_SERVANT_W_PHANTOM', 'Pow100', pow, [1300, 1400, 1500, 1700, 1800]],
+    ['DK_SERVANT_W_DEMOL', 'Pow100', pow, [1300, 1400, 1500, 1700, 1800]],
+    ['DK_HACKANDSLASHER', 'Pow100', pow, [1300, 1500, 1600, 1700, 1800, 1900, 2000, 2200, 2300, 2400]],
+    ['DK_STORMSLASH', 'Pow100', pow, five(900)],
+    ['DK_DRAGONIC_BREATH', 'Pow100', pow, ten(4400)],
+    ['DK_DRAGONIC_BREATH', 'ドラゴニックオーラ状態・Pow100', pow, ten(5500), used('SKILL_ID_DRAGONIC_AURA_STATE', 2)],
+    ['DK_DRAGONIC_PIERCE', 'Pow100', pow, [5100, 5700, 6200, 6700, 7200], option(0)],
+    ['DK_DRAGONIC_PIERCE', 'ドラゴニックオーラ状態・Pow100', pow, [6400, 7100, 7700, 8400, 9000], option(1)],
+    // カーディナル（SIA氏の実測 blog-entry-1015〜1017。もなこ氏の調査とも一致）
+    ['CD_EFFLIGO', 'Pow100', pow, [4400, 4800, 5200, 5500, 5900, 6200, 6600, 7000, 7300, 7700]],
+    ['CD_EFFLIGO', '鈍器＆本修練10', { learned: ['SKILL_ID_DONKI_HON_SHUREN', 10] }, ten(7700)],
+    ['CD_PETITIO', 'Pow100', pow, ten(2600)],
+    ['CD_PETITIO', '鈍器＆本修練10', { learned: ['SKILL_ID_DONKI_HON_SHUREN', 10] }, range(10, (lv) => 260 * lv)],
+    ['CD_PUNITIO', 'Pow100', pow, [2500, 2800, 3100, 3500, 3800]],
+    ['CD_PUNITIO', '鈍器＆本修練10', { learned: ['SKILL_ID_DONKI_HON_SHUREN', 10] }, five(3800)],
+    // バイオロ（もなこ氏の調査）
+    ['BO_MAYHEMIC_THORNS', 'Pow100', pow, [2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000, 3100, 3200]],
+    ['BO_MAYHEMIC_THORNS', 'リサーチレポート状態・Pow100', pow, [2900, 3000, 3100, 3200, 3400, 3500, 3600, 3700, 3900, 4000], research],
     // インクイジター
     ['IQ_OLEUM_SANCTUM', 'Pow100', pow, [1400, 1500, 1600, 1800, 1900]],
     ['IQ_EXPOSION_BLASTER', 'Pow100', pow, [1400, 1500, 1600, 1800, 1900]],

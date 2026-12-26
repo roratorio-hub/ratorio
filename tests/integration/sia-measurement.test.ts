@@ -51,7 +51,7 @@ type Table = {
     jobLv: number;
     status: number[];
     pure: number[];
-    weapon: 'rod' | 'knife' | 'pike';
+    weapon: 'rod' | 'knife' | 'pike' | 'mace' | 'katana' | 'gisarme';
     customPlus?: number;
     fit?: { basic: number[]; spec: number[] };
     atkPlus?: number;
@@ -59,7 +59,8 @@ type Table = {
     mob?: number;
     skill?: string | number;
     refSkill: string;
-    round5?: boolean;
+    /** 画面が合計値を分割表示するスキルの分割数。合計は「分割1回分×分割数」に切り捨てる。 */
+    split?: number;
     hits: number | 'calc';
     rows: Row[];
 };
@@ -155,8 +156,10 @@ async function measureTable(page: Page, table: Table): Promise<RowResult[]> {
             const [str, agi, vit, int, dex, luk] = t.status;
             Object.assign(m.status, { baseLv: t.baseLv, jobLv: t.jobLv, str, agi, vit, int, dex, luk });
             t.pure.forEach((v, i) => { m.pureStatus[6 + i] = v; });
-            // 未精錬のロッド / ナイフ / パイク
-            const [itemId, kind] = { rod: [85, 9], knife: [1, 1], pike: [50, 4] }[t.weapon];
+            // 未精錬の武器 [アイテムID, 武器種]
+            const [itemId, kind] = {
+                rod: [85, 9], knife: [1, 1], pike: [50, 4], mace: [72, 8], katana: [37, 3], gisarme: [53, 5],
+            }[t.weapon];
             m.equip[0] = itemId;
             m.weapon.type = kind;
             m.weapon.atkPlus = 0;
@@ -219,7 +222,7 @@ async function measureTable(page: Page, table: Table): Promise<RowResult[]> {
                 const r = calcAttack(m, skillId(row.skill ?? t.skill!), row.lv, row.option ?? []);
                 const unit = unitOf(r);
                 const hits = t.hits === 'calc' ? (r.activeResultArray?.[0]?.hitCountArray?.[0]?.[0] ?? 1) : t.hits;
-                const got = t.round5 ? Math.floor(unit / 5) * 5 : unit * hits;
+                const got = t.split ? Math.floor(unit / t.split) * t.split : unit * hits;
                 results.push({ n: row.n, lv: row.lv, got, unit, hits, refGot, pow, spl, con, patk, smatk });
             }
         } finally {
