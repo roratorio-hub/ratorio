@@ -2486,7 +2486,7 @@ export const SkillObjNew = [
 		[1002,5,"(×)サーヴァントウェポン","DK_SERVANTWEAPON"],	// 公式サイトでは「サーヴァントウェポンアタック」と表記
 		[1003,5,"サーヴァントウェポン：サイン","DK_SERVANT_W_SIGN"],
 		[1004,5,"サーヴァントウェポン：ファントム","DK_SERVANT_W_PHANTOM"],
-		[1005,5,"(×)サーヴァントウェポン：デモリッション","DK_SERVANT_W_DEMOL"],
+		[1005,5,"サーヴァントウェポン：デモリッション","DK_SERVANT_W_DEMOL"],
 		[1006,10,"チャージングピアース","DK_CHARGINGPIERCE"],
 		[1007,10,"ツーハンドディフェンディング","DK_TWOHANDDEF"],
 		[1008,10,"ハックアンドスラッシャー","DK_HACKANDSLASHER"],

@@ -251,8 +251,9 @@ const COEF_CASES: CoefCase[] = [
     ['IG_RADIANT_SPEAR', '通常・Pow100', pow, [1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400, 2500], option(0)],
     ['IG_RADIANT_SPEAR', 'グランドジャッジメント状態・Pow100', pow, [2600, 2800, 2900, 3100, 3200, 3400, 3500, 3700, 3800, 4000], option(1)],
     ['IG_RADIANT_SPEAR', '槍＆片手剣修練10', { learned: ['SKILL_ID_YARI_KATATE_KEN_SHUREN', 10] }, ten(4000)],
-    // ドラゴンナイト（SIA氏の実測 https://siarodiary.blog.fc2.com/blog-entry-1014.html 、1018〜1021）
+    // ドラゴンナイト（SIA氏の実測 https://siarodiary.blog.fc2.com/blog-entry-1014.html 、1018〜1022）
     ['DK_SERVANT_W_PHANTOM', 'Pow100', pow, [1300, 1400, 1500, 1700, 1800]],
+    ['DK_SERVANT_W_DEMOL', 'Pow100', pow, [1300, 1400, 1500, 1700, 1800]],
     ['DK_HACKANDSLASHER', 'Pow100', pow, [1300, 1500, 1600, 1700, 1800, 1900, 2000, 2200, 2300, 2400]],
     ['DK_STORMSLASH', 'Pow100', pow, five(900)],
     ['DK_DRAGONIC_BREATH', 'Pow100', pow, ten(4400)],

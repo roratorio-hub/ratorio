@@ -202,10 +202,10 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// サーヴァントウェポン：デモリッション
 		// ----------------------------------------------------------------
-		// 参照 https://siarodiary.blog.fc2.com/blog-entry-976.html
+		// 参照 https://siarodiary.blog.fc2.com/blog-entry-1022.html
 		// SKILL_ID_SERVANT_WEAPON_DEMOLISION
 		defineSkill(SKILL_ID_SERVANT_WEAPON_DEMOLISION, function() {
-			this.name = "(×)サーヴァントウェポン：デモリッション";
+			this.name = "サーヴァントウェポン：デモリッション";
 			this.kana = "サアウアントウエホンテモリツシヨン";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -219,7 +219,7 @@ export const skills = [
 			this.Power = function(skillLv, charaData) {       // スキル倍率
 				let ratio = 0;
 				ratio += [0, 3850, 4250, 4650, 5000, 5400][skillLv];
-				ratio += 16 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: PowはLv3以下で減少・Lv4以上で増加）
+				ratio += [0, 13, 14, 15, 17, 18][skillLv] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				ratio = Math.floor(ratio * n_A_BaseLV / 100);
 				return ratio;
 			}

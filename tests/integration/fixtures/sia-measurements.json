@@ -1295,6 +1295,31 @@
       {"n": 18, "lv": 3, "dmg": 901820, "ref": 1227, "pow": 118, "patk": 42, "option": [1], "plus12": [6, 10, 11], "passive": {"SKILL_ID_YARI_SHUREN": 5}},
       {"n": 19, "lv": 4, "dmg": 978078, "ref": 1227, "pow": 118, "patk": 42, "option": [1], "plus12": [6, 10, 11], "passive": {"SKILL_ID_YARI_SHUREN": 5}},
       {"n": 20, "lv": 5, "dmg": 1052434, "ref": 1227, "pow": 118, "patk": 42, "option": [1], "plus12": [6, 10, 11], "passive": {"SKILL_ID_YARI_SHUREN": 5}}
-     ]}
+     ]},
+    {
+      "id": "1022",
+      "source": "https://siarodiary.blog.fc2.com/blog-entry-1022.html",
+      "job": "ドラゴンナイト",
+      "baseLv": 275,
+      "jobLv": 60,
+      "status": [100, 1, 100, 100, 100, 1],
+      "pure": [90, 0, 0, 0, 0, 0],
+      "weapon": "knife",
+      "skill": "SKILL_ID_SERVANT_WEAPON_DEMOLISION",
+      "refSkill": "normal",
+      "hits": 1,
+      "rows": [
+      {"n": 1, "lv": 1, "dmg": 150258, "ref": 1061, "pow": 100, "patk": 34, "option": [1], "passive": {"SKILL_ID_KEN_SHUREN": 2}},
+      {"n": 2, "lv": 2, "dmg": 164847, "ref": 1061, "pow": 100, "patk": 34, "option": [1], "passive": {"SKILL_ID_KEN_SHUREN": 2}},
+      {"n": 3, "lv": 3, "dmg": 179436, "ref": 1061, "pow": 100, "patk": 34, "option": [1], "passive": {"SKILL_ID_KEN_SHUREN": 2}},
+      {"n": 4, "lv": 4, "dmg": 195489, "ref": 1061, "pow": 100, "patk": 34, "option": [1], "passive": {"SKILL_ID_KEN_SHUREN": 2}},
+      {"n": 5, "lv": 5, "dmg": 210078, "ref": 1061, "pow": 100, "patk": 34, "option": [1], "passive": {"SKILL_ID_KEN_SHUREN": 2}},
+      {"n": 6, "lv": 1, "dmg": 173924, "ref": 1192, "pow": 112, "patk": 40, "option": [1], "passive": {"SKILL_ID_KEN_SHUREN": 2}, "plus12": [6, 10, 11]},
+      {"n": 7, "lv": 2, "dmg": 190708, "ref": 1192, "pow": 112, "patk": 40, "option": [1], "passive": {"SKILL_ID_KEN_SHUREN": 2}, "plus12": [6, 10, 11]},
+      {"n": 8, "lv": 3, "dmg": 207491, "ref": 1192, "pow": 112, "patk": 40, "option": [1], "passive": {"SKILL_ID_KEN_SHUREN": 2}, "plus12": [6, 10, 11]},
+      {"n": 9, "lv": 4, "dmg": 226313, "ref": 1192, "pow": 112, "patk": 40, "option": [1], "passive": {"SKILL_ID_KEN_SHUREN": 2}, "plus12": [6, 10, 11]},
+      {"n": 10, "lv": 5, "dmg": 243096, "ref": 1192, "pow": 112, "patk": 40, "option": [1], "passive": {"SKILL_ID_KEN_SHUREN": 2}, "plus12": [6, 10, 11]}
+      ]
+    }
   ]
 }
