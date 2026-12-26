@@ -563,7 +563,7 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_MEYHEMIC_THORNS
 		defineSkill(SKILL_ID_MEYHEMIC_THORNS, function() {
-			this.name = "(×)メイヘミックソーンズ";
+			this.name = "メイヘミックソーンズ";
 			this.kana = "メイヘミツクソオンス";
 			this.maxLv = 10;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -576,12 +576,12 @@ export const skills = [
 					// レポートあり
 					ratio = [0, 8550, 8950, 9350, 9700, 10100, 10500, 10850, 11250, 11600, 12000][skillLv];
 					// 特性ステータス補正
-					ratio += 24 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
+					ratio += [0, 29, 30, 31, 32, 34, 35, 36, 37, 39, 40][skillLv] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				} else {
 					// レポートなし
 					ratio = [0, 6850, 7150, 7450, 7750, 8100, 8400, 8700, 9000, 9300, 9600][skillLv];
 					// 特性ステータス補正
-					ratio += 19 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
+					ratio += [0, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32][skillLv] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				}
 				// BaseLv補正
 				return Math.floor(ratio * n_A_BaseLV / 100);

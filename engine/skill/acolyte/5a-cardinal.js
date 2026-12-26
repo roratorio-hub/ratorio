@@ -21,6 +21,7 @@ import {
     SKILL_ID_PETITIO_LEARNED, SKILL_ID_PHREMEN, SKILL_ID_PRESENSE_AKYACE, SKILL_ID_REPARATIO, SKILL_ID_RERIGIO
 } from "../skill.dat.js";
 import { SKILL_ID_LEX_EXPIATRIX, SKILL_ID_PUNITIO } from "../skill.dat.js";
+import { ScaleByBaseLvF32 } from "../../runtime/float32.js";
 
 export const skills = [
 		// ----------------------------------------------------------------
@@ -269,9 +270,10 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// エフィリゴ
 		// ----------------------------------------------------------------
+		// 参照 https://siarodiary.blog.fc2.com/blog-entry-1015.html
 		// SKILL_ID_EFIRIGO
 		defineSkill(SKILL_ID_EFIRIGO, function() {
-			this.name = "(×)エフィリゴ";
+			this.name = "エフィリゴ";
 			this.kana = "エフイリコ";
 			this.maxLv = 10;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -288,10 +290,10 @@ export const skills = [
 				// 鈍器＆本修練の補正Lv
 				const donki_hon_shuren_lv = Math.max(LearnedSkillSearch(SKILL_ID_DONKI_HON_SHUREN), UsedSkillSearch(SKILL_ID_DONKI_HON_SHUREN));
 				ratio = [0, 8800, 9500, 10250, 10950, 11700, 12400, 13150, 13850, 14600, 15300][skillLv];							// 基本倍率
-				ratio += 60 * GetTotalSpecStatus(MIG_PARAM_ID_POW);		// TODO: 2026-12-01 係数未調査（公式: PowはLv5以下で減少・Lv6以上で増加）
-				ratio += (400 + 50 * skillLv) * donki_hon_shuren_lv;	// TODO: 2026-12-01 係数未調査（公式: 鈍器＆本修練の影響はLv7以下で増加・Lv8以上で減少）
+				ratio += [0, 44, 48, 52, 55, 59, 62, 66, 70, 73, 77][skillLv] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+				ratio += 770 * donki_hon_shuren_lv;
 				// ベースレベル補正
-				return Math.floor(ratio * n_A_BaseLV / 100);
+				return ScaleByBaseLvF32(ratio, n_A_BaseLV);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
 				return 310;
@@ -514,9 +516,10 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// ペティティオ
 		// ----------------------------------------------------------------
+		// 参照 https://siarodiary.blog.fc2.com/blog-entry-1016.html
 		// SKILL_ID_PETITIO
 		defineSkill(SKILL_ID_PETITIO, function() {
-			this.name = "(×)ペティティオ";
+			this.name = "ペティティオ";
 			this.kana = "ヘテイテイオ";
 			this.maxLv = 10;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -528,17 +531,16 @@ export const skills = [
 				return (weapon === ITEM_KIND_BOOK) ? CSkillData.RANGE_SHORT : CSkillData.RANGE_LONG;
 			}
 			this.Power = function(skillLv, charaData, option, mobData) { // スキル倍率
-				// 計算式はこれで良いと判断しているが Lv1, 5, 10 のとき僅かな誤差があり小数点以下の扱いに未知のルールがありそう
 				let ratio = 0;
 				const donki_hon_shuren_lv = Math.max(LearnedSkillSearch(SKILL_ID_DONKI_HON_SHUREN), UsedSkillSearch(SKILL_ID_DONKI_HON_SHUREN));
 				// 基本倍率
 				ratio = 500 * skillLv;
 				// POW補正
-				ratio += 20 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: Powは増加）
+				ratio += 26 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				// 鈍器・本修練補正
-				ratio += 25 * skillLv * donki_hon_shuren_lv;	// TODO: 2026-12-01 係数未調査（公式: 鈍器＆本修練の影響は増加）
+				ratio += 26 * skillLv * donki_hon_shuren_lv;
 				// ベースレベル補正
-				return Math.floor(ratio * n_A_BaseLV / 100);
+				return ScaleByBaseLvF32(ratio, n_A_BaseLV);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
 				return 210;
@@ -738,10 +740,10 @@ export const skills = [
 		}),
 
 		/** プニティオ */
-		// 参照 https://siarodiary.blog.fc2.com/blog-entry-962.html
+		// 参照 https://siarodiary.blog.fc2.com/blog-entry-1017.html
 		// SKILL_ID_PUNITIO
 		defineSkill(SKILL_ID_PUNITIO, function() {
-			this.name = "(×)プニティオ";
+			this.name = "プニティオ";
 			this.kana = "フニテイオ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -754,9 +756,9 @@ export const skills = [
 				let ratio = 0;
 				const donki_hon_shuren_lv = Math.max(LearnedSkillSearch(SKILL_ID_DONKI_HON_SHUREN), UsedSkillSearch(SKILL_ID_DONKI_HON_SHUREN));
 				ratio += [0, 5100, 5800, 6450, 7150, 7800][skillLv];
-				ratio += 375 * donki_hon_shuren_lv;	// TODO: 2026-12-01 係数未調査（公式: 鈍器＆本修練の影響は増加）
-				ratio += 30 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: PowはLv2以下で減少・Lv3以上で増加）
-				return Math.floor(ratio * n_A_BaseLV / 100);
+				ratio += 380 * donki_hon_shuren_lv;
+				ratio += [0, 25, 28, 31, 35, 38][skillLv] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+				return ScaleByBaseLvF32(ratio, n_A_BaseLV);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
 				return 210;
