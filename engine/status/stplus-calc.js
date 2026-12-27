@@ -2,7 +2,7 @@
  * ステータス加算効果（Str + ◯ など）を算出する（StPlusCalc）。
  *
  * stallcalc.js から分割（.claude/context/remaining-work.md「残作業 1: 巨大ファイルの分割」）。
- * 関数本文は stallcalc.js から移動のみで変更していない（バイト単位で同一）。
+ * 集計（Calc*）と反映（Apply* / Store*）を分けている。
  */
 import { n_A_PassSkill4, n_A_PassSkill7, UsedSkillSearch, n_A_PassSkill8 } from "../skill/skillstate.js";
 import {
@@ -124,31 +124,6 @@ import { InitJobInfo, ROUNDDOWN } from "../bridge/stallcalc-bridge.js";
  * 基礎ステータス加算効果
  */
 export function StPlusCalc() {
-	var sklLv = 0, confval = 0, value = 0;
-	let idx = 0;
-	let jobBonusArray = null;
-	let superNoviceBonus = 0;
-	let bufLv = 0;
-	let vartmp = 0;
-	let itemCount = 0;
-	let itemCountRight = 0;
-	let itemCountLeft = 0;
-	let itemCountAccessory1 = 0;
-	let itemCountAccessory2 = 0;
-	let cardCount = 0;
-	let cardCountRight = 0;
-	let cardCountLeft = 0;
-	let cardCountHeadTop = 0;
-	let cardCountHeadMid = 0;
-	let cardCountShield = 0;
-	let cardCountBody = 0;
-	let cardCountShoulder = 0;
-	let cardCountShoes = 0;
-	let cardCountAccessory1 = 0;
-	let cardCountAccessory2 = 0;
-
-	let prefetch = 0;
-
 	// TODO: 将来的に構造の変更が必要
 	// 拡張表示用
 	CExtraInfoAreaComponentManager.dispDataMap.set(ITEM_SP_STR_PLUS, 0);
@@ -168,7 +143,53 @@ export function StPlusCalc() {
 	// ジョブ補正の算出
 	InitJobInfo();
 	// n_A_JobLV は HydrateFromModel() が calcForm.A_JobLV から既に設定済み（本関数呼び出し前）。
-	jobBonusArray = GetJobBonus(n_A_JOB, n_A_JobLV);
+	const jobBonusArray = GetJobBonus(n_A_JOB, n_A_JobLV);
+
+	const basicBonus = CalcBasicStatusBonus(jobBonusArray);
+	ApplyBasicStatusBonus(basicBonus, jobBonusArray);
+	const specBonus = CalcSpecStatusBonus(jobBonusArray);
+
+	// 特性ステータス補正の保持
+	var spc4thArray = StoreSpecStatusBonusAll(specBonus[0], specBonus[1], specBonus[2], specBonus[3], specBonus[4], specBonus[5]);
+
+	// classic 6ステータス補正の保持（リファクタリング計画 Phase 12: saveimage.js 等がDOM経由で
+	// しか取得できなかった値。DisplayStatusBonusAll に渡す値と同一のものをここで保存する）
+	StoreBasicStatusBonusAll(basicBonus[0], basicBonus[1], basicBonus[2], basicBonus[3], basicBonus[4], basicBonus[5]);
+
+	// ステータス補正の画面出力
+	DisplayStatusBonusAll(
+		n_A_BaseLV,
+		basicBonus[0], basicBonus[1], basicBonus[2], basicBonus[3], basicBonus[4], basicBonus[5],
+		spc4thArray[0], spc4thArray[1], spc4thArray[2], spc4thArray[3], spc4thArray[4], spc4thArray[5]
+	);
+
+	// 特性データ対応
+	// 画面出力
+}
+
+/**
+ * STR〜LUK の補正を集計する. 実ステータスは書き換えない.
+ * STR〜LUK の加算効果はすべてこの関数内に書く（戻り値が計算と表示の両方に使われる）.
+ * @param {number[]} jobBonusArray
+ * @returns {number[]} STR, AGI, VIT, INT, DEX, LUK の順
+ */
+function CalcBasicStatusBonus(jobBonusArray) {
+	var sklLv = 0, confval = 0;
+	let superNoviceBonus = 0;
+	let bufLv = 0;
+	let vartmp = 0;
+	let itemCount = 0;
+	let itemCountRight = 0;
+	let itemCountLeft = 0;
+	let cardCount = 0;
+	let cardCountRight = 0;
+	let cardCountLeft = 0;
+	let cardCountHeadTop = 0;
+	let cardCountShield = 0;
+	let cardCountBody = 0;
+	let cardCountShoulder = 0;
+	let cardCountShoes = 0;
+	let prefetch = 0;
 
 	// スーパーノービスの無死亡ボーナス
 	if (
@@ -192,12 +213,6 @@ export function StPlusCalc() {
 	var wSPC_INT = jobBonusArray[3] + superNoviceBonus;
 	var wSPC_DEX = jobBonusArray[4] + superNoviceBonus;
 	var wSPC_LUK = jobBonusArray[5] + superNoviceBonus;
-	var wSPC_POW = jobBonusArray[6];
-	var wSPC_STA = jobBonusArray[7];
-	var wSPC_WIS = jobBonusArray[8];
-	var wSPC_SPL = jobBonusArray[9];
-	var wSPC_CON = jobBonusArray[10];
-	var wSPC_CRT = jobBonusArray[11];
 	var wSPCall = 0;
 
 	//----------------------------------------------------------------
@@ -2609,21 +2624,49 @@ export function StPlusCalc() {
 	}
 	if(g_confDataDebuff[CCharaConfDebuff.CONF_ID_DECAGI]) wSPC_AGI -= (g_confDataDebuff[CCharaConfDebuff.CONF_ID_DECAGI] + 2);
 	if(g_confDataDebuff[CCharaConfDebuff.CONF_ID_CURSE]) wSPC_LUK = -1 * n_A_LUK;
-	// STR〜LUK の補正はこの行より上で足す（下で足すと表示にしか反映されない）
-	set_n_A_STR(n_A_STR + (wSPC_STR));
-	set_n_A_AGI(n_A_AGI + (wSPC_AGI));
-	set_n_A_VIT(n_A_VIT + (wSPC_VIT));
-	set_n_A_INT(n_A_INT + (wSPC_INT));
-	set_n_A_DEX(n_A_DEX + (wSPC_DEX));
-	set_n_A_LUK(n_A_LUK + (wSPC_LUK));
+
+	return [wSPC_STR, wSPC_AGI, wSPC_VIT, wSPC_INT, wSPC_DEX, wSPC_LUK];
+}
+
+/**
+ * STR〜LUK の補正を実ステータスと拡張表示へ反映する.
+ * @param {number[]} basicBonus CalcBasicStatusBonus() の戻り値
+ * @param {number[]} jobBonusArray
+ */
+function ApplyBasicStatusBonus(basicBonus, jobBonusArray) {
+	set_n_A_STR(n_A_STR + basicBonus[0]);
+	set_n_A_AGI(n_A_AGI + basicBonus[1]);
+	set_n_A_VIT(n_A_VIT + basicBonus[2]);
+	set_n_A_INT(n_A_INT + basicBonus[3]);
+	set_n_A_DEX(n_A_DEX + basicBonus[4]);
+	set_n_A_LUK(n_A_LUK + basicBonus[5]);
 
 	// 拡張表示用のデータを格納
-	CExtraInfoAreaComponentManager.dispDataMap.set(ITEM_SP_STR_PLUS, wSPC_STR - jobBonusArray[0]);
-	CExtraInfoAreaComponentManager.dispDataMap.set(ITEM_SP_AGI_PLUS, wSPC_AGI - jobBonusArray[1]);
-	CExtraInfoAreaComponentManager.dispDataMap.set(ITEM_SP_VIT_PLUS, wSPC_VIT - jobBonusArray[2]);
-	CExtraInfoAreaComponentManager.dispDataMap.set(ITEM_SP_INT_PLUS, wSPC_INT - jobBonusArray[3]);
-	CExtraInfoAreaComponentManager.dispDataMap.set(ITEM_SP_DEX_PLUS, wSPC_DEX - jobBonusArray[4]);
-	CExtraInfoAreaComponentManager.dispDataMap.set(ITEM_SP_LUK_PLUS, wSPC_LUK - jobBonusArray[5]);
+	CExtraInfoAreaComponentManager.dispDataMap.set(ITEM_SP_STR_PLUS, basicBonus[0] - jobBonusArray[0]);
+	CExtraInfoAreaComponentManager.dispDataMap.set(ITEM_SP_AGI_PLUS, basicBonus[1] - jobBonusArray[1]);
+	CExtraInfoAreaComponentManager.dispDataMap.set(ITEM_SP_VIT_PLUS, basicBonus[2] - jobBonusArray[2]);
+	CExtraInfoAreaComponentManager.dispDataMap.set(ITEM_SP_INT_PLUS, basicBonus[3] - jobBonusArray[3]);
+	CExtraInfoAreaComponentManager.dispDataMap.set(ITEM_SP_DEX_PLUS, basicBonus[4] - jobBonusArray[4]);
+	CExtraInfoAreaComponentManager.dispDataMap.set(ITEM_SP_LUK_PLUS, basicBonus[5] - jobBonusArray[5]);
+}
+
+/**
+ * 特性ステータス（POW〜CRT）の補正を集計する.
+ * 特性ステータスの加算効果はすべてこの関数内に書く.
+ * @param {number[]} jobBonusArray
+ * @returns {number[]} POW, STA, WIS, SPL, CON, CRT の順
+ */
+function CalcSpecStatusBonus(jobBonusArray) {
+	var sklLv = 0, confval = 0, value = 0;
+	let bufLv = 0;
+	let itemCount = 0;
+
+	var wSPC_POW = jobBonusArray[6];
+	var wSPC_STA = jobBonusArray[7];
+	var wSPC_WIS = jobBonusArray[8];
+	var wSPC_SPL = jobBonusArray[9];
+	var wSPC_CON = jobBonusArray[10];
+	var wSPC_CRT = jobBonusArray[11];
 
 	//------------------------------------------------------------------------------------------------
 	//
@@ -2758,21 +2801,5 @@ export function StPlusCalc() {
 		wSPC_CON += sklLv
 	}
 
-	// 特性ステータス補正の保持
-	var spc4thArray = StoreSpecStatusBonusAll(wSPC_POW, wSPC_STA, wSPC_WIS, wSPC_SPL, wSPC_CON, wSPC_CRT);
-
-	// classic 6ステータス補正の保持（リファクタリング計画 Phase 12: saveimage.js 等がDOM経由で
-	// しか取得できなかった値。DisplayStatusBonusAll に渡す値と同一のものをここで保存する）
-	StoreBasicStatusBonusAll(wSPC_STR, wSPC_AGI, wSPC_VIT, wSPC_INT, wSPC_DEX, wSPC_LUK);
-
-	// ステータス補正の画面出力
-	DisplayStatusBonusAll(
-		n_A_BaseLV,
-		wSPC_STR, wSPC_AGI, wSPC_VIT, wSPC_INT, wSPC_DEX, wSPC_LUK,
-		spc4thArray[0], spc4thArray[1], spc4thArray[2], spc4thArray[3], spc4thArray[4], spc4thArray[5]
-	);
-
-	// 特性データ対応
-	// 画面出力
+	return [wSPC_POW, wSPC_STA, wSPC_WIS, wSPC_SPL, wSPC_CON, wSPC_CRT];
 }
-
