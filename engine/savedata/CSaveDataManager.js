@@ -72,7 +72,7 @@ import { SetActiveIndexMobConfInput, SetMobConfInput } from "../monster/CMobConf
 import { CTimeItemAreaComponentManager } from "../equip/CTimeItemAreaComponentManager.js";
 import { OnChangeArmsTypeLeft, OnChangeArmsTypeRight, changeJobSettings } from "../equip/equip.js";
 import { CollectCardSlotChoices, NormalizeCardSelection } from "../equip/card-slot-choices.js";
-import { GetEquipRegionIdByObjIdPrefix, SetSlotCardId, SetSlotCategoryId } from "../equip/equip-slot-state.js";
+import { SetSlotCardId, SetSlotCategoryId } from "../equip/equip-slot-state.js";
 import { ItemObjNew } from "../equip/item.dat.js";
 import { OnClickSkillSWLearned, n_A_LearnedSkill } from "../skill/learnedskill.js";
 import { RefreshMobConfBufControlCSS, RefreshMobConfBufSelectAreaHeader, n_B_KYOUKA } from "../monster/mobconfbuf.js";
@@ -81,7 +81,7 @@ import { RefreshMobConfPlayerControlCSS, RefreshMobConfPlayerSelectAreaHeader, n
 import { SetEquipRndOptTable } from "../equip/rndopttype.h.js";
 import { serializeSaveDataUnitsToJSON } from "./CSaveDataUnitJsonCodec.js";
 import { buildSaveDataUnitsFromState } from "./savedata-collect.js";
-import { RebuildSlotDisplay, RefreshRndOptEnablity, RefreshSlotDisplay, SLOT_INDEX_CARD_MIN } from "../equip/slotpager.js";
+import { RebuildSlotDisplay, RefreshRndOptEnablity, RefreshSlotDisplay, SaveSlotStateShadowCardAll } from "../equip/slotpager.js";
 import { HtmlGetObjectValueByIdAsInteger, HtmlSetObjectCheckedById, HtmlSetObjectValueById, HtmlSelectObjectValueAsInteger, SetStatefullData, floorBigInt32, floorBigInt40 } from "../runtime/util.js";
 import { Click_A1 } from "../ui/BuffJobSpecificSelf.js";
 import { Click_A4 } from "../ui/BuffGuildAndGospel.js";
@@ -720,6 +720,8 @@ export class CSaveDataManager {
 		funcCallApplyEquipable(this, CSaveDataConst.eqpRgnKindItem);
 		funcCallApplyEquipable(this, CSaveDataConst.eqpRgnKindCostume);
 		funcCallApplyEquipableShadow(this, CSaveDataConst.eqpRgnKindShadow);
+		// シャドウ装備がないセーブでも、空になった欄を計算用の状態へ反映する。
+		SaveSlotStateShadowCardAll();
 
 		funcCallApplySkillLv(this, SAVE_DATA_UNIT_TYPE_LEARNED_SKILLS, n_A_LearnedSkill);
 		funcCallApplyCompositBuff(this, SAVE_DATA_UNIT_TYPE_CHARA_BUFF, n_A_PassSkill8);
@@ -741,6 +743,10 @@ export class CSaveDataManager {
 		g_objCharaConfDebuff.RefreshControlCSS();
 		// SKILL_BUFF_MUSIC（演奏/踊り系スキル）は機能削除済み — ユニットのパースは互換のため残るが適用しない
 		funcCallApplyBuffLv(this, SAVE_DATA_UNIT_TYPE_SKILL_BUFF_GUILD, n_A_PassSkill4);
+		// 食品・速度ポーションがすべて未使用ならユニット自体が省略される。
+		if (idxMap.get(SAVE_DATA_UNIT_TYPE_ITEM_BUFF) === undefined) {
+			HtmlSetObjectValueById("OBJID_SPEED_POT", 0);
+		}
 		funcCallApplyCompositBuff(this, SAVE_DATA_UNIT_TYPE_ITEM_BUFF, n_A_PassSkill7);
 		funcCallApplyTimeBuffID(this, SAVE_DATA_UNIT_TYPE_TIME_BUFF, g_timeItemConf);
 		funcCallApplyAutoSpell(this, SAVE_DATA_UNIT_TYPE_AUTO_SPELLS, n_A_PassSkill5);
@@ -787,7 +793,6 @@ export class CSaveDataManager {
 		});
 
 		// 画面表示リフレッシュ処理（既存移植）
-		OnClickSkillSWLearned();
 		if(arrowArray[0] === undefined){
 			set_n_A_Arrow(0);
 		}
@@ -823,6 +828,9 @@ export class CSaveDataManager {
 		// ステータス再計算（ロード時はポイントキャップチェックをスキップ）
 		CalcStatusPoint(true, true);
 		StAllCalc();
+
+		// 習得スキルの注意書き・強調表示には、再計算で確定した装備とカードが必要。
+		OnClickSkillSWLearned();
 
 		// 攻撃手段読み込み
 		funcCallApplyAttackConf(this, SAVE_DATA_UNIT_TYPE_ATTACK_CONF);
@@ -1016,42 +1024,6 @@ export class CSaveDataManager {
 			],
 		]);
 
-		/**
-		 * カード設定用関数
-		 * @param {*} objIdPrifixF 装備部位
-		 * @param {*} slotNoF スロット番号
-		 * @param {*} enchListIdF エンチャントカテゴリID
-		 * @param {*} cardIdF カードID
-		 * @param {*} slotChoiceF このスロットの選択肢（CollectCardSlotChoices の要素）
-		 */
-		const funcLoadAndSetCard = (objIdPrifixF, slotNoF, enchListIdF, cardIdF, slotChoiceF) => {
-			// getProp() は BigInt を返すため、strict 比較ができるよう Number へ正規化する
-			enchListIdF = (enchListIdF === undefined) ? 0 : Number(enchListIdF);
-			cardIdF = (cardIdF === undefined) ? 0 : Number(cardIdF);
-			// 従来の設定方法による設定
-			HtmlSetObjectValueById(objIdPrifixF + "_CARD_" + slotNoF, cardIdF);
-			// カードIDが設定されている場合は、選択肢として実在する組み合わせへ正規化する
-			// （カテゴリの有無に関わらず検証し、実在しなければカードIDごと「無し(0)」にする）
-			if (cardIdF !== 0) {
-				const normalized = NormalizeCardSelection(slotChoiceF, cardIdF, enchListIdF);
-				cardIdF = normalized.cardId;
-				enchListIdF = normalized.enchListId;
-				// カード欄が表示されていれば反映して、変更を通知する
-				const objSelectF = document.getElementById(objIdPrifixF + "_CARD_" + slotNoF);
-				if (objSelectF) {
-					objSelectF.value = String(cardIdF);
-					objSelectF.dispatchEvent(new Event('change', { bubbles: true }));
-				}
-			} else if (enchListIdF !== 0) {
-				// カードIDが「無し」なのにカテゴリだけ残っている不整合も正規化する
-				enchListIdF = 0;
-			}
-			// 正本（本体装備のスロット状態）を更新
-			const eqpRgnIdF = GetEquipRegionIdByObjIdPrefix(objIdPrifixF);
-			SetSlotCategoryId(eqpRgnIdF, slotNoF - SLOT_INDEX_CARD_MIN, enchListIdF);
-			SetSlotCardId(eqpRgnIdF, slotNoF - SLOT_INDEX_CARD_MIN, cardIdF);
-		};
-
 		// データユニットが存在しない場合は、処理しない
 		if ((idxUnitEqpRgn === undefined) || (idxUnitEqpRgn < 0) || (idxUnitEqpRgn >= this.#saveDataUnitArray.length)) {
 			return;
@@ -1182,8 +1154,14 @@ export class CSaveDataManager {
 				saveDataUnitItemDef.getProp(CSaveDataConst.propNameCardID4),
 			];
 			const slotChoices = CollectCardSlotChoices(eqpRgnID, itemID);
-			for (let idxSlot = 0; idxSlot < 4; idxSlot++) {
-				funcLoadAndSetCard(objID, (1 + idxSlot), cardCategoryIDArray[idxSlot], cardIDArray[idxSlot], slotChoices[idxSlot]);
+			// change を発火すると1枠ごとに途中の装備で再計算される。
+			// 実在する組み合わせに直して正本に書き、表示は下の RefreshSlotDisplay でまとめて行う。
+			for (let idxSlot = 0; idxSlot < slotChoices.length; idxSlot++) {
+				const { cardId, enchListId } = NormalizeCardSelection(
+					slotChoices[idxSlot], Number(cardIDArray[idxSlot] ?? 0), Number(cardCategoryIDArray[idxSlot] ?? 0)
+				);
+				SetSlotCategoryId(eqpRgnID, idxSlot, enchListId);
+				SetSlotCardId(eqpRgnID, idxSlot, cardId);
 			}
 
 			// ランダムオプションデータの読み込み

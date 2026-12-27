@@ -586,15 +586,11 @@ export class CShadowEquipController {
 			this.#changeRndOptValue(objValueArray[idx], rndOptInfoArray[idx][1]);
 		}
 
-		// エンチャント
+		// 全部位の復元後に CSaveDataManager が計算用の状態を同期して再計算する。
 		const objEnchantArray = objEquipBlock.querySelectorAll(":scope .card-select");
 		for (let i = 0; i < 3; i++) {
-			const id = this.#changeEnchantValue(objEnchantArray[i + 1], enchantArray[i]);
-			OnChangeCard(id);
+			this.#changeEnchantValue(objEnchantArray[i + 1], enchantArray[i]);
 		}
-
-		// 再計算
-		StAllCalc();
 	}
 
 	/**

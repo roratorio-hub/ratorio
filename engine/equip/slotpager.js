@@ -375,6 +375,8 @@ export function __BreakSlotOfCard(objidPrifix) {
 	// 当該プリフィクスを持つすべてのスロットを削除
 	for (idx = SLOT_INDEX_CARD_MIN; idx <= SLOT_INDEX_CARD_MAX; idx++) {
 		strObjId = objidPrifix + "_CARD_TD_" + idx;
+		// TD の削除だけでは Tom Select が document / window に登録したリスナーが残る。
+		HtmlGetElementById(objidPrifix + "_CARD_" + idx)?.tomselect?.destroy();
 		HtmlRemoveFromParent(HtmlGetElementById(strObjId));
 	}
 }
@@ -507,10 +509,6 @@ export function __RebuildSlotAsCard(eqpRgnId, objidPrifix) {
 	var objSelect = null;
 
 	var idx = 0;
-	var itemId = 0;
-
-	var idxMinCard = 1;
-	var idxMaxCard = 4;
 
 	// スロット欄のルートオブジェクトを取得
 	objRoot = HtmlGetElementById(objidPrifix + "_SLOT_ROOT");
@@ -535,11 +533,11 @@ export function __RebuildSlotAsCard(eqpRgnId, objidPrifix) {
 			equipBridge.onChangeCard?.(e.currentTarget.value);
 			notifyChanged();
 		});
-
-		// カード選択セレクトボックスの再構築
-		itemId = GetStatefullData("DATA_" + objidPrifix, 0);
-		RebuildCardSelect(eqpRgnId, itemId);
 	}
+
+	// RebuildCardSelect は全部の枠を作り直すため、4枠がそろってから一度だけ呼ぶ。
+	const itemId = GetStatefullData("DATA_" + objidPrifix, 0);
+	RebuildCardSelect(eqpRgnId, itemId);
 }
 
 /************************************************************************************************

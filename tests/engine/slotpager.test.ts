@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as hmcard from '@engine/equip/hmcard.js';
 import {
-    __RebuildSlotAsCardShort, LoadSlotStateCardAll, RefreshSlotDisplay, SaveSlotStateShadowCardAll, SyncSlotStateFromCardSelect,
+    __BreakSlotOfCard, __RebuildSlotAsCard, __RebuildSlotAsCardShort, LoadSlotStateCardAll, RefreshSlotDisplay, SaveSlotStateShadowCardAll, SyncSlotStateFromCardSelect,
 } from '@engine/equip/slotpager.js';
 import { GetStatefullData, SetStatefullData } from '@engine/runtime/util.js';
 // dewindow: calc は head-bridge 経由になった（旧 bare global）。
@@ -80,6 +80,26 @@ describe('slotpager.js', () => {
         afterEach(() => {
             document.body.innerHTML = '';
             ResetEquipSlotState();
+        });
+
+        it('全4枠をそろえてから一度だけ選択肢を作り、破棄時に検索欄を解放する', () => {
+            const root = document.createElement('tr');
+            root.id = 'TEST_SLOT_ROOT';
+            document.body.appendChild(root);
+            const rebuild = vi.spyOn(hmcard, 'RebuildCardSelect').mockImplementation(() => {
+                expect(root.querySelectorAll('select')).toHaveLength(4);
+            });
+            try {
+                __RebuildSlotAsCard(EQUIP_REGION_ID_ARMS, 'TEST');
+                expect(rebuild).toHaveBeenCalledTimes(1);
+                const destroy = vi.fn();
+                Object.assign(root.querySelector('select')!, { tomselect: { destroy } });
+                __BreakSlotOfCard('TEST');
+                expect(destroy).toHaveBeenCalledTimes(1);
+                expect(root.children).toHaveLength(0);
+            } finally {
+                rebuild.mockRestore();
+            }
         });
 
         /** カード欄の select を作る（options は value の配列。optgroup を使う場合は groups で指定） */
