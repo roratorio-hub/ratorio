@@ -41,7 +41,7 @@ import {
     set_g_confDataSanzi, set_g_confDataYozi, set_g_objCharaConfCustomAtk, set_g_objCharaConfCustomDef,
     set_g_objCharaConfCustomSkill, set_g_objCharaConfCustomSpecStatus, set_g_objCharaConfCustomStatus, set_n_Nitou,
 } from "../runtime/global.js";
-import { GetTotalSpecStatus, g_bonusStatus, g_pureStatus } from "../chara/hmjob.js";
+import { g_bonusStatus, g_pureStatus } from "../chara/hmjob.js";
 import { CCharaConfCustomAtk } from "../chara/CCharaConfCustomAtk.js";
 import { CCharaConfCustomDef } from "../chara/CCharaConfCustomDef.js";
 import { CCharaConfCustomSkill } from "../chara/CCharaConfCustomSkill.js";
@@ -71,7 +71,7 @@ import {
 } from "../const/EnumEquipRegionId.js";
 import { ITEM_DATA_INDEX_POWER, ITEM_DATA_INDEX_WPNLV } from "../const/EnumItemDataIndex.js";
 import {
-    EQUIP_REGION_ID_COUNT, MIG_PARAM_ID_SPL, MIG_PARAM_ID_STA, MIG_PARAM_ID_WIS, MIG_PARAM_ID_CRT
+    EQUIP_REGION_ID_COUNT
 } from "../const/EnumMigItemParamId.js";
 import { ItemObjNew } from "../equip/item.dat.js";
 import { SetEquipRndOptTable } from "../equip/rndopttype.h.js";
@@ -81,11 +81,11 @@ import {
     g_itemIdArray, g_refinedArray, n_A_AGI, n_A_DEX, n_A_Equip, n_A_INT, n_A_JOB, n_A_LUK, n_A_PassSkill5, n_A_STR,
     n_A_VIT, n_A_Weapon2LV, n_A_Weapon2_ATKplus, n_A_WeaponLV, n_A_Weapon_ATKplus, n_A_card, n_A_costume, set_SU_AGI,
     set_SU_DEX, set_SU_INT, set_SU_LUK, set_SU_STR, set_SU_VIT, set_g_itemIdArray, set_g_refinedArray, set_n_A_AGI,
-    set_n_A_BODY_DEF_PLUS, set_n_A_BODY_DEF_Transcendence, set_n_A_CRT, set_n_A_DEX, set_n_A_HEAD_DEF_PLUS,
+    set_n_A_BODY_DEF_PLUS, set_n_A_BODY_DEF_Transcendence, set_n_A_DEX, set_n_A_HEAD_DEF_PLUS,
     set_n_A_HEAD_DEF_Transcendence, set_n_A_INT, set_n_A_JOB, set_n_A_JobLV, set_n_A_LUK, set_n_A_SHIELD_DEF_PLUS,
     set_n_A_SHIELD_DEF_Transcendence, set_n_A_SHOES_DEF_PLUS, set_n_A_SHOES_DEF_Transcendence,
-    set_n_A_SHOULDER_DEF_PLUS, set_n_A_SHOULDER_DEF_Transcendence, set_n_A_SPL, set_n_A_STA, set_n_A_STR,
-    set_n_A_VIT, set_n_A_WIS, set_n_A_Weapon2LV, set_n_A_Weapon2LV_Maxplus, set_n_A_Weapon2LV_Minplus,
+    set_n_A_SHOULDER_DEF_PLUS, set_n_A_SHOULDER_DEF_Transcendence, set_n_A_STR,
+    set_n_A_VIT, set_n_A_Weapon2LV, set_n_A_Weapon2LV_Maxplus, set_n_A_Weapon2LV_Minplus,
     set_n_A_Weapon2LV_seirenATK, set_n_A_Weapon2Type, set_n_A_Weapon2_ATK, set_n_A_Weapon2_ATKplus, set_n_A_Weapon2_Transcendence,
     set_n_A_WeaponLV, set_n_A_WeaponLV_Maxplus, set_n_A_WeaponLV_Minplus, set_n_A_WeaponLV_seirenATK,
     set_n_A_WeaponType, set_n_A_WeaponZokusei, set_n_A_Weapon_ATK, set_n_A_Weapon_ATKplus,
@@ -535,16 +535,6 @@ export function HydrateFromModel(model) {
     set_SU_DEX(n_A_DEX);
     set_SU_INT(n_A_INT);
     set_SU_LUK(n_A_LUK);
-
-    //----------------------------------------------------------------
-    // 特性パラメタを設定する
-    //----------------------------------------------------------------
-
-    // 合計値
-    set_n_A_STA(GetTotalSpecStatus(MIG_PARAM_ID_STA));
-    set_n_A_WIS(GetTotalSpecStatus(MIG_PARAM_ID_WIS));
-    set_n_A_SPL(GetTotalSpecStatus(MIG_PARAM_ID_SPL));
-    set_n_A_CRT(GetTotalSpecStatus(MIG_PARAM_ID_CRT));
 
     //----------------------------------------------------------------
     // 装備を設定する
