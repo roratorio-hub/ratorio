@@ -44,6 +44,8 @@ export function createEmptySaveModel() {
         passiveSkillSelf: [],
         /** 現在の職業のパッシブスキル数（切り詰め幅の決定に使う） */
         passiveSkillSelfCount: undefined,
+        /** スーパーノービスの魂による装備制限の解除 */
+        superNoviceSoul: false,
         /** 演奏/踊り系（機能削除済み。n_A_PassSkill3のスナップショット） */
         passiveSkillMusic: [],
         /** ギルドスキル/ゴスペル/他（A4欄。n_A_PassSkill4のスナップショット） */

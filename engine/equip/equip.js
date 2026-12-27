@@ -25,7 +25,7 @@ import {
 } from "./item.dat.js";
 import { GetItemKindNameText, GetItemSP } from "./item.h.js";
 import { GetEquipRndOptTableKind, GetEquipRndOptTableValue, SetEquipRndOptTable } from "./rndopttype.h.js";
-import { SkillObjNew } from "../skill/skill.dat.js";
+import { SKILL_ID_SUPER_NOVICENO_TAMASHI, SkillObjNew } from "../skill/skill.dat.js";
 import {
          GetSlotMode, LoadSlotStateRndEnch, RefreshSlotDisplay, RebuildSlotDisplay, SaveSlotStateRndEnchAll,
          SaveSlotStateShadowCardAll, SLOTPAGER_MODE_CARD
@@ -96,10 +96,10 @@ import {
     ITEM_KIND_ACCESSORY, ITEM_KIND_ACCESSORY_ON1, ITEM_KIND_ACCESSORY_ON2, ITEM_KIND_AXE_2HAND, ITEM_KIND_BODY, ITEM_KIND_BOW,
     ITEM_KIND_FOOT, ITEM_KIND_FUMA, ITEM_KIND_GATLINGGUN, ITEM_KIND_GRENADEGUN, ITEM_KIND_HANDGUN, ITEM_KIND_HEAD_MID,
     ITEM_KIND_HEAD_TOP, ITEM_KIND_HEAD_UNDER, ITEM_KIND_KATAR, ITEM_KIND_NONE, ITEM_KIND_RIFLE, ITEM_KIND_SHIELD,
-    ITEM_KIND_SHOTGUN, ITEM_KIND_SHOULDER,
+    ITEM_KIND_SHOTGUN, ITEM_KIND_SHOULDER, ITEM_KIND_STUFF2HAND,
 } from "../const/EnumItemKind.js";
 import { ITEM_SP_END, ITEM_SP_LEARNED_SKILL_EFFECT, ITEM_SP_SPECIAL_RANGE } from "../const/EnumItemSpId.js";
-import { JOB_ID_ASSASINCROSS, JOB_ID_GILOTINCROSS, JOB_ID_KAGERO, JOB_ID_OBORO } from "../const/EnumJobId.js";
+import { JOB_ID_ASSASINCROSS, JOB_ID_GILOTINCROSS, JOB_ID_KAGERO, JOB_ID_OBORO, JOB_ID_SUPERNOVICE, JOB_ID_SUPERNOVICE_PLUS } from "../const/EnumJobId.js";
 import { RND_OPT_SLOT_COUNT } from "../const/EnumRndOptTypeDataIndex.js";
 import { SKILL_DATA_INDEX_NAME } from "../const/EnumSkillDataIndex.js";
 
@@ -118,6 +118,35 @@ export var g_bSuperNoviceFullWeapon;
  */
 export function SetSuperNoviceFullWeapon(bFull) {
 	g_bSuperNoviceFullWeapon = bFull;
+}
+
+/** 魂の位置はスーパーノービスで9、限界突破・ハイパーノービスで10。職別の定義から引く。 */
+export function IsSuperNoviceSoulActive(passiveSkillIds, levels) {
+	const index = passiveSkillIds.indexOf(SKILL_ID_SUPER_NOVICENO_TAMASHI);
+	return index >= 0 && levels[index] > 0;
+}
+
+const headRegionByKind = new Map([
+	[ITEM_KIND_HEAD_TOP, EQUIP_REGION_ID_HEAD_TOP],
+	[ITEM_KIND_HEAD_MID, EQUIP_REGION_ID_HEAD_MID],
+	[ITEM_KIND_HEAD_UNDER, EQUIP_REGION_ID_HEAD_UNDER],
+]);
+
+/** 装備候補の作成とロードで同じ職業制限を使う。魂の特例は頭装備と右手の武器Lv4だけ。 */
+export function CanEquipForCurrentJob(itemId, equipRegionId) {
+	const item = ItemObjNew[itemId];
+	if (!item) return false;
+	if (IsMatchJobRestrict(itemId, n_A_JOB)) return true;
+	if (!g_bSuperNoviceFullWeapon || equipRegionId === undefined) return false;
+	if (!IsSameJobClass(JOB_ID_SUPERNOVICE) && !IsSameJobClass(JOB_ID_SUPERNOVICE_PLUS)) return false;
+
+	const kind = item[ITEM_DATA_INDEX_KIND];
+	if (equipRegionId === EQUIP_REGION_ID_ARMS) {
+		// ロード時は武器種別の選択前なので、魂 ON で選べる武器種かも確認する。
+		return kind < ITEM_KIND_STUFF2HAND && Math.floor(item[ITEM_DATA_INDEX_WPNLV] % 10) === 4
+			&& g_constDataManager.GetDataObject(CONST_DATA_KIND_JOB, n_A_JOB).GetWeaponAspd(kind) !== undefined;
+	}
+	return headRegionByKind.get(kind) === equipRegionId;
 }
 
 /**
@@ -474,12 +503,7 @@ export function RebuildArmsRightSelect() {
 		itemId = ItemObjNew[idx][ITEM_DATA_INDEX_ID];
 
 		// 職業制限に適合する場合は、ピックアップ配列に追加
-		if (IsMatchJobRestrict(itemId, n_A_JOB)) {
-			ItemIdArrayEquipable.push(itemId);
-		}
-
-		// 職業制限に不適合でも、スパノビの魂の対象である場合は、ピックアップ配列に追加
-		else if (Math.floor(ItemObjNew[idx][ITEM_DATA_INDEX_WPNLV] % 10) == 4 && g_bSuperNoviceFullWeapon){
+		if (CanEquipForCurrentJob(itemId, EQUIP_REGION_ID_ARMS)) {
 			ItemIdArrayEquipable.push(itemId);
 		}
 	}
@@ -1162,52 +1186,17 @@ export function RebuildArmorsSelect() {
 		itemId = itemData[ITEM_DATA_INDEX_ID];
 		itemKind = itemData[ITEM_DATA_INDEX_KIND];
 
-		// 装備可能判定
-
-		// スパノビの魂状態の場合は、頭装備の制限が解除される
-		if (g_bSuperNoviceFullWeapon) {
-
-			// 頭装備の場合は、この時点で装備可能
-			switch (itemKind) {
-			case ITEM_KIND_HEAD_TOP:
-			case ITEM_KIND_HEAD_MID:
-			case ITEM_KIND_HEAD_UNDER:
-				break;
-
-			// 頭装備以外の場合は、装備制限適合判定を行う
-			default:
-				if (!IsMatchJobRestrict(itemId, n_A_JOB)) {
-					// 適合しなかった場合は、次へ
-					continue;
-				}
-				break;
-			}
+		const headRegion = headRegionByKind.get(itemKind);
+		if (!CanEquipForCurrentJob(itemId, headRegion)) {
+			continue;
 		}
-
-		// スパノビの魂状態でなければ、装備制限適合判定を行う
-		else {
-			if (!IsMatchJobRestrict(itemId, n_A_JOB)) {
-				// 適合しなかった場合は、次へ
-				continue;
-			}
+		if (headRegion !== undefined) {
+			itemIdArrayEquipable[headRegion].push(itemId);
+			continue;
 		}
-
-		// ここまでくれば、装備可能
 
 		// アイテムＩＤ配列へ追加
 		switch (itemKind) {
-
-		case ITEM_KIND_HEAD_TOP:
-			itemIdArrayEquipable[EQUIP_REGION_ID_HEAD_TOP].push(itemId);
-			break;
-
-		case ITEM_KIND_HEAD_MID:
-			itemIdArrayEquipable[EQUIP_REGION_ID_HEAD_MID].push(itemId);
-			break;
-
-		case ITEM_KIND_HEAD_UNDER:
-			itemIdArrayEquipable[EQUIP_REGION_ID_HEAD_UNDER].push(itemId);
-			break;
 
 		case ITEM_KIND_SHIELD:
 			itemIdArrayEquipable[EQUIP_REGION_ID_SHIELD].push(itemId);

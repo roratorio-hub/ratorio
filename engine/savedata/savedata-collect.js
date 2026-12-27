@@ -53,7 +53,7 @@ import {
 } from "./CSaveDataUnit.js";
 import { createEmptySaveModel } from "./save-model.js";
 import { HtmlGetElementById, HtmlGetObjectCheckedById, HtmlGetObjectValueByIdAsInteger } from "../runtime/util.js";
-import { GetHigherJobSeriesID, JOB_SERIES_ID_SUPERNOVICE } from "../data/mig.job.h.js";
+import { IsSuperNoviceSoulActive } from "../equip/equip.js";
 import { CONST_DATA_KIND_JOB } from "../const/EnumConstDataKind.js";
 import {
     n_A_PassSkill, n_A_PassSkill3, n_A_PassSkill4, n_A_PassSkill7, n_A_PassSkill8,
@@ -289,7 +289,9 @@ export function extractSaveModelFromState() {
     // ---- スキル・バフ設定欄 ----
     model.learnedSkill = n_A_LearnedSkill.slice();
     model.passiveSkillSelf = n_A_PassSkill.slice();
-    model.passiveSkillSelfCount = g_constDataManager.GetDataObject(CONST_DATA_KIND_JOB, model.jobId).GetPassiveSkillIdArray().length;
+    const passiveSkillIds = g_constDataManager.GetDataObject(CONST_DATA_KIND_JOB, model.jobId).GetPassiveSkillIdArray();
+    model.passiveSkillSelfCount = passiveSkillIds.length;
+    model.superNoviceSoul = IsSuperNoviceSoulActive(passiveSkillIds, model.passiveSkillSelf);
     model.passiveSkillMusic = n_A_PassSkill3.slice();
     model.passiveSkillGuild = n_A_PassSkill4.slice();
     model.autoSpellRaw = n_A_PassSkill5.slice();
@@ -403,12 +405,8 @@ function buildCharaUnit(model) {
     const unit = new (CSaveDataUnitTypeManager.getUnitClass(SAVE_DATA_UNIT_TYPE_CHARA))();
     unit.SetUpAsDefault();
 
-    // スーパーノービスの魂（SL_SUPERNOVICE、A1パッシブスキル欄index9）ON で装備制限を無視する。
-    // 旧形式では saveDataArrayOld[84] が n_A_PassSkill[9] と同じ値だった（SaveSystem() [0075-0174]区画）。
-    const bIgnoreEquipRestrict = (GetHigherJobSeriesID(model.jobId) === JOB_SERIES_ID_SUPERNOVICE) && (model.passiveSkillSelf[9] > 0);
-
     unit.setProp(CSaveDataConst.propNameSubAutoAdjustBaseLv, model.autoAdjustBaseLv ? 1 : 0);
-    unit.setProp(CSaveDataConst.propNameSubIgnoreEquipRestrict, bIgnoreEquipRestrict ? 1 : 0);
+    unit.setProp(CSaveDataConst.propNameSubIgnoreEquipRestrict, model.superNoviceSoul ? 1 : 0);
     unit.setProp(CSaveDataConst.propNameJobID, model.jobId);
     unit.setProp(CSaveDataConst.propNameBaseLv, model.baseLv);
     unit.setProp(CSaveDataConst.propNameJobLv, model.jobLv);
