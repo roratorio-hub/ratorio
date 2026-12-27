@@ -565,8 +565,9 @@ export class CShadowEquipController {
 	 * @param {int} refined 精錬値
 	 * @param {Array} rndOptInfoArray ランダムオプション情報（[[RndOptID, 値], [], ...]）
 	 * @param {Array} enchantArray エンチャント情報
+	 * @param {boolean} [options.deferUpdates] 一括ロード時のみ、状態の同期と再計算を呼び出し側に任せる
 	 */
-	onLoadShadow (eqprgnName, itemId, refined, rndOptInfoArray, enchantArray) {
+	onLoadShadow (eqprgnName, itemId, refined, rndOptInfoArray, enchantArray, { deferUpdates = false } = {}) {
 
 		// ブロック全体を取得
 		const objEquipBlock = this.#getEquipBlockHTML(eqprgnName);
@@ -586,10 +587,11 @@ export class CShadowEquipController {
 			this.#changeRndOptValue(objValueArray[idx], rndOptInfoArray[idx][1]);
 		}
 
-		// 全部位の復元後に CSaveDataManager が計算用の状態を同期して再計算する。
+		// 1部位だけ読み込む場合も、画像出力などが参照する装備状態を更新する。
 		const objEnchantArray = objEquipBlock.querySelectorAll(":scope .card-select");
 		for (let i = 0; i < 3; i++) {
-			this.#changeEnchantValue(objEnchantArray[i + 1], enchantArray[i]);
+			const id = this.#changeEnchantValue(objEnchantArray[i + 1], enchantArray[i]);
+			if (!deferUpdates) OnChangeCard(id);
 		}
 	}
 

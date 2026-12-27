@@ -1206,7 +1206,9 @@ export class CSaveDataManager {
 			return;
 		}
 		for (const load of loads) {
-			g_shadowEquipController.onLoadShadow(load.eqpRgnName, load.itemID, load.refined, load.rndOptInfoArray, load.enchantArray);
+			g_shadowEquipController.onLoadShadow(
+				load.eqpRgnName, load.itemID, load.refined, load.rndOptInfoArray, load.enchantArray, { deferUpdates: true }
+			);
 		}
 	}
 
