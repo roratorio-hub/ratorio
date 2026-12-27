@@ -144,23 +144,11 @@ export class CSaveController {
 			saveName = (GetJobName(n_A_JOB) + "(Lv" + n_A_BaseLV + ")");
 		}
 
-		// 長すぎる名前を切り捨て
-		saveName = saveName.slice(0, CSaveController.CHARA_DATA_NAME_LENGTH);
-
-		// 表現できない文字の置換（コーディング時の仕様では起きないはずだが、拡張性を考慮してチェック）
-		for (let idx = 0; idx < saveName.length; idx++) {
-			const codePoint = saveName.codePointAt(idx);
-			if (codePoint >= (2 ** 24)) {
-				saveName[idx] = "?";
-			}
-		}
-
-		// エンコード
+		// 文字単位で走査し、絵文字などのサロゲートペアを二重に保存しない。
 		let nameEncoded = "";
-		for (let idx = 0; idx < saveName.length; idx++) {
-			const codePoint = saveName.codePointAt(idx);
-			const converted = CSaveDataConverter.ConvertNtoSMIG(codePoint, 4);
-			nameEncoded += converted;
+		for (const character of saveName) {
+			if (nameEncoded.length >= 4 * CSaveController.CHARA_DATA_NAME_LENGTH) break;
+			nameEncoded += CSaveDataConverter.ConvertNtoSMIG(character.codePointAt(0), 4);
 		}
 
 		return nameEncoded;
@@ -184,6 +172,9 @@ export class CSaveController {
 
 			// コードポイントにデコードして収集
 			const codePoint = floorBigInt32(CSaveDataConverter.ConvertStoNMIG(sliced));
+			// 以前の保存処理では、補助文字の直後に下位サロゲートがもう一度入っていた。
+			const previous = codePointArray.at(-1);
+			if (previous >= 0x10000 && codePoint === 0xdc00 + (previous & 0x3ff)) continue;
 			codePointArray.push(codePoint);
 		}
 
@@ -269,20 +260,12 @@ export class CSaveController {
 		const nameEncoded = this.encodeSaveName(charaName);
 		const calcsEncoded = this.encodeToURL();
 
-		// データ上書き
-		this.#charaDataArray[index] = [nameEncoded, calcsEncoded];
-
-		// ローカルストレージへ保存
-		const ret = CSaveController.SaveToLocalStorageMIG();
-		if (!ret) {
-			return "";
-		}
-
-		return this.getDisplayName(index);
+		if (!calcsEncoded) return "";
+		return this.#writeCharaSlot(index, [nameEncoded, calcsEncoded]);
 	}
 
 	/**
-	 * Cookie からセーブデータ文字列を取得する
+	 * ブラウザの保存枠からセーブデータ文字列を取得する
 	 * saveload-mig.js@OnClickClipboardSaveData() から呼び出されるデバッグ関数
 	 * @param {*} index 
 	 * @returns {string[2]} [セーブデータ名, セーブデータ文字列]
@@ -340,16 +323,7 @@ export class CSaveController {
 			return "";
 		}
 
-		// データを初期化
-		this.#charaDataArray[index] = ["", ""];
-
-		// ローカルストレージへ保存
-		const ret = CSaveController.SaveToLocalStorageMIG();
-		if (!ret) {
-			return "";
-		}
-
-		return this.getDisplayName(index);
+		return this.#writeCharaSlot(index, ["", ""]);
 	}
 
 	/**
@@ -387,9 +361,6 @@ export class CSaveController {
 				}
 			}
 
-			console.debug('[encodeToURL]', 'Base Data Size:', baseData.length);
-			console.debug('[encodeToURL]', 'Chart Data Size:', chartData ? chartData.length : 0);
-
 			// 1度だけ JSON 化
 			const dataObj = {
 				base: baseData,
@@ -397,13 +368,9 @@ export class CSaveController {
 			};
 
 			const jsonString = JSON.stringify(dataObj);
-
-			console.debug('[encodeToURL]', 'jsonString for AI:', jsonString);
-
 			const inputBytes = this.stringToByteArray(jsonString);
 
 			const compressed = zstdCompressSync(inputBytes);
-			console.debug('[encodeToURL]', 'Compressed Data Size:', compressed.length);
 			const base64String = uint8ArrayToBase64(compressed);
 			return `dx${base64String}`;
 
@@ -709,6 +676,16 @@ export class CSaveController {
 	}
 
 
+	/** 圧縮形式の外枠だけを読み取る。全件インポートの確認時には画面に反映しない。 */
+	static #decodeCompressedData(query) {
+		const bytes = zstdDecompressSync(base64ToUint8Array(query.slice(2)));
+		const data = JSON.parse(new TextDecoder().decode(bytes));
+		if (typeof data?.base !== "string" || !data.base) {
+			throw new Error("セーブデータの本体がありません。");
+		}
+		return data;
+	}
+
 	/**
 	 * URLからデータを読み込む.
 	 * @param {string} urlText データURL文字列（クエリ部分のみ）
@@ -716,18 +693,7 @@ export class CSaveController {
 	static loadFromURL (urlText) {
 
 		if(urlText.startsWith('dx')){
-			// base64 デコード
-			const compressedData = base64ToUint8Array(urlText.slice(2));
-
-			// Zstd 展開
-			const decompressedData = zstdDecompressSync(compressedData);
-
-			const parsedDecompressedData = JSON.parse(new TextDecoder().decode(decompressedData));
-
-			console.debug('[loadFromURL]', 'jsonString for AI:', parsedDecompressedData);
-
-			const baseData = parsedDecompressedData["base"];
-			const chartData = parsedDecompressedData["chart"];
+			const { base: baseData, chart: chartData } = this.#decodeCompressedData(urlText);
 
 			if (CSaveController.bJSON) {
 				let parsedData;
@@ -740,47 +706,41 @@ export class CSaveController {
 
 				const restoredUnitArray = [];
 				const pdlen = Array.isArray(parsedData) ? parsedData.length : 0;
-				let pidx = 0;
-				const BATCH = 200;
-
-				const end = Math.min(pidx + BATCH, pdlen);
-				while (pidx < pdlen) {
-					for (; pidx < end; pidx++) {
-						const unit = parsedData[pidx];
-						const restoredParsedMap = new CMultiValueMapper();
+				for (let pidx = 0; pidx < pdlen; pidx++) {
+					const unit = parsedData[pidx];
+					const restoredParsedMap = new CMultiValueMapper();
+					try {
+						Object.entries(unit.parsedMap).forEach(([key, value]) => {
+							const restoredValue = (typeof value === 'string' && /^\d+$/.test(value)) ? BigInt(value) : value;
+							restoredParsedMap.add(key, restoredValue);
+						});
+					} catch (e) {
 						try {
-							Object.entries(unit.parsedMap).forEach(([key, value]) => {
-								const restoredValue = (typeof value === 'string' && /^\d+$/.test(value)) ? BigInt(value) : value;
-								restoredParsedMap.add(key, restoredValue);
-							});
-						} catch (e) {
-							try {
-								for (const k in unit.parsedMap) {
-									const v = unit.parsedMap[k];
-									const restoredValue = (typeof v === 'string' && /^\d+$/.test(v)) ? BigInt(v) : v;
-									restoredParsedMap.add(k, restoredValue);
-								}
-							} catch (ee) {}
-						}
-
-						const restoredPropInfoMap = new CSingletonMapper();
-						try {
-							Object.entries(unit.propInfoMap).forEach(([key, value]) => {
-								const propInfo = new CSaveDataPropInfo(value.name, value.bits);
-								restoredPropInfoMap.set(key, propInfo);
-							});
-						} catch (e) {
-							try {
-								for (const k in unit.propInfoMap) {
-									const v = unit.propInfoMap[k];
-									const propInfo = new CSaveDataPropInfo(v.name, v.bits);
-									restoredPropInfoMap.set(k, propInfo);
-								}
-							} catch (ee) {}
-						}
-
-						restoredUnitArray.push({ parsedMap: restoredParsedMap, propInfoMap: restoredPropInfoMap });
+							for (const k in unit.parsedMap) {
+								const v = unit.parsedMap[k];
+								const restoredValue = (typeof v === 'string' && /^\d+$/.test(v)) ? BigInt(v) : v;
+								restoredParsedMap.add(k, restoredValue);
+							}
+						} catch (ee) {}
 					}
+
+					const restoredPropInfoMap = new CSingletonMapper();
+					try {
+						Object.entries(unit.propInfoMap).forEach(([key, value]) => {
+							const propInfo = new CSaveDataPropInfo(value.name, value.bits);
+							restoredPropInfoMap.set(key, propInfo);
+						});
+					} catch (e) {
+						try {
+							for (const k in unit.propInfoMap) {
+								const v = unit.propInfoMap[k];
+								const propInfo = new CSaveDataPropInfo(v.name, v.bits);
+								restoredPropInfoMap.set(k, propInfo);
+							}
+						} catch (ee) {}
+					}
+
+					restoredUnitArray.push({ parsedMap: restoredParsedMap, propInfoMap: restoredPropInfoMap });
 				}
 				const mgr = new CSaveDataManager();
 				mgr.restoreFromParsedData(restoredUnitArray);
@@ -912,7 +872,12 @@ export class CSaveController {
 	 */
 	static LoadSettingFromLocalStorageMIG () {
 
-		const rrtstAll = localStorage.getItem(CSaveController.STORAGE_NAME_SETTINGS);
+		let rrtstAll;
+		try {
+			rrtstAll = localStorage.getItem(CSaveController.STORAGE_NAME_SETTINGS);
+		} catch {
+			// 保存が許可されていなくても既定設定で計算できるようにする。
+		}
 
 		// ローカルストレージが空の場合は初期化する
 		if (!rrtstAll) {
@@ -959,13 +924,13 @@ export class CSaveController {
 	 */
 	static LoadFromLocalStorageMIG () {
 
-		// ローカルストレージが使用不可の場合、処理しない
-		if (!this.isAvailableBrowserStorage(CSaveController.STORAGE_TYPE_LOCALSTORAGE)) {
+		// 容量が上限に達していても読み込みはできるので、テスト書き込みは行わない。
+		let rrtcdAll;
+		try {
+			rrtcdAll = localStorage.getItem(CSaveController.STORAGE_NAME_CHARA_DATA);
+		} catch {
 			return;
 		}
-
-		// キャラクターデータ読み込み
-		const rrtcdAll = localStorage.getItem(CSaveController.STORAGE_NAME_CHARA_DATA);
 		const rrtcdArray = (rrtcdAll ? rrtcdAll.split(CSaveController.STORAGE_DATA_DELIMITER_UNIT) : []);
 
 		// データを補正し、余白をトリム
@@ -1001,45 +966,27 @@ export class CSaveController {
 	}
 
 	/**
-	 * ローカルストレージへデータを保存する.
-	 * @returns true:成功、false:失敗
+	 * 他のタブで更新した別枠を巻き戻さず、保存に成功した場合だけ画面側のデータを更新する。
+	 * @returns {string} 表示名。書き込み失敗または同じ枠の競合時は空文字。
 	 */
-	static SaveToLocalStorageMIG () {
-
-		// ローカルストレージが使用不可の場合、処理しない
-		if (!this.isAvailableBrowserStorage(CSaveController.STORAGE_TYPE_LOCALSTORAGE)) {
-			return false;
-		}
-
-		// キャラクターデータを保存
-		const rrtsdTextArray = [];
-		for (let idx = 0; idx < this.#charaDataArray.length; idx++) {
-
-			const propArray = [];
-
-			// 名前、セーブデータを追加
-			propArray.push(this.#charaDataArray[idx][0]);
-			propArray.push(this.#charaDataArray[idx][1]);
-
-			// 全プロパティを結合
-			const propText = propArray.join(CSaveController.STORAGE_DATA_DELIMITER_PROP);
-
-			// 全体テキスト配列に追加
-			rrtsdTextArray.push(propText);
-		}
-
-		// 全体を結合
-		const rrtsdText = rrtsdTextArray.join(CSaveController.STORAGE_DATA_DELIMITER_UNIT);
-
-		// ストレージに設定
+	static #writeCharaSlot (index, next) {
+		const key = this.STORAGE_NAME_CHARA_DATA;
+		const separator = this.STORAGE_DATA_DELIMITER_PROP;
 		try {
-			localStorage.setItem(CSaveController.STORAGE_NAME_CHARA_DATA, rrtsdText);
+			const stored = localStorage.getItem(key);
+			const slots = stored ? stored.split(this.STORAGE_DATA_DELIMITER_UNIT) : [];
+			// 同じ枠の内容が読み込み時から変わっていたら、未確認の上書き・削除を防ぐ。
+			if ((slots[index] ?? separator) !== this.#charaDataArray[index].join(separator)) {
+				return "";
+			}
+			while (slots.length < this.CHARA_DATA_COUNT) slots.push(separator);
+			slots[index] = next.join(separator);
+			localStorage.setItem(key, slots.join(this.STORAGE_DATA_DELIMITER_UNIT));
+		} catch {
+			return "";
 		}
-		catch (err) {
-			return false;
-		}
-
-		return true;
+		this.#charaDataArray[index] = next;
+		return this.getDisplayName(index);
 	}
 
 
@@ -1059,17 +1006,21 @@ export class CSaveController {
 	 * @returns 
 	 */
 	static exportAllCharaData() {
-		// ローカルストレージが使用不可の場合、処理しない
-		if (!this.isAvailableBrowserStorage(CSaveController.STORAGE_TYPE_LOCALSTORAGE)) {
+		let dataText;
+		try {
+			dataText = localStorage.getItem(this.STORAGE_NAME_CHARA_DATA);
+		} catch {
+			alert("セーブデータを読み取れません。ブラウザの保存設定を確認してください。");
 			return;
-		}		
-		const dataText = localStorage.getItem(CSaveController.STORAGE_NAME_CHARA_DATA);	// 全セーブデータが結合された文字列
+		}
 		if(dataText){
 			const saveData = new Blob([`#ratoriohub-savedata#\n${dataText}`], {type:"text/plain"});
-			let a = document.createElement("a");
-			a.href = URL.createObjectURL(saveData);
+			const a = document.createElement("a");
+			const url = URL.createObjectURL(saveData);
+			a.href = url;
 			a.download = "ratoriohub.txt";
 			a.click();
+			setTimeout(() => URL.revokeObjectURL(url), 0);
 		}
 	}
 
@@ -1078,29 +1029,49 @@ export class CSaveController {
 	 * @returns 
 	 */
 	static importAllCharaData() {
-		// ローカルストレージが使用不可の場合、処理しない
-		if (!this.isAvailableBrowserStorage(CSaveController.STORAGE_TYPE_LOCALSTORAGE)) {
-			return;
-		}
-		let input = document.createElement("input");
+		const input = document.createElement("input");
 		input.type = "file";
-		input.onchange = function(e){
-			const file = e.target.files[0]
-			let reader = new FileReader();
-			reader.onload = function(ev){
-				const saveData = ev.target.result.split("\n");
-				if (saveData[0] === "#ratoriohub-savedata#") {
-					if (confirm("【重要】ブラウザに保存されているROラトリオHUBの全てのセーブデータが、選択したファイルの内容で上書きされます。\n\nこの操作は元に戻すことができません。本当に読み込みますか？")) {
-						localStorage.setItem(CSaveController.STORAGE_NAME_CHARA_DATA, saveData[1]);
-						location.reload();
-					}
-				} else {
-					alert("指定されたセーブデータファイルが不正です。読み込めません。");
-				}
-			};
-			reader.readAsText(file);
+		input.onchange = async () => {
+			const file = input.files[0];
+			if (!file) return;
+			let data;
+			try {
+				data = this.#readBackup(await file.text());
+			} catch {
+				alert("ファイルを読み取れませんでした。保存中のデータは変更していません。");
+				return;
+			}
+			if (!data) {
+				alert("指定されたセーブデータファイルが不正です。読み込めません。");
+				return;
+			}
+			if (!confirm("【重要】ブラウザに保存されているROラトリオHUBの全てのセーブデータが、選択したファイルの内容で上書きされます。\n\nこの操作は元に戻すことができません。本当に読み込みますか？")) return;
+			try {
+				localStorage.setItem(this.STORAGE_NAME_CHARA_DATA, data);
+			} catch {
+				alert("インポートに失敗しました。保存先の空き容量とブラウザの保存設定を確認してください。");
+				return;
+			}
+			location.reload();
 		};
 		input.click();
+	}
+
+	/** ファイルのヘッダと各保存枠の形式を確認する。旧版の少ない枠数も受け付ける。 */
+	static #readBackup(text) {
+		const [header, data, ...extra] = text.split(/\r?\n/);
+		if (header !== "#ratoriohub-savedata#" || !data || extra.some(line => line !== "")) return null;
+		const slots = data.split(this.STORAGE_DATA_DELIMITER_UNIT);
+		if (slots.length > this.CHARA_DATA_COUNT) return null;
+		for (const slot of slots) {
+			if (slot === this.STORAGE_DATA_DELIMITER_PROP) continue;
+			const [name, query, tail] = slot.split(this.STORAGE_DATA_DELIMITER_PROP);
+			if (!name || !query || tail !== undefined || name.length % 4 !== 0
+				|| name.length > this.CHARA_DATA_NAME_LENGTH * 4
+				|| !/^[a-zA-Z0-9_-]+$/.test(name) || this.sanitizeDataText(query) !== query) return null;
+			if (query.startsWith("dx")) this.#decodeCompressedData(query);
+		}
+		return data;
 	}
 
 }

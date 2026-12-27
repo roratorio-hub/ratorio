@@ -31,7 +31,7 @@ export function OnClickSaveSaveData () {
 	// データを保存
 	const dispName = CSaveController.saveCharaData(dataIndex, inputtedName);
 	if (dispName.length == 0) {
-		alert("データのセーブに失敗しました。\nローカルストレージの使用が許可されているか確認してください。");
+		alert("セーブできませんでした。別のタブで同じ枠を変更していないか、保存先の空き容量とブラウザの設定を確認してください。");
 		return;
 	}
 	// セレクトボックスの更新
@@ -42,20 +42,26 @@ export function OnClickSaveSaveData () {
 }
 
 /**
- * Cookieに保存されているセーブデータをクリップボードにコピーする関数
+ * ブラウザに保存されているセーブデータをクリップボードにコピーする関数
  * 不具合報告用に
  */
-export function OnClickClipboardSaveData() {
+export async function OnClickClipboardSaveData() {
 	const dataIndex = HtmlGetObjectValueByIdAsInteger("OBJID_SELECT_SAVE_DATA_MIG", 0);
 	const savedata = CSaveController.getSaveData(dataIndex);
 	if (savedata[1].length == 0) {
 		alert("そのセーブスロットは空です。不具合が発生するセーブデータを選択した状態でボタンを押してください。")
 		return;
 	}
-	navigator.clipboard.writeText(`${location.href}?${savedata[1]}`);
+	const url = `${location.href.split(/[?#]/)[0]}?${savedata[1]}`;
+	let title = "セーブデータをクリップボードにコピーしました";
+	try {
+		await navigator.clipboard.writeText(url);
+	} catch {
+		title = "コピーできませんでした。下のURLを手動でコピーしてください";
+	}
 	ModalWindow.createModal({
-		title: `セーブデータをクリップボードにコピーしました`,
-		message: `セーブデータ名：${savedata[0]} \n問い合わせフォームに貼り付けて報告してください。\n\n${location.href}?${savedata[1]}`,
+		title,
+		message: `セーブデータ名：${savedata[0]} \n問い合わせフォームに貼り付けて報告してください。\n\n${url}`,
 		buttons: [
 			{ label: "閉じる", value: "close", color: "#dc3545" },
 		],
@@ -99,6 +105,10 @@ export function OnClickDeleteSaveData () {
 	}
 	// データを削除
 	const dispName = CSaveController.deleteCharaData(dataIndex);
+	if (!dispName) {
+		alert("削除できませんでした。別のタブで同じ枠を変更していないか、ブラウザの保存設定を確認してください。");
+		return;
+	}
 	// セレクトボックスの更新
 	const objSelect = document.getElementById("OBJID_SELECT_SAVE_DATA_MIG");
 	if (objSelect) {
