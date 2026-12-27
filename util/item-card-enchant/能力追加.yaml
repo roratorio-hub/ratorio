@@ -1,13 +1,9 @@
 patch_list:
-  - card_name: 潜在解放(マイスターIV)
-    set_with: [{card_name: 豪傑}]
+  - item_name: 暴食のクラウン(ウィンドホーク)
+    remove:
+      - {name: 再使用待機時間減少, skill: マゼンタトラップ, value: 2000}
+      - {name: 再使用待機時間減少, skill: コバルトトラップ, value: 2000}
+      - {name: 再使用待機時間減少, skill: メイズトラップ, value: 2000}
+      - {name: 再使用待機時間減少, skill: ヴェルデュールトラップ, value: 2000}
     capabilities:
-      - {name: 再使用待機時間減少, skills: ["スパークブラスター", "トリプルレーザー", "エナジーキャノネード", "攻撃装置有効化", "オーバードライブプロトコル"], value: 100}
-  - card_name: 潜在解放(マイスターIX)
-    set_with: [{card_name: 豪傑}]
-    capabilities:
-      - {name: 再使用待機時間減少, skills: ["トリプルレーザー", "エナジーキャノネード", "オーバードライブプロトコル"], value: 100}
-  - card_name: 潜在解放(マイスターXIV)
-    set_with: [{card_name: 豪傑}]
-    capabilities:
-      - {name: 再使用待機時間減少, skills: ["スパークブラスター", "攻撃装置有効化", "オーバードライブプロトコル"], value: 100}
+      - {name: 再使用待機時間減少, skills: [マゼンタトラップ, コバルトトラップ, メイズトラップ, ヴェルデュールトラップ], value: 2000, at_refine: 7}
