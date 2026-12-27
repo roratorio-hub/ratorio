@@ -189,7 +189,6 @@ function CalcBasicStatusBonus(jobBonusArray) {
 	let cardCountBody = 0;
 	let cardCountShoulder = 0;
 	let cardCountShoes = 0;
-	let prefetch = 0;
 
 	// スーパーノービスの無死亡ボーナス
 	if (
@@ -407,16 +406,6 @@ function CalcBasicStatusBonus(jobBonusArray) {
 			wSPC_LUK += 2 * hoshino_shukufuku;
 			break;
 	}
-
-	//----------------------------------------------------------------
-	// 「宇宙の構え」の、＋効果
-	//----------------------------------------------------------------
-	wSPC_STR += 5 * UsedSkillSearch(SKILL_ID_UCHUNO_KAMAE);
-	wSPC_AGI += 5 * UsedSkillSearch(SKILL_ID_UCHUNO_KAMAE);
-	wSPC_VIT += 5 * UsedSkillSearch(SKILL_ID_UCHUNO_KAMAE);
-	wSPC_INT += 5 * UsedSkillSearch(SKILL_ID_UCHUNO_KAMAE);
-	wSPC_DEX += 5 * UsedSkillSearch(SKILL_ID_UCHUNO_KAMAE);
-	wSPC_LUK += 5 * UsedSkillSearch(SKILL_ID_UCHUNO_KAMAE);
 
 	if(GetLowerJobSeriesID(n_A_JOB)==41 && EquipNumSearch(672)) wSPC_AGI += 1;
 	if(GetLowerJobSeriesID(n_A_JOB)==41 && EquipNumSearch(673)) wSPC_INT += 1;
@@ -2463,8 +2452,6 @@ function CalcBasicStatusBonus(jobBonusArray) {
 		break;
 	}
 
-	wSPC_VIT += 5 * UsedSkillSearch(SKILL_ID_DEFENCE);
-
 	/**
 	 * プレイヤー状態異常「メロディーオブシンク」の効果
 	 */
@@ -2505,25 +2492,25 @@ function CalcBasicStatusBonus(jobBonusArray) {
 		wSPC_LUK -= 100;
 	}
 
-	/** ドルイド「ネイチャーシールド」による Vit・Int + 効果 */
-	prefetch = UsedSkillSearch(SKILL_ID_NATURE_SHIELD);
-	if (prefetch > 0) {
-		wSPC_VIT += prefetch;
-		wSPC_INT += prefetch;
-	}
-
-	/** ドルイド「プリーニング」による Agi・Dex + 効果 */
-	prefetch = UsedSkillSearch(SKILL_ID_PREENING);
-	if (prefetch > 0) {
-		wSPC_AGI += 2 * prefetch;
-		wSPC_DEX += 2 * prefetch;
-	}
-
-	/** ドルイド「ブラッドハウリング」による Str・Luk + 効果 */
-	prefetch = UsedSkillSearch(SKILL_ID_BLOOD_HOWLING);
-	if (prefetch > 0) {
-		wSPC_STR += 2 * prefetch;
-		wSPC_LUK += 2 * prefetch;
+	//----------------------------------------------------------------
+	// 「Lv × 固定値」だけの支援スキル. 同種のスキルはこの表に1行足す
+	// （条件付きの効果・集中力向上が乗る効果・デバフは対象外）
+	//----------------------------------------------------------------
+	const fixedSkillBonuses = [
+		[SKILL_ID_UCHUNO_KAMAE, { str: 5, agi: 5, vit: 5, int: 5, dex: 5, luk: 5 }],	// 宇宙の構え
+		[SKILL_ID_DEFENCE, { vit: 5 }],	// ディフェンス
+		[SKILL_ID_NATURE_SHIELD, { vit: 1, int: 1 }],	// ネイチャーシールド
+		[SKILL_ID_PREENING, { agi: 2, dex: 2 }],	// プリーニング
+		[SKILL_ID_BLOOD_HOWLING, { str: 2, luk: 2 }],	// ブラッドハウリング
+	];
+	for (const [skillId, { str = 0, agi = 0, vit = 0, int = 0, dex = 0, luk = 0 }] of fixedSkillBonuses) {
+		const lv = UsedSkillSearch(skillId);
+		wSPC_STR += str * lv;
+		wSPC_AGI += agi * lv;
+		wSPC_VIT += vit * lv;
+		wSPC_INT += int * lv;
+		wSPC_DEX += dex * lv;
+		wSPC_LUK += luk * lv;
 	}
 
 	if(n_A_PassSkill7[49]){
