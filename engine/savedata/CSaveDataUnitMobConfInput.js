@@ -19,6 +19,16 @@ export class CSaveDataUnitMobConfInput extends CSaveDataUnitBase {
         return 1;
     }
 
+    #legacyZeroDefaults = false;
+
+    parse (dataText, bitOffset) {
+        const nextOffset = super.parse(dataText, bitOffset);
+        // translateFromOldFormat は未使用の項目も含めて全32ビットを立て、
+        // 移行できない経験値などに0を入れる。圧縮前にこの旧形式だけを識別する。
+        this.#legacyZeroDefaults = this.getProp(CSaveDataConst.propNameParseCtrlFlag) === 0xffff_ffffn;
+        return nextOffset;
+    }
+
     /**
      * 処理順に並んだプロパティ名（自身のプロパティのみ）.
      */
@@ -126,7 +136,8 @@ export class CSaveDataUnitMobConfInput extends CSaveDataUnitBase {
      * @returns {boolean} true:空である、false:空でない
      */
     isEmptyUnit () {
-        const defaultValues = [0n, 1n];
+        // 現行の手入力欄では HP・DEF 等の初期値は1。明示的な0だけでもユニットを残す。
+        const defaultValues = this.#legacyZeroDefaults ? [0n, 1n] : [1n];
         const propNames = this.constructor.#propNamesSelf.slice();
         // すべてのプロパティがデフォルト値であるかを検査する
         for (let idx = 0; idx < propNames.length; idx++) {

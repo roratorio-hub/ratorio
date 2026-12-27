@@ -129,7 +129,7 @@ import {
     MOB_CONF_INPUT_DATA_INDEX_AGI, MOB_CONF_INPUT_DATA_INDEX_ATK, MOB_CONF_INPUT_DATA_INDEX_BASE_EXP, MOB_CONF_INPUT_DATA_INDEX_BOSS_TYPE, MOB_CONF_INPUT_DATA_INDEX_DEF, MOB_CONF_INPUT_DATA_INDEX_DEX,
     MOB_CONF_INPUT_DATA_INDEX_ELEMENT, MOB_CONF_INPUT_DATA_INDEX_GRASS_TYPE, MOB_CONF_INPUT_DATA_INDEX_HP, MOB_CONF_INPUT_DATA_INDEX_INT, MOB_CONF_INPUT_DATA_INDEX_JOB_EXP, MOB_CONF_INPUT_DATA_INDEX_LUK,
     MOB_CONF_INPUT_DATA_INDEX_LV, MOB_CONF_INPUT_DATA_INDEX_MATK, MOB_CONF_INPUT_DATA_INDEX_MDEF, MOB_CONF_INPUT_DATA_INDEX_RACE, MOB_CONF_INPUT_DATA_INDEX_RANGE, MOB_CONF_INPUT_DATA_INDEX_SIZE,
-    MOB_CONF_INPUT_DATA_INDEX_STR, MOB_CONF_INPUT_DATA_INDEX_VIT,
+    MOB_CONF_INPUT_DATA_INDEX_STR, MOB_CONF_INPUT_DATA_INDEX_VIT, MOB_CONF_INPUT_DATA_INDEX_RES, MOB_CONF_INPUT_DATA_INDEX_MRES,
 } from "../const/EnumMobConfId.js";
 
 
@@ -301,6 +301,8 @@ export class CSaveDataManager {
 				[CSaveDataConst.propNameMobRace, MOB_CONF_INPUT_DATA_INDEX_RACE],
 				[CSaveDataConst.propNameMobBossType, MOB_CONF_INPUT_DATA_INDEX_BOSS_TYPE],
 				[CSaveDataConst.propNameMobGrassType, MOB_CONF_INPUT_DATA_INDEX_GRASS_TYPE],
+				[CSaveDataConst.propNameStRes, MOB_CONF_INPUT_DATA_INDEX_RES],
+				[CSaveDataConst.propNameStMres, MOB_CONF_INPUT_DATA_INDEX_MRES],
 			])
 		],
 		[
@@ -1683,7 +1685,10 @@ export class CSaveDataManager {
 			const propName = propNames[idx];
 			const propIndex = objIDMap.get(propName);
 			const propValue = (ctrlFlag & 1n) ? floorBigInt40(saveDataUnit.getProp(propName)) : 0;
-			loads.push({ propIndex, propValue });
+			// 入力欄のない Pow〜CRate もフラグは1ビットずつ消費する。
+			if (propIndex !== undefined) {
+				loads.push({ propIndex, propValue });
+			}
 			ctrlFlag >>= 1n;
 		}
 		return loads;

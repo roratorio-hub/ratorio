@@ -99,6 +99,7 @@ import {
     MOB_CONF_INPUT_DATA_INDEX_MDEF, MOB_CONF_INPUT_DATA_INDEX_BASE_EXP, MOB_CONF_INPUT_DATA_INDEX_JOB_EXP,
     MOB_CONF_INPUT_DATA_INDEX_SIZE, MOB_CONF_INPUT_DATA_INDEX_ELEMENT, MOB_CONF_INPUT_DATA_INDEX_RACE,
     MOB_CONF_INPUT_DATA_INDEX_BOSS_TYPE, MOB_CONF_INPUT_DATA_INDEX_GRASS_TYPE,
+    MOB_CONF_INPUT_DATA_INDEX_RES, MOB_CONF_INPUT_DATA_INDEX_MRES,
 } from "../const/EnumMobConfId.js";
 import { g_attackMethodBridge } from "../battle/CAttackMethodDataBridge.js";
 import {
@@ -334,6 +335,8 @@ export function extractSaveModelFromState() {
         race: GetMobConfInput(MOB_CONF_INPUT_DATA_INDEX_RACE) ?? 0,
         bossType: GetMobConfInput(MOB_CONF_INPUT_DATA_INDEX_BOSS_TYPE) ?? 0,
         grassType: GetMobConfInput(MOB_CONF_INPUT_DATA_INDEX_GRASS_TYPE) ?? 0,
+        res: GetMobConfInput(MOB_CONF_INPUT_DATA_INDEX_RES) ?? 0,
+        mres: GetMobConfInput(MOB_CONF_INPUT_DATA_INDEX_MRES) ?? 0,
     };
     model.mobConfKyouka = n_B_KYOUKA.slice();
     model.mobConfIjyou = n_B_IJYOU.slice();
@@ -771,11 +774,8 @@ function buildMobConfPlayer2Unit(model) {
 
 /**
  * モンスター手入力欄ユニットを組み立てる.
- * 特性ステータス系12項目（Pow〜Mres）は現行UIの入力元が無いため常に0
- * （CSaveDataManager#applyDataToControlsMobConfInput() が参照する objectIDMapMap の
- * MOB_CONF_INPUT型エントリに、この12項目に対応する MOB_CONF_INPUT_DATA_INDEX_* が
- * 登録されていない。うち Res/Mres は CMobConfInput.js 自体には格納領域があるが、
- * セーブデータのマッピングテーブルには繋がっていない）。
+ * v1 の RES・MRES は各14ビット（0〜16383）。手入力欄の上限はこれより大きい。
+ * 範囲外の値は下位ビットだけが別の数値として残らないよう、従来どおり保存しない。
  */
 function buildMobConfInputUnit(model) {
     const UnitClass = CSaveDataUnitTypeManager.getUnitClass(SAVE_DATA_UNIT_TYPE_MOB_CONF_INPUT);
@@ -783,10 +783,12 @@ function buildMobConfInputUnit(model) {
     unit.SetUpAsDefault();
     unit.setProp(CSaveDataConst.propNameOptCode, 0);
     const c = model.mobConfInput;
+    const saveResistance = (value) => value >= 0 && value < 2 ** 14 ? value : 0;
     const mig = [
         c.lv, c.hp, c.str, c.int, c.vit, c.dex, c.agi, c.luk, c.atk, c.matk,
         c.range, c.def, c.mdef, c.baseExp, c.jobExp, c.size, c.element, c.race, c.bossType, c.grassType,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // Pow,Sta,Wis,Spl,Con,Crt,PAtk,SMatk,HPlus,CRate,Res,Mres — 入力元なし
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // Pow〜CRate は入力欄なし
+        saveResistance(c.res), saveResistance(c.mres),
     ];
     fillConfigValuesFromMigArray(unit, UnitClass, 2, mig);
     unit.doCompaction();
