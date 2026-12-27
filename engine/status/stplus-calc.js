@@ -2490,6 +2490,27 @@ export function StPlusCalc() {
 		wSPC_LUK -= 100;
 	}
 
+	/** ドルイド「ネイチャーシールド」による Vit・Int + 効果 */
+	prefetch = UsedSkillSearch(SKILL_ID_NATURE_SHIELD);
+	if (prefetch > 0) {
+		wSPC_VIT += prefetch;
+		wSPC_INT += prefetch;
+	}
+
+	/** ドルイド「プリーニング」による Agi・Dex + 効果 */
+	prefetch = UsedSkillSearch(SKILL_ID_PREENING);
+	if (prefetch > 0) {
+		wSPC_AGI += 2 * prefetch;
+		wSPC_DEX += 2 * prefetch;
+	}
+
+	/** ドルイド「ブラッドハウリング」による Str・Luk + 効果 */
+	prefetch = UsedSkillSearch(SKILL_ID_BLOOD_HOWLING);
+	if (prefetch > 0) {
+		wSPC_STR += 2 * prefetch;
+		wSPC_LUK += 2 * prefetch;
+	}
+
 	if(n_A_PassSkill7[49]){
 		wSPC_STR += 10;
 		wSPC_AGI += 10;
@@ -2588,6 +2609,7 @@ export function StPlusCalc() {
 	}
 	if(g_confDataDebuff[CCharaConfDebuff.CONF_ID_DECAGI]) wSPC_AGI -= (g_confDataDebuff[CCharaConfDebuff.CONF_ID_DECAGI] + 2);
 	if(g_confDataDebuff[CCharaConfDebuff.CONF_ID_CURSE]) wSPC_LUK = -1 * n_A_LUK;
+	// STR〜LUK の補正はこの行より上で足す（下で足すと表示にしか反映されない）
 	set_n_A_STR(n_A_STR + (wSPC_STR));
 	set_n_A_AGI(n_A_AGI + (wSPC_AGI));
 	set_n_A_VIT(n_A_VIT + (wSPC_VIT));
@@ -2734,27 +2756,6 @@ export function StPlusCalc() {
 	// 「ナイトウォッチ」スキル「グレネードマスタリー」による効果
 	if ((sklLv = Math.max(LearnedSkillSearch(SKILL_ID_GRENADE_MASTERY), UsedSkillSearch(SKILL_ID_GRENADE_MASTERY))) > 0) {
 		wSPC_CON += sklLv
-	}
-
-	/** ドルイド「ネイチャーシールド」による Vit・Int + 効果 */
-	prefetch = UsedSkillSearch(SKILL_ID_NATURE_SHIELD);
-	if (prefetch > 0) {
-		wSPC_VIT += prefetch;
-		wSPC_INT += prefetch;
-	}
-
-	/** ドルイド「プリーニング」による Agi・Dex + 効果 */
-	prefetch = UsedSkillSearch(SKILL_ID_PREENING);
-	if (prefetch > 0) {
-		wSPC_AGI += 2 * prefetch;
-		wSPC_DEX += 2 * prefetch;
-	}
-
-	/** ドルイド「ブラッドハウリング」による Str・Luk + 効果 */
-	prefetch = UsedSkillSearch(SKILL_ID_BLOOD_HOWLING);
-	if (prefetch > 0) {
-		wSPC_STR += 2 * prefetch;
-		wSPC_LUK += 2 * prefetch;
 	}
 
 	// 特性ステータス補正の保持
