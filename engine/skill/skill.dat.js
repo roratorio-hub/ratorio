@@ -2483,7 +2483,7 @@ export const SkillObjNew = [
 		[999,1,"通常攻撃"],
 		[1000,1,"通常攻撃"],
 		[1001,1,"x"],
-		[1002,5,"(×)サーヴァントウェポン","DK_SERVANTWEAPON"],	// 公式サイトでは「サーヴァントウェポンアタック」と表記
+		[1002,5,"サーヴァントウェポン","DK_SERVANTWEAPON"],	// 公式サイトでは「サーヴァントウェポンアタック」と表記
 		[1003,5,"サーヴァントウェポン：サイン","DK_SERVANT_W_SIGN"],
 		[1004,5,"サーヴァントウェポン：ファントム","DK_SERVANT_W_PHANTOM"],
 		[1005,5,"サーヴァントウェポン：デモリッション","DK_SERVANT_W_DEMOL"],
@@ -2784,7 +2784,7 @@ export const SkillObjNew = [
 		[1300,5,"天気身月","SKE_SKY_MOON"],
 		[1301,5,"天星の行","SKE_STAR_LIGHT_KICK"],
 		[1302,5,"烈火気弾","IQ_BLAZING_FLAME_BLAST"],
-		[1303,7,"(×)タイガーバトリング","SH_CHUL_HO_BATTERING"],
+		[1303,7,"タイガーバトリング","SH_CHUL_HO_BATTERING"],
 		[1304,7,"ディアースピリットパワー","SH_HYUN_ROK_SPIRIT_POWER"],
 		[1305,5,"ヒットアンドスライディング","ABC_HIT_AND_SLIDING"],
 		[1306,5,"チェイシングブレイク","ABC_CHASING_BREAK"],
@@ -2878,7 +2878,7 @@ export const SkillObjNew = [
 		[1393,1,"(△)グレイシアノヴァ","AT_GLACIER_NOVA"],
 		[1394,1,"(△)グラウンドブルーム","AT_GROUND_BLOOM"],
 		[1395,1,"ゼファーリンク","AT_ZEPHYR_LINK"],
-		[1396,5,"(×)サーヴァントウェポン：クリーブ","DK_SERVANT_W_CLEAVE"],
+		[1396,5,"サーヴァントウェポン：クリーブ","DK_SERVANT_W_CLEAVE"],
 		[1397,5,"シールドスラム","IG_SHIELD_SLAM"],
 		[1398,3,"(×)レイスダッシュ","AG_WRAITH_DASH"],
 		[1399,5,"エレメンタルインテグレーション","EM_ELEMENTAL_INTEGRATION"],

@@ -14,6 +14,11 @@ import {
 import {
     set_n_A_AGI, set_n_A_VIT, set_n_A_INT, set_n_A_LUK, set_n_A_BodyZokusei, set_n_A_JOB, set_n_A_JobLV, set_SU_STR, set_n_A_Equip,
 } from '@engine/runtime/roro-state.js';
+import { g_pureStatus, StoreSpecStatusBonusAll } from '@engine/chara/hmjob.js';
+import { MIG_PARAM_ID_CRT, MIG_PARAM_ID_SPL, MIG_PARAM_ID_STA, MIG_PARAM_ID_WIS } from '@engine/const/EnumMigItemParamId.js';
+import {
+    STATE_NEW_ID_CONFLAGRATION, STATE_NEW_ID_HIGHLYPOISONOUS, STATE_NEW_ID_RAPIDCOOLING, STATE_NEW_ID_TORRENT,
+} from '@engine/const/EnumStateId.js';
 import { ELM_ID_UNDEAD } from '@engine/const/EnumElmId.js';
 import { EQUIP_REGION_ID_COUNT } from '@engine/const/EnumMigItemParamId.js';
 import { STATE_ID_STONE, STATE_ID_FROZEN, STATE_ID_CURSED, STATE_R_ID_CHILLED } from '@engine/const/EnumStateId.js';
@@ -84,6 +89,20 @@ describe('CExtraInfoAreaComponentManagerCalc.js', () => {
             set_n_A_LUK(0);
             const result = CalcResistState(charaData);
             expect(result.paramValueArray[STATE_ID_CURSED]).toBe(100);
+        });
+    });
+
+    describe('CalcResistStateR の特性ステータスによる持続時間', () => {
+        it('直前に保存した特性ステータス補正（素の値との合計）で短くなる', () => {
+            for (const id of [MIG_PARAM_ID_STA, MIG_PARAM_ID_WIS, MIG_PARAM_ID_SPL, MIG_PARAM_ID_CRT]) {
+                g_pureStatus[id] = 10;
+            }
+            StoreSpecStatusBonusAll(0, 20, 20, 20, 0, 20); // POW, STA, WIS, SPL, CON, CRT
+            const { paramTimeArray } = CalcResistStateR();
+            expect(paramTimeArray[STATE_NEW_ID_HIGHLYPOISONOUS]).toBe(6);
+            expect(paramTimeArray[STATE_NEW_ID_TORRENT]).toBe(6);
+            expect(paramTimeArray[STATE_NEW_ID_CONFLAGRATION]).toBe(6);
+            expect(paramTimeArray[STATE_NEW_ID_RAPIDCOOLING]).toBe(7);
         });
     });
 

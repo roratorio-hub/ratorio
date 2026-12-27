@@ -16,6 +16,7 @@
  */
 import { LearnedSkillSearch } from "../skill/learnedskill.js";
 import { UsedSkillSearch } from "../skill/skillstate.js";
+import { GetTotalSpecStatus } from "../bridge/hmjob-bridge.js";
 import { zokusei } from "../data/element-affinity.dat.js";
 import { ItemObjNew } from "../equip/item.dat.js";
 import {
@@ -30,7 +31,7 @@ import { g_constDataManager } from "../runtime/global.js";
 import { GetBaseExpTable, GetBaseLevelMax, GetJobExpTable, GetJobLevelMax } from "../data/mig.job.h.js";
 import {
     n_A_JOB, SU_STR, n_A_JobLV, n_A_AGI, n_A_VIT, n_A_INT,
-    n_A_LUK, n_A_STA, n_A_WIS, n_A_SPL, n_A_CRT, n_A_BodyZokusei, n_A_Equip,
+    n_A_LUK, n_A_BodyZokusei, n_A_Equip,
 } from "../runtime/roro-state.js";
 import { n_A_BaseLV, n_tok, n_tok_no_limit } from "../runtime/ro4-state.js";
 import { ELM_ID_COUNT, ELM_ID_UNDEAD } from "../const/EnumElmId.js";
@@ -38,7 +39,9 @@ import { CHARA_DATA_INDEX_MAXHP, CHARA_DATA_INDEX_MAXSP, CHARA_DATA_INDEX_MDEF_D
 import { CONST_DATA_KIND_JOB } from "../const/EnumConstDataKind.js";
 import { ITEM_DATA_INDEX_WEIGHT } from "../const/EnumItemDataIndex.js";
 import { ITEM_SP_HEAL_UP_USED, ITEM_SP_HEAL_UP_USING, ITEM_SP_RESIST_ELM_VANITY, ITEM_SP_RESIST_STATE_POISON, ITEM_SP_RESIST_STATE_R_CHILLED } from "../const/EnumItemSpId.js";
-import { EQUIP_REGION_ID_COUNT } from "../const/EnumMigItemParamId.js";
+import {
+    EQUIP_REGION_ID_COUNT, MIG_PARAM_ID_CRT, MIG_PARAM_ID_SPL, MIG_PARAM_ID_STA, MIG_PARAM_ID_WIS,
+} from "../const/EnumMigItemParamId.js";
 import { MONSTER_DATA_INDEX_BASE_EXP, MONSTER_DATA_INDEX_JOB_EXP } from "../const/EnumMonsterDataIndex.js";
 import {
     STATE_ID_BLEEDING, STATE_ID_BLIND, STATE_ID_CONFUSE, STATE_ID_CURSED, STATE_ID_FROZEN,
@@ -364,14 +367,14 @@ export function CalcResistStateR() {
                 // 耐性は術者とターゲットのBaseLv差による
                 paramValueArray[idx] = 0;
                 // 持続時間はターゲットのSTAにより2秒まで減少する
-                paramTimeArray[idx] = Math.max(2, 9 - Math.floor(n_A_STA / 10));
+                paramTimeArray[idx] = Math.max(2, 9 - Math.floor(GetTotalSpecStatus(MIG_PARAM_ID_STA) / 10));
                 break;
 
             case STATE_NEW_ID_TORRENT: //激流
                 // 耐性は術者とターゲットのBaseLv差による
                 paramValueArray[idx] = 0;
                 // 持続時間はターゲットのWISにより2秒まで減少する
-                paramTimeArray[idx] = Math.max(2, 9 - Math.floor(n_A_WIS / 10));
+                paramTimeArray[idx] = Math.max(2, 9 - Math.floor(GetTotalSpecStatus(MIG_PARAM_ID_WIS) / 10));
                 break;
 
             case STATE_NEW_ID_MELANCHOLY: //憂鬱
@@ -392,7 +395,7 @@ export function CalcResistStateR() {
                 // 耐性は術者とターゲットのBaseLv差による
                 paramValueArray[idx] = 0;
                 // 持続時間はターゲットのSPLにより2秒まで減少する
-                paramTimeArray[idx] = Math.max(2, 9 - Math.floor(n_A_SPL / 10));
+                paramTimeArray[idx] = Math.max(2, 9 - Math.floor(GetTotalSpecStatus(MIG_PARAM_ID_SPL) / 10));
                 break;
 
             case STATE_NEW_ID_RAPIDCOOLING: //急冷
@@ -400,7 +403,7 @@ export function CalcResistStateR() {
                 // 耐性は術者とターゲットのBaseLv差による
                 paramValueArray[idx] = 0;
                 // 持続時間はターゲットのCRTにより3秒まで減少する
-                paramTimeArray[idx] = Math.max(3, 10 - Math.floor(n_A_CRT / 10));
+                paramTimeArray[idx] = Math.max(3, 10 - Math.floor(GetTotalSpecStatus(MIG_PARAM_ID_CRT) / 10));
                 break;
 
             case STATE_NEW_ID_UNHAPPINESS: //不幸
