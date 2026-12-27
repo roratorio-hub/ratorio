@@ -36,6 +36,8 @@ type Row = {
     patk?: number;
     smatk?: number;
     plus12?: number[];
+    /** 特性ステータス6種（Pow〜Crt）へのその行だけの加算値。 */
+    plusSpec?: number[];
     passive?: Record<string, number>;
     learned?: Record<string, number>;
     option?: number[];
@@ -51,7 +53,9 @@ type Table = {
     jobLv: number;
     status: number[];
     pure: number[];
-    weapon: 'rod' | 'knife' | 'pike' | 'mace' | 'katana' | 'gisarme';
+    weapon: 'rod' | 'knife' | 'pike' | 'mace' | 'katana' | 'gisarme' | 'nekojarashi';
+    /** 武器の精錬値。省略時は未精錬。 */
+    refine?: number;
     customPlus?: number;
     fit?: { basic: number[]; spec: number[] };
     atkPlus?: number;
@@ -156,13 +160,13 @@ async function measureTable(page: Page, table: Table): Promise<RowResult[]> {
             const [str, agi, vit, int, dex, luk] = t.status;
             Object.assign(m.status, { baseLv: t.baseLv, jobLv: t.jobLv, str, agi, vit, int, dex, luk });
             t.pure.forEach((v, i) => { m.pureStatus[6 + i] = v; });
-            // 未精錬の武器 [アイテムID, 武器種]
+            // 武器 [アイテムID, 武器種]
             const [itemId, kind] = {
-                rod: [85, 9], knife: [1, 1], pike: [50, 4], mace: [72, 8], katana: [37, 3], gisarme: [53, 5],
+                rod: [85, 9], knife: [1, 1], pike: [50, 4], mace: [72, 8], katana: [37, 3], gisarme: [53, 5], nekojarashi: [3327, 9],
             }[t.weapon];
             m.equip[0] = itemId;
             m.weapon.type = kind;
-            m.weapon.atkPlus = 0;
+            m.weapon.atkPlus = t.refine ?? 0;
             for (const k of KEYS) m.confCustomStatus[CS[`CONF_ID_${k}_PLUS`]] = t.customPlus ?? 0;
             m.confSanzi[C3.CONF_ID_EXPIATIO] = 5;
             return m;
@@ -207,6 +211,7 @@ async function measureTable(page: Page, table: Table): Promise<RowResult[]> {
                     m.learnedSkill[i] = v;
                 }
                 for (const idx of row.plus12 ?? []) m.pureStatus[idx] += 12;
+                (row.plusSpec ?? []).forEach((v: number, i: number) => { m.pureStatus[6 + i] += v; });
                 MD.MonsterObjNew[TARGET_MOB_ID][RACE_INDEX] = row.race ?? originalRace;
 
                 // 基準値（通常攻撃またはボルトLv1）とステータス合計
