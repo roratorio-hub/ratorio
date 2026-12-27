@@ -196,8 +196,8 @@ const COEF_CASES: CoefCase[] = [
     ['SH_HOWLING_OF_CHUL_HO', '通常・スピリットマスタリー10', mastery, seven(2400)],
     ['SH_HOWLING_OF_CHUL_HO', '強化状態・スピリットマスタリー10', mastery, seven(3000), used('SKILL_ID_SANREI_ITTAI')],
     ['SH_HOWLING_OF_CHUL_HO', 'Pow100', spec('MIG_PARAM_ID_POW'), seven(500)],
-    ['SH_CHUL_HO_BATTERING', 'スピリットマスタリー10', mastery, seven(2700)],
-    ['SH_CHUL_HO_BATTERING', 'Pow100', spec('MIG_PARAM_ID_POW'), seven(2500)],
+    ['SH_CHUL_HO_BATTERING', 'スピリットマスタリー10', mastery, [1900, 2000, 2100, 2200, 2400, 2500, 2600]],
+    ['SH_CHUL_HO_BATTERING', 'Pow100', spec('MIG_PARAM_ID_POW'), [1900, 2000, 2100, 2200, 2400, 2500, 2600]],
     // エレメンタルマスター
     ['EM_DIAMOND_STORM', '通常・Spl100', spl, [2500, 2800, 3000, 3300, 3500]],
     ['EM_DIAMOND_STORM', '召喚中・Spl100', spl, [3200, 3500, 3900, 4200, 4500], dilbio],

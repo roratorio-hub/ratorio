@@ -20,6 +20,7 @@ import {
     SKILL_ID_TIGER_STRIKE, SKILL_ID_TURTLE_SPRINKLER
 } from "../skill.dat.js";
 import { SKILL_ID_DEER_HARMONY, SKILL_ID_TIGER_HARMONY } from "../skill.dat.js";
+import { ScaleByBaseLvF32 } from "../../runtime/float32.js";
 
 export const skills = [
 		// ----------------------------------------------------------------
@@ -613,9 +614,10 @@ export const skills = [
 		}),
 
 		/** タイガーバトリング */
+		// 参照 https://siarodiary.blog.fc2.com/blog-entry-1025.html
 		// SKILL_ID_CHUL_HO_BATTERING
 		defineSkill(SKILL_ID_CHUL_HO_BATTERING, function() {
-			this.name = "(×)タイガーバトリング";
+			this.name = "タイガーバトリング";
 			this.kana = "タイガーバトリング";
 			this.maxLv = 7;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -625,10 +627,9 @@ export const skills = [
 				let ratio = 0;
 				const spirit_mastery_lv = Math.max(UsedSkillSearch(SKILL_ID_SPIRIT_MASTERY), LearnedSkillSearch(SKILL_ID_SPIRIT_MASTERY));
 				ratio += [0, 3650, 3900, 4150, 4350, 4600, 4850, 5100][skillLv];
-				ratio += 25 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 POW係数と修練係数の切り分けが未検証（Lv7・POW100・習得Lv10の合計だけ実測と一致）
-				ratio += 270 * spirit_mastery_lv;	// TODO: 2026-12-01 POW係数と修練係数の切り分けが未検証（Lv7・POW100・習得Lv10の合計だけ実測と一致）
-				ratio = Math.floor(ratio * n_A_BaseLV / 100);
-				return ratio;
+				ratio += [0, 19, 20, 21, 22, 24, 25, 26][skillLv] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
+				ratio += [0, 190, 200, 210, 220, 240, 250, 260][skillLv] * spirit_mastery_lv;
+				return ScaleByBaseLvF32(ratio, n_A_BaseLV);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
 				return 170;

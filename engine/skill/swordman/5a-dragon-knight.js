@@ -34,10 +34,10 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// サーヴァントウェポン
 		// ----------------------------------------------------------------
-		// 参照 https://siarodiary.blog.fc2.com/blog-entry-972.html
+		// 参照 https://siarodiary.blog.fc2.com/blog-entry-1023.html
 		// SKILL_ID_SERVANT_WEAPON
 		defineSkill(SKILL_ID_SERVANT_WEAPON, function() {
-			this.name = "(×)サーヴァントウェポン";	// 公式サイトでは「サーヴァントウェポンアタック」と表記
+			this.name = "サーヴァントウェポン";	// 公式サイトでは「サーヴァントウェポンアタック」と表記
 			this.kana = "サアウアントウエホン";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -53,12 +53,12 @@ export const skills = [
 				let used_lv_vigor = UsedSkillSearch(SKILL_ID_VIGOR);
 				if (used_lv_vigor > 0) {
 					ratio = [0, 5250, 5900, 6600, 7300, 8000][skillLv];
-					ratio += 30 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: ヴィゴール状態のPowはLv1で減少・Lv3以上で増加）
+					ratio += [0, 26, 30, 33, 37, 40][skillLv] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				} else {
 					ratio = [0, 4750, 5450, 6150, 6800, 7500][skillLv];
-					ratio += 24 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: 非ヴィゴール状態のPowはLv4以下で減少・Lv5で増加）
+					ratio += [0, 16, 18, 20, 23, 25][skillLv] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				}
-				ratio += 300 * Math.max(used_lv_vigor, LearnedSkillSearch(SKILL_ID_VIGOR));	// TODO: 2026-12-01 係数未調査（公式: ヴィゴール習得Lvの影響は増加）
+				ratio += 400 * Math.max(used_lv_vigor, LearnedSkillSearch(SKILL_ID_VIGOR));
 				// オートスペルとして通常攻撃から呼び出されるのでoptionで分岐させることが出来ない
 				if (n_B_IJYOU[MOB_CONF_DEBUF_ID_SERVANT_SIGN]) {
 					ratio *= 1.5;
@@ -681,10 +681,10 @@ export const skills = [
 		}),
 
 		/** サーヴァントウェポン：クリーブ */
-		// 参照 https://siarodiary.blog.fc2.com/blog-entry-964.html
+		// 参照 https://siarodiary.blog.fc2.com/blog-entry-1024.html
 		// SKILL_ID_SERVANT_WEAPON_CLEAVE
 		defineSkill(SKILL_ID_SERVANT_WEAPON_CLEAVE, function() {
-			this.name = "(×)サーヴァントウェポン：クリーブ";
+			this.name = "サーヴァントウェポン：クリーブ";
 			this.kana = "サアウアントウエホンクリイフ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_PHYSICAL;
@@ -696,12 +696,12 @@ export const skills = [
 				const vigor_lv = Math.max(LearnedSkillSearch(SKILL_ID_VIGOR), UsedSkillSearch(SKILL_ID_VIGOR));
 				if (state_vigor) {
 					ratio += [0, 7850, 8900, 9900, 10950, 12000][skillLv];
-					ratio += 45 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: ヴィゴール状態のPowはLv2以下で減少・Lv3以上で増加）
+					ratio += [0, 39, 44, 50, 55, 60][skillLv] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				} else {
 					ratio += 6150 + 1050 * skillLv;
-					ratio += 36 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// TODO: 2026-12-01 係数未調査（公式: 非ヴィゴール状態のPowはLv4以下で減少・Lv5で増加）
+					ratio += [0, 23, 27, 30, 34, 37][skillLv] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
 				}
-				ratio += 450 * vigor_lv;	// TODO: 2026-12-01 係数未調査（公式: ヴィゴール習得Lvの影響は増加）
+				ratio += 600 * vigor_lv;
 				// サーヴァントウェポンの定義に合わせて意図的にデバフで分岐させている
 				if (n_B_IJYOU[MOB_CONF_DEBUF_ID_SERVANT_SIGN]) {
 					ratio *= 1.5;
