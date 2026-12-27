@@ -129,6 +129,10 @@ export function ApplyMagicalSkillFormula(battleCalcInfo, charaData, specData, mo
 		if(CS.n_bunkatuHIT == 0){
 			for(var b = 0; b <= 2; b++){
 				w_DMG[b] = ApplyMagicalSkillDamageRatioChange(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, w_MATK[b] * CS.wbairitu / 100);
+				// 分割ヒットスキルの場合、端数の丸め処理を適用
+				if (CS.wActiveHitNum > 1) {
+					w_DMG[b] = Math.floor(w_DMG[b] / CS.wActiveHitNum) * CS.wActiveHitNum;
+				}
 				if(CS.SG_Special_HITnum != 0){
 					CS.SG_Special_DMG[b] = w_DMG[b];
 				}
