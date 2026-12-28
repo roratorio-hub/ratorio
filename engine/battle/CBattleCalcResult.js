@@ -1,4 +1,5 @@
 
+import { getGroundHitTiming } from "./ground-hit-timing.js";
 import { instobject } from "./CBattleCalcResultAll.js";
 // === AUTO-GENERATED IMPORTS ===
 import { g_skillManager } from "../runtime/global.js";
@@ -217,8 +218,7 @@ export function CBattleCalcResult () {
 	this.GetDamageCountSummary = function () {
 
 		if ((this.objectLifeTime > 0) && (this.damageInterval > 0)) {
-			//return Math.floor(this.objectLifeTime / this.damageInterval);
-			return Math.ceil(this.objectLifeTime / this.damageInterval);
+			return getGroundHitTiming(this)?.count ?? Math.ceil(this.objectLifeTime / this.damageInterval);
 		}
 
 		return "（計算不能）";
@@ -836,6 +836,7 @@ export function CBattleCalcResult () {
 			var delayForce = this.delayForce / 1000.0;
 
 			var skillinterval = casttime + Math.max(delay, cooltime, delayForce);
+			const timing = getGroundHitTiming(this);
 			
 			// 十分な範囲の設置物を生成（定常状態を含むため）
 			// スキルinterval × 最大ヒット数分の時間で、十分な設置物が揃う
@@ -883,6 +884,12 @@ export function CBattleCalcResult () {
 				var hitsInWindow = 0;
 				
 				placements.forEach(function(p) {
+					if (timing?.first === 0) {
+						// [開始, 終了) で数え、無詠唱の0秒目も含める。
+						const before = t => Math.min(timing.count, Math.max(0, Math.ceil((t - p.startTime) / interval)));
+						hitsInWindow += before(windowEnd) - before(windowStart);
+						return;
+					}
 					// getHitCount は引数の時刻のみで判定するため instobj.now の設定は不要
 					var instobj = new instobject();
 					instobj.init(0, 999999, p.startTime - casttime, casttime, delay, cooltime, lifetime, interval);

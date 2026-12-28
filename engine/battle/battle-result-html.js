@@ -261,7 +261,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 		criRateF = battleCalcResultF.criRate;
 
 		// 設置スキルのサイクル数（非設置は NaN になり GetJoinDmgText2/GetSumDmgText 側で 1 に正規化される）
-		var cycleCountF = Math.ceil(battleCalcResultF.objectLifeTime / battleCalcResultF.damageInterval);
+		var cycleCountF = battleCalcResultF.GetDamageCountSummary();
 
 
 		//----------------
