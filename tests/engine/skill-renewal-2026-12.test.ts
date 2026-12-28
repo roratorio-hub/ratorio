@@ -279,6 +279,24 @@ const COEF_CASES: CoefCase[] = [
     ['IQ_BLAZING_FLAME_BLAST', '炎火滅魔神弾状態・Pow100', pow, [4300, 4700, 5100, 5600, 6000], option(1)],
 ];
 
+// https://rotool.gungho.jp/skill/HN_BREAKINGLIMIT
+describe('ブレイキングリミット状態', () => {
+    it.each([
+        'HN_DOUBLEBOWLINGBASH', 'HN_MEGA_SONIC_BLOW', 'HN_SHIELD_CHAIN_RUSH',
+        'HN_SPIRAL_PIERCE_MAX', 'HN_HIGH_MAGNUM_BREAK', 'HN_WIND_CUTTER_TURBO',
+    ])('%s の倍率を全Lvで1.5倍にする', async (ref) => {
+        const { MONSTER_DATA_INDEX_SIZE } = await import('@engine/const/EnumMonsterDataIndex.js');
+        const { SIZE_ID_LARGE } = await import('@engine/const/EnumSizeId.js');
+        const mob: number[] = [];
+        mob[MONSTER_DATA_INDEX_SIZE] = SIZE_ID_LARGE;
+        const power = () => range(10, lv => sm.GetPower(idByRef[ref], lv, CHARA, opt(), mob, 0));
+        const normal = power();
+        expect(normal.every(value => value > 0)).toBe(true);
+        Used[S.SKILL_ID_BREAKING_LIMIT_STATE] = 1;
+        expect(power()).toEqual(normal.map(value => Math.floor(value * 1.5)));
+    });
+});
+
 describe('2026-12 スキルリニューアル: 係数', () => {
     for (const [ref, name, input, expected, state] of COEF_CASES) {
         it(`${ref}: ${name}`, async () => {

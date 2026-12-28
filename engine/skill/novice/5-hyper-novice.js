@@ -24,6 +24,11 @@ import {
 } from "../skill.dat.js";
 import { SKILL_ID_HIGH_MAGNUM_BREAK, SKILL_ID_WIND_CUTTER_TURBO } from "../skill.dat.js";
 
+// ブレイキングリミットは、BaseLv・独学などの補正後の整数倍率に適用する。
+function applyBreakingLimit(ratio) {
+	return UsedSkillSearch(SKILL_ID_BREAKING_LIMIT_STATE) > 0 ? Math.floor(ratio * 1.5) : ratio;
+}
+
 export const skills = [
 		// ----------------------------------------------------------------
 		// 独学 -戦闘学-
@@ -265,7 +270,6 @@ export const skills = [
 			this.Power = function(skillLv, charaData, option) {
 				// 基本倍率
 				const sentogaku_lv = Math.max(LearnedSkillSearch(SKILL_ID_DOKUGAKU_SENTOGAKU), UsedSkillSearch(SKILL_ID_DOKUGAKU_SENTOGAKU));
-				const braking_limit_lv = UsedSkillSearch(SKILL_ID_BREAKING_LIMIT_STATE);
 				let ratio = [0, 1600, 1650, 1700, 1750, 1800, 1900, 1950, 2000, 2050, 2100][skillLv];																			// 基礎倍率
 				ratio += 3 * skillLv * sentogaku_lv;		// 習得済みスキル条件
 				ratio += 2 * GetTotalSpecStatus(MIG_PARAM_ID_POW);	// 特性ステータス補正
@@ -274,8 +278,7 @@ export const skills = [
 				// 最終倍率
 				ratio *= [100, 101, 103, 105, 107, 109, 111, 113, 115, 120, 125][sentogaku_lv] / 100;	// 独学補正
 				ratio = Math.floor(ratio);
-				ratio *= [100, 150][braking_limit_lv] / 100; // ブレイキングリミット補正
-				return Math.floor(ratio);
+				return applyBreakingLimit(ratio);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {
 				return 0;
@@ -310,7 +313,6 @@ export const skills = [
 			this.Power = function(skillLv, charaData, option) {
 				// 基本倍率
 				const sentogaku = Math.max(LearnedSkillSearch(SKILL_ID_DOKUGAKU_SENTOGAKU), UsedSkillSearch(SKILL_ID_DOKUGAKU_SENTOGAKU));
-				const breaking_limit_lv = UsedSkillSearch(SKILL_ID_BREAKING_LIMIT_STATE);
 				const state_enemy_hp_half = option.GetOptionValue(0) === 1; // 敵の残りHPが半分以下
 				let ratio = [0, 4650, 4850, 5000, 5200, 5400, 5550, 5750, 5950, 6100, 6300][skillLv];												// 基礎倍率
 				ratio += 5 * skillLv * sentogaku;		// 習得済みスキル条件
@@ -320,8 +322,7 @@ export const skills = [
 				// 最終倍率
 				ratio *= [100, 101, 103, 105, 107, 109, 111, 113, 115, 120, 125][sentogaku] / 100;	// 独学補正
 				ratio = Math.floor(ratio);
-				ratio *= [100, 150][breaking_limit_lv] / 100;												// ブレイキングリミット補正
-				ratio = Math.floor(ratio);
+				ratio = applyBreakingLimit(ratio);
 				// 敵のHPが50%未満の場合ダメージ2倍
 				if (state_enemy_hp_half) {
 					ratio *= 2;
@@ -368,7 +369,6 @@ export const skills = [
 			this.Power = function(skillLv, charaData, option) {
 				// 基本倍率
 				const sentogaku = Math.max(LearnedSkillSearch(SKILL_ID_DOKUGAKU_SENTOGAKU), UsedSkillSearch(SKILL_ID_DOKUGAKU_SENTOGAKU));
-				const breaking_limit_lv = UsedSkillSearch(SKILL_ID_BREAKING_LIMIT_STATE);
 				let ratio = 9250 + 300 * skillLv;											// 基礎倍率
 				ratio += 3 * skillLv * sentogaku;											// 習得済みスキル条件
 				ratio += 3 * GetTotalSpecStatus(MIG_PARAM_ID_POW);							// 特性ステータス補正
@@ -377,8 +377,7 @@ export const skills = [
 				// 最終倍率
 				ratio *= [100, 101, 103, 105, 107, 109, 111, 113, 115, 120, 125][sentogaku] / 100;	// 独学補正
 				ratio = Math.floor(ratio);
-				ratio *= [100, 150][breaking_limit_lv] / 100;			// ブレイキングリミット補正
-				return Math.floor(ratio);
+				return applyBreakingLimit(ratio);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {
 				return 0;
@@ -428,9 +427,7 @@ export const skills = [
 				// 最終倍率
 				ratio *= [100, 101, 103, 105, 107, 109, 111, 113, 115, 120, 125][sentogaku] / 100;	// 独学補正
 				ratio = Math.floor(ratio);
-				const breaking_limit_lv = UsedSkillSearch(SKILL_ID_BREAKING_LIMIT_STATE);
-				ratio *= [100, 150][breaking_limit_lv] / 100;	// ブレイキングリミット補正
-				return Math.floor(ratio);
+				return applyBreakingLimit(ratio);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {
 				return 0;
@@ -731,7 +728,7 @@ export const skills = [
 				ratio += 1700 + 550 * skillLv;
 				ratio += 350 * sentogaku_lv;
 				ratio += 38 * GetTotalSpecStatus(MIG_PARAM_ID_POW);
-				return Math.floor(ratio * n_A_BaseLV / 100);
+				return applyBreakingLimit(Math.floor(ratio * n_A_BaseLV / 100));
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
 				return 80;
@@ -773,7 +770,7 @@ export const skills = [
 				ratio += [0, 4450, 4700, 4950, 5250, 5500, 5750, 6000, 6300, 6550, 6800][skillLv];
 				ratio += 330 * sentogaku_lv;
 				ratio += [0, 22, 23, 24, 25, 27, 28, 29, 30, 32, 33][Math.min(skillLv, 10)] * GetTotalSpecStatus(MIG_PARAM_ID_POW);
-				return Math.floor(ratio * n_A_BaseLV / 100);
+				return applyBreakingLimit(Math.floor(ratio * n_A_BaseLV / 100));
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {       // 消費SP
 				return 80;
