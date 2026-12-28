@@ -4,6 +4,7 @@
 import yaml
 import sys
 from craft_util import *
+import item_source
 
 def testFunc(item_name = "アレス"):
 
@@ -89,7 +90,7 @@ if __name__ == "__main__":
 
 
     OUTPUT_FILE = [
-        ('item.dat.js', item_dat),
+        ('item.dat.js', item_source.expanded_lines(item_dat)),
         ('itemset.dat.js', itemset_dat),
         ('mig.enchlist.dat.js', mig_enchlist_dat),
     ]

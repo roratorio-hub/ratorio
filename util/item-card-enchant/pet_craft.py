@@ -1,5 +1,6 @@
 import os
 import re
+import item_source
 import sys
 import yaml
 from craft_util import *
@@ -23,11 +24,11 @@ if __name__ == "__main__":
     if item_code.get(WONDER_BASKET_ITEM_NAME) != WONDER_BASKET_ITEM_ID:
         fail(f"item.dat.js の {WONDER_BASKET_ITEM_NAME} が ID {WONDER_BASKET_ITEM_ID} ではありません。pet_util.py の定数を確認してください")
     with open(f'{script_dir}/../../engine/equip/item.dat.js', 'r', encoding='utf-8') as f:
-        if not re.search(rf'\[{WONDER_BASKET_EFFECT_ID},100,', f.read()):
+        if not re.search(rf'\[{WONDER_BASKET_EFFECT_ID},100,', item_source.compact(f.read())):
             fail(f"item.dat.js にセット効果レコード {WONDER_BASKET_EFFECT_ID} がありません。pet_util.py の定数を確認してください")
 
     with open(f'{script_dir}/../../engine/equip/pet.dat.js', 'r', encoding='utf-8') as f:
-        rows = loadPetRows(f.read())
+        rows = loadPetRows(item_source.compact(f.read()))
     try:
         pet_id = getNextPetId(rows)
     except ValueError as e:
@@ -55,7 +56,7 @@ if __name__ == "__main__":
     itemset_dat_js = buildWonderBasketSetLines(getLatestIdFromItemSet() + 1, basket_pets)
 
     OUTPUT_FILE = [
-        ('pet.dat.js', pet_dat_js),
+        ('pet.dat.js', item_source.expanded_lines(pet_dat_js, 'pet')),
         ('pet_itemset.dat.js', itemset_dat_js),
     ]
     for file_name, data_array in OUTPUT_FILE:

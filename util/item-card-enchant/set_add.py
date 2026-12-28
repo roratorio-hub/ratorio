@@ -34,6 +34,7 @@ from dataclasses import dataclass, field
 import yaml
 
 import capability_patch as cp
+import item_source
 from craft_util import buildTimeItemRecord
 from set_effect_merge import KIND_CARD, KIND_ITEM, effectPayload, loadReusableEffects
 from set_util import buildPartnerMapLines, groupSetList, loadExistingSetMapKeys
@@ -184,6 +185,9 @@ def main(argv=None) -> int:
         print('  + ' + line)
     print(f'--- セット {len(out.summary)}件、card効果 {len(out.card_lines)}件、item効果 {len(out.item_lines)}件、'
           f'時限効果 {sum(1 for l in out.timeitem_lines if l.startswith("ITEM_SP_TIME_OBJ["))}件 ---')
+    for kind, lines in (('item', out.item_lines), ('card', out.card_lines), ('timeitem', out.timeitem_lines)):
+        if lines and item_source.named(cp.read_text(cp.dat_paths(args.engine_dir)[kind])):
+            lines[:] = item_source.expanded_lines(lines, kind)
     if args.dry_run:
         for title, lines in (('card.dat.js', out.card_lines), ('item.dat.js', out.item_lines),
                              ('itemset.dat.js', out.itemset_lines), ('timeitem.dat.js', out.timeitem_lines)):

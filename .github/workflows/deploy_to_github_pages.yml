@@ -41,6 +41,13 @@ jobs:
           git commit -m "リリース日時の更新"
           git push
 
+      # マージ済みソースの公開用コピーだけを配列に変換する。編集用の定義はコミットしたまま保つ。
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Pack equipment records for the browser
+        run: node util/dat/item-cli.mjs publish
+
       # リポジトリルートの内容を GitHub Pages にデプロイ（exclude_assets 記載分を除く）
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4

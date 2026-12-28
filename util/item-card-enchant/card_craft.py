@@ -2,6 +2,7 @@ import re
 import os
 import yaml
 from craft_util import *
+import item_source
 from set_util import groupSetList, loadExistingSetMapKeys, buildPartnerMapLines
 from set_effect_merge import KIND_CARD, effectPayload, loadReusableEffects
 
@@ -17,7 +18,7 @@ def loadCardTypeDict():
 def loadCardList():
     pattern = r'\[(\d+),(\d+),"([^,]+)",[^,]*,[^,]*,.*0\]'
     with open(f'{script_dir}/../../engine/equip/card.dat.js', 'r', encoding='utf-8') as file:
-        js_code = file.read()
+        js_code = item_source.compact(file.read())
     matches = re.findall(pattern, js_code)
     return [[int(id), name] for id, type, name in matches if int(type)]
 
@@ -27,7 +28,7 @@ def getLatestIdFromCard():
     """
     pattern = r'\[(\d+),\d+,[^,]+,[^,]*,[^,]*,.*0\]'
     with open(f'{script_dir}/../../engine/equip/card.dat.js', 'r', encoding='utf-8') as file:
-        js_code = file.read()
+        js_code = item_source.compact(file.read())
     matches = re.findall(pattern, js_code)
     return max([int(id) for id in matches])
 
@@ -132,7 +133,7 @@ if __name__ == "__main__":
                                 set_entity_id = ITEM_CODE.get(entity['item_name'])
                                 partner_sets.setdefault(('item', set_entity_id), []).append(itemset_id)
                             else:
-                                partner_card_id = CARD_OR_ENCH_CODE.get(entity['card_name'])
+                                partner_card_id = loadCardDict().get(entity['card_name'])
                                 set_entity_id = partner_card_id * -1
                                 partner_sets.setdefault(('card', partner_card_id), []).append(itemset_id)
                         except:
@@ -156,9 +157,9 @@ if __name__ == "__main__":
     itemset_dat_js.extend(buildPartnerMapLines(partner_sets, defined_items, defined_cards))
 
     OUTPUT_FILE = [
-        ('card.dat.js', card_dat_js),
+        ('card.dat.js', item_source.expanded_lines(card_dat_js, 'card')),
         ('itemset.dat.js', itemset_dat_js),
-        ('timeitem.dat.js', timeitem_dat_js),
+        ('timeitem.dat.js', item_source.expanded_lines(timeitem_dat_js, 'timeitem')),
     ]
 
     for file_name, data_array in OUTPUT_FILE:
