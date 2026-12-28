@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 // 既存の skill-renewal-2026-12.test.ts と同じブリッジを、このテストファイル内だけで差し替える。
 interface Measurement {
     name: string;
+    ref?: string;
     index: number;
     base: number;
     race?: 'SOLID' | 'UNDEAD';
@@ -34,11 +35,15 @@ async function createEvaluator() {
     const race = await import('@engine/const/EnumRaceId.js');
     const char = await import('@engine/const/EnumCharaDataIndex.js');
     const state = await import('@engine/runtime/ro4-state.js');
+    const basic = await import('@engine/runtime/roro-state.js');
     const byName = new Map<string, number[]>();
+    const byRef = new Map<string, number[]>();
     for (const [key, entry] of Object.entries(skills.SkillObjNew)) {
         if (!entry?.[2] || typeof entry[2] !== 'string') continue;
         const name = normalize(entry[2]);
         byName.set(name, [...(byName.get(name) ?? []), Number(key)]);
+        const ref = entry[3];
+        if (typeof ref === 'string' && ref) byRef.set(ref, [...(byRef.get(ref) ?? []), Number(key)]);
     }
     function indices(values: Record<string, number | true>, constants: Record<string, unknown>, prefix: string) {
         const output: Record<number, number> = {};
@@ -55,7 +60,7 @@ async function createEvaluator() {
     hmjob.__registerHmjobFunctions({ GetTotalSpecStatus: (id: number) => spec[id] ?? 0 });
 
     return (m: Measurement) => {
-        const ids = byName.get(normalize(m.name)) ?? [];
+        const ids = (m.ref ? byRef.get(m.ref) : byName.get(normalize(m.name))) ?? [];
         if (ids.length !== 1) throw new Error('スキル候補 ' + ids.length + ' 件');
         const id = ids[0];
         const [, max, , ref] = skills.SkillObjNew[id];
@@ -71,6 +76,23 @@ async function createEvaluator() {
         if (m.race) mob[MONSTER_DATA_INDEX_RACE] = race['RACE_ID_' + m.race];
         const power = () => sm.GetPower(id, m.lv, data, options, mob, 0);
         state.set_n_A_BaseLV(m.base);
+        if (m.ref) {
+            // 説明表の基礎倍率と比べるための仮想入力。分割や特性の推定は不要。
+            const stats = ['STR', 'AGI', 'INT', 'VIT', 'DEX', 'LUK', 'JobLV'] as const;
+            const initial = stats.map(stat => basic[`n_A_${stat}`]);
+            try {
+                stats.forEach(stat => basic[`set_n_A_${stat}`](0));
+                const probes = [100, 120, 150].map(base => {
+                    state.set_n_A_BaseLV(base);
+                    return power();
+                });
+                if (!Number.isFinite(probes[0]) || probes[0] <= 0) throw new Error('倍率が未定義');
+                return { id, ref, name: skills.SkillObjNew[id][2], ratio: probes[0], probes };
+            } finally {
+                stats.forEach((stat, index) => basic[`set_n_A_${stat}`](initial[index]));
+                state.set_n_A_BaseLV(m.base);
+            }
+        }
         const ratio = power();
         if (!Number.isFinite(ratio) || ratio <= 0) throw new Error('倍率が未定義');
         // 多段の表では1Hit列を優先。分割表示は物理計算と同様、各段の端数を捨てる。
@@ -111,6 +133,10 @@ it('実測表の条件を行ごとに独立して倍率関数に渡す', async (
     expect(evaluate(sample)).toMatchObject({ ratio: 6350, slope: 16, delta: 0 });
     expect(evaluate({ ...sample, used: { VIGOR: true } })).toMatchObject({ ratio: 7850, slope: 26 });
     expect(evaluate(sample).delta).toBe(0);
+    expect(evaluate({ ...sample, name: '', ref: 'SM_BASH' })).toMatchObject({ id: 6, ref: 'SM_BASH' });
+    expect(evaluate({ ...sample, ref: 'GC_CROSSIMPACT' })).toMatchObject({ probes: [916, 1100, 1375] });
+    expect(evaluate({ ...sample, ref: 'LG_CANNONSPEAR' })).toMatchObject({ ratio: 50 });
+    expect(() => evaluate({ ...sample, ref: 'UNKNOWN_REF' })).toThrow('候補 0 件');
     expect(() => evaluate({ ...sample, lv: 20 })).toThrow('範囲外');
     expect(() => evaluate({ ...sample, name: '未登録スキル' })).toThrow('候補 0 件');
 
