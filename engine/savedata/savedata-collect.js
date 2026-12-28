@@ -579,7 +579,7 @@ function buildSkillBuffGuildUnit(model) {
 /**
  * アイテム（食品/他。A7欄）ユニットを組み立てる.
  * subSpeedPot は SaveSystem() の [0013] 区画（速度POT）と同じ DOM を読む。
- * n_A_PassSkill7 は53件枠、70スロット中（末尾は未使用のため0埋め）。
+ * n_A_PassSkill7 は55件枠、70スロット中（末尾は未使用のため0埋め）。
  */
 function buildItemBuffUnit(model) {
     const unit = new (CSaveDataUnitTypeManager.getUnitClass(SAVE_DATA_UNIT_TYPE_ITEM_BUFF))();

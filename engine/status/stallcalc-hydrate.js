@@ -426,6 +426,8 @@ export function ExtractModelFromDom() {
         model.buff7[50] = legacyNum(calcForm.A7_Skill50.value);
         model.buff7[51] = calcForm.A7_Skill51.checked;
         model.buff7[52] = legacyNum(calcForm.A7_Skill52.value);
+        model.buff7[53] = legacyNum(calcForm.A7_Skill53.value);
+        model.buff7[54] = legacyNum(calcForm.A7_Skill54.value);
     }
 
     //----------------------------------------------------------------
@@ -733,8 +735,8 @@ export function HydrateFromModel(model) {
 
     // アイテム(食品/他) の反映
     if(n_Skill7SW){
-        for (let i = 0; i <= 52; i++) {
-            n_A_PassSkill7[i] = model.buff7[i];
+        for (let i = 0; i < n_A_PassSkill7.length; i++) {
+            n_A_PassSkill7[i] = model.buff7[i] ?? 0;
         }
     }
     n_A_PassSkill8[14] = 0;

@@ -95,7 +95,7 @@ import { CS } from "./calc-state.js";
 import { GetMres, GetRes } from "../chara/hmjob.js";
 import { n_A_ActiveSkill, n_A_ActiveSkillLV, n_A_BaseLV, n_SieldSp, n_tok } from "../runtime/ro4-state.js";
 import {
-    ID_BUFF_MANUK_ISHI, ID_BUFF_VESPER_HONEY, UsedSkillSearch, n_A_PassSkill4, n_A_PassSkill7
+    ID_BUFF_MANUK_ISHI, ID_BUFF_VESPER_HONEY, ID_BUFF_STONE_SKIN, ID_BUFF_ANTI_MAGIC, UsedSkillSearch, n_A_PassSkill4, n_A_PassSkill7
 } from "../skill/skillstate.js";
 import { BattleCalc999, DamageModifierOfArea } from "../bridge/battlecalc-bridge.js";
 
@@ -103,6 +103,49 @@ let wRef1 = [];
 let wRef2 = [];
 let wRef3 = [];
 let w_HiDam = [];
+
+// ウルフヘジンはストーンスキンLv6（20%）。手動設定分と重複させない。
+function stoneSkinRate() {
+	const manual = [0, 20, 40][n_A_PassSkill7[ID_BUFF_STONE_SKIN]] ?? 0;
+	return Math.max(manual, TimeItemNumSearch(TIME_ITEM_ID_WOLF_HEZIN) ? 20 : 0);
+}
+
+function antiMagicRate() {
+	return [0, 20, 40, 60][n_A_PassSkill7[ID_BUFF_ANTI_MAGIC]] ?? 0;
+}
+
+// 通常の物理攻撃とマックスペインで同じ排他条件を使う。
+function applyPhysicalDefenseBuffs(damages) {
+	let ratio = stoneSkinRate();
+	let prefetch = 0;
+	if (UsedSkillSearch(SKILL_ID_KONGO)) {
+		// 金剛
+		ratio = Math.max(ratio, 90);
+	}
+	if (UsedSkillSearch(SKILL_ID_UZUKUMARU)) {
+		// うずくまる
+		if (n_B_TAISEI[MOB_CONF_PLAYER_ID_SENTO_AREA] == MOB_CONF_PLAYER_ID_SENTO_AREA_YE_COLOSSEUM) {
+			ratio = Math.max(ratio, 50);
+		} else {
+			ratio = Math.max(ratio, 80);
+		}
+	}
+	prefetch = UsedSkillSearch(SKILL_ID_NATURE_PROTECTION);
+	if (prefetch > 0) {
+		// ネイチャープロテクション
+		ratio = Math.max(ratio, [0, 30, 45, 60, 80, 95][prefetch]);
+	}
+	prefetch = UsedSkillSearch(SKILL_ID_IRON_HOWLING);
+	if (prefetch > 0) {
+		// アイアンハウリング
+		ratio = Math.max(ratio, 15 + 5 * prefetch);
+	}
+	const penalty = antiMagicRate();
+	for (let i = 0; i < damages.length; i++) {
+		damages[i] -= Math.floor(damages[i] * ratio / 100);
+		damages[i] += Math.floor(damages[i] * penalty / 100);
+	}
+}
 
 /**
  * 被ダメージを計算する. 戻り値を持つが関数内部で被ダメージ表示も行っている
@@ -351,40 +394,8 @@ export function calcReceivedDamage(charaData, specData, mobData, attackMethodCon
 		w_HiDam = w_HiDam.map(damage => damage - Math.floor(damage * wBHD /100));
 	}
 
-	/** 排他スキルによるダメージ減少効果 */
-	{
-		let ratio = 0;
-		let prefetch = 0;
-		if (TimeItemNumSearch(TIME_ITEM_ID_WOLF_HEZIN)) {
-			// ストーンスキン
-			ratio = Math.max(ratio, 20);
-		}
-		if (UsedSkillSearch(SKILL_ID_KONGO)) {
-			// 金剛
-			ratio = Math.max(ratio, 90);
-		}
-		if (UsedSkillSearch(SKILL_ID_UZUKUMARU)) {
-			// うずくまる
-			if (n_B_TAISEI[MOB_CONF_PLAYER_ID_SENTO_AREA] == MOB_CONF_PLAYER_ID_SENTO_AREA_YE_COLOSSEUM) {
-				ratio = Math.max(ratio, 50);
-			} else {
-				ratio = Math.max(ratio, 80);
-			}
-		}
-		prefetch = UsedSkillSearch(SKILL_ID_NATURE_PROTECTION);
-		if (prefetch > 0) {
-			// ネイチャープロテクション
-			ratio = Math.max(ratio, [0, 30, 45, 60, 80, 95][prefetch]);
-		}
-		prefetch = UsedSkillSearch(SKILL_ID_IRON_HOWLING);
-		if (prefetch > 0) {
-			// アイアンハウリング
-			ratio = Math.max(ratio, 15 + 5 * prefetch);
-		}
-		for (let i = 0; i <= 6; i++) {
-			w_HiDam[i] -= Math.floor(w_HiDam[i] * ratio / 100);
-		}
-	}
+	// ストーンスキン等の軽減とアンチマジックのペナルティ
+	applyPhysicalDefenseBuffs(w_HiDam);
 
 	//--------------------------------
 	// YEサーバーなどエリア全体にかかるダメージ補正
@@ -593,7 +604,7 @@ export function calcReceivedMagicDamage(charaData, mobData, objCell, skillRatioR
 	}
 	/** スキルによる減少（排他的な効果） */
 	{
-		const candidate = [0];
+		const candidate = [antiMagicRate()];
 		let prefetch = 0;
 		// 金剛のダメージ軽減効果
 		if (UsedSkillSearch(SKILL_ID_KONGO) > 0) {
@@ -618,10 +629,7 @@ export function calcReceivedMagicDamage(charaData, mobData, objCell, skillRatioR
 	}
 	/** 耐性ペナルティ */
 	{
-		// ストーンスキン Lv6
-		if (TimeItemNumSearch(TIME_ITEM_ID_WOLF_HEZIN)) {
-			damage += Math.floor(damage * 20 / 100);
-		}
+		damage += Math.floor(damage * stoneSkinRate() / 100);
 	}
 
 	/** 最小ダメージ保証 */
@@ -1079,40 +1087,8 @@ export function BattleHiDamMaxPain(charaData, specData, mobData, attackMethodCon
 
 
 	//--------------------------------
-	// ストーンスキンのダメージ軽減効果
-	//--------------------------------
-	if (TimeItemNumSearch(TIME_ITEM_ID_WOLF_HEZIN)) {
-		for (i = 0; i <= 6; i++) {
-			w_HiDam[i] -= Math.floor(w_HiDam[i] * 20 /100);
-		}
-	}
-
-	//--------------------------------
-	// 金剛のダメージ軽減効果
-	//--------------------------------
-	if (UsedSkillSearch(SKILL_ID_KONGO)) {
-		for(i=0;i<=6;i++) w_HiDam[i] -= Math.floor(w_HiDam[i] * 90 / 100);
-	}
-
-	//--------------------------------
-	// 「サモナー　うずくまる」のダメージ軽減効果
-	//--------------------------------
-	if (UsedSkillSearch(SKILL_ID_UZUKUMARU)) {
-
-		// 特定の戦闘エリアでの補正
-		var rateWork = 80;
-		switch (n_B_TAISEI[MOB_CONF_PLAYER_ID_SENTO_AREA]) {
-
-		case MOB_CONF_PLAYER_ID_SENTO_AREA_YE_COLOSSEUM:
-			rateWork = 50;
-			break;
-
-		}
-
-		for (i = 0; i <= 6; i++) {
-			w_HiDam[i] -= Math.floor(w_HiDam[i] * rateWork / 100);
-		}
-	}
+	// ストーンスキン等の軽減とアンチマジックのペナルティ
+	applyPhysicalDefenseBuffs(w_HiDam);
 
 	//--------------------------------
 	// 服の属性によるダメージ軽減効果

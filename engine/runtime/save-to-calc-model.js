@@ -17,7 +17,7 @@
  * - **`passiveSkill`/`buff4`/`buff7`/`buff8`/`autoSpell`**: `ExtractModelFromDom()`は
  *   `n_Skill{1,4,7,8}SW`（設定欄の開閉状態）でこれらの抽出可否を切り替え、かつ
  *   `buff4`/`buff7`/`buff8`はスロットごとに`boolean`（チェックボックス）と`number`（セレクト）が
- *   混在する（例: buff7は53スロット中 boolean/number が不規則に混在）。開閉状態はセーブデータに
+ *   混在する（例: buff7は55スロット中 boolean/number が不規則に混在）。開閉状態はセーブデータに
  *   存在せず、型混在のマッピングもスロット単位の追加検証が要るため、B4の対象外とした
  *   （将来のフェーズで個別に対応する）
  */

@@ -132,7 +132,7 @@ export function createEmptyModel() {
         /** ギルドスキル/ゴスペル/他（A4欄）。n_A_PassSkill4 と同じ添字 */
         buff4: Array(36).fill(0),
         /** アイテム・食品他（A7欄）。n_A_PassSkill7 と同じ添字 */
-        buff7: Array(53).fill(0),
+        buff7: Array(55).fill(0),
         /** その他の支援/設定（A8欄）。n_A_PassSkill8 と同じ添字 */
         buff8: Array(28).fill(0),
         /** 一次職支援設定欄（CCharaConfIchizi.CONF_ID_* で添字アクセス。50件） */

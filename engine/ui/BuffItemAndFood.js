@@ -1,7 +1,7 @@
 // === AUTO-GENERATED IMPORTS ===
 import { notifyChanged, CalcInput } from "../runtime/calc-invalidation.js";
 import { HtmlCreateElement, HtmlCreateTextNode, HtmlCreateElementOption, HtmlRemoveAllChild, myInnerHtml } from "../runtime/util.js";
-import { n_A_PassSkill7, ID_BUFF_MANUK_ISHI, ID_BUFF_VESPER_HONEY } from "../skill/skillstate.js";
+import { n_A_PassSkill7, ID_BUFF_MANUK_ISHI, ID_BUFF_VESPER_HONEY, ID_BUFF_STONE_SKIN, ID_BUFF_ANTI_MAGIC } from "../skill/skillstate.js";
 // === END AUTO-GENERATED IMPORTS ===
 import { StAllCalc } from "../bridge/stallcalc-bridge.js";
 import { CAttackMethodAreaComponentManager } from "../battle/CAttackMethodAreaComponentManager.js";
@@ -160,6 +160,11 @@ export function Click_Skill7SW(){
 			[50, "エナジーコート", ["なし","6%","12%","18%","24%","30%"]],
 			[49, "オルレアンのフルコース"],
 			[51, "フェンリルの呪符"],
+		],
+		[
+			[ID_BUFF_STONE_SKIN, "ストーンスキン", ["なし","Lv1","Lv2"]],
+			[ID_BUFF_ANTI_MAGIC, "アンチマジック", ["なし","Lv1","Lv2","Lv3"]],
+			[],
 		],
 	];
 	let subInfoArray = null;
