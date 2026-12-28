@@ -446,10 +446,9 @@ export function buildHistoryPanel(restoredChartData = null) {
             panel.target = currentTarget;
         }
         runWithLoadingIndicator(() => {
-            const mgr = registryGet('CSaveController').getSaveDataManagerCur();
-            mgr.ReCalcManager();
+            // 再読込すると保存対象外のクイック調整が全てONに戻る。
+            // 現在の表示設定で計算し、URL用の状態採取はencodeToURLに任せる。
             calc();
-            LoadTomSelect();
             const metadata = { "memo": "", "url": registryGet('CSaveController').encodeToURL() };
             if (HtmlGetObjectCheckedById("clip_with_memo", false)) {
                 const memo = prompt("clipメモ");
