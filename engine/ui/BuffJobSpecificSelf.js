@@ -1,4 +1,5 @@
 // === AUTO-GENERATED IMPORTS ===
+import { MIG_JOB_ID_SKY_EMPEROR } from "../data/mig.job.dat.js";
 import { GetJobName } from "../data/mig.job.h.js";
 import { g_constDataManager } from "../runtime/global.js";
 import { notifyChanged, CalcInput } from "../runtime/calc-invalidation.js";
@@ -20,7 +21,12 @@ import {
 } from "../equip/item.dat.js";
 import { IsGunSeriesArms } from "../equip/item.h.js";
 import { LearnedSkillSearch } from "../skill/learnedskill.js";
-import { SkillObjNew } from "../skill/skill.dat.js";
+import {
+	SkillObjNew, SKILL_ID_RAKHO, SKILL_ID_ZIBUNIGAINO_PTNINZU_FOR_FIGHT,
+	SKILL_ID_TAIYONO_IKARI, SKILL_ID_TSUKINO_IKARI, SKILL_ID_HOSHINO_IKARI,
+	SKILL_ID_TAIYONO_SHUKUFUKU, SKILL_ID_TSUKUNO_SHUKUFUKU, SKILL_ID_HOSHINO_SHUKUFUKU,
+	SKILL_ID_TAIYONO_HIKARI, SKILL_ID_TSUKINO_HIKARI, SKILL_ID_HOSHINO_HIKARI,
+} from "../skill/skill.dat.js";
 import {
          SKILL_LEVEL_VALUE_SEIMEINO_TAMASHI_KOKA_NOKORI_HP_OVER_0,
          SKILL_LEVEL_VALUE_SEIMEINO_TAMASHI_KOKA_NOKORI_HP_OVER_10,
@@ -572,6 +578,7 @@ export function Click_PassSkillSW(){
 				let wOBJ = document.getElementById("A_skill" + i);
 				wOBJ.value = n_A_PassSkill[i];
 		}
+		if (n_A_JOB === MIG_JOB_ID_SKY_EMPEROR) groupSkyEmperorSkills(passiveSkillIdArray);
 	} else {
 		let str = `
 			<TABLE Border>
@@ -587,6 +594,62 @@ export function Click_PassSkillSW(){
 		document.calcForm.A1_SKILLSW.checked = false;
 	}
 	Click_A1(false);
+}
+
+// 天帝は表示だけを組み替え、自己支援の保存位置・個別のLv・イベントを維持する。
+function groupSkyEmperorSkills(ids) {
+	const groups = [
+		["怒り", [SKILL_ID_TAIYONO_IKARI, SKILL_ID_TSUKINO_IKARI, SKILL_ID_HOSHINO_IKARI]],
+		["祝福", [SKILL_ID_TAIYONO_SHUKUFUKU, SKILL_ID_TSUKUNO_SHUKUFUKU, SKILL_ID_HOSHINO_SHUKUFUKU]],
+		["光", [SKILL_ID_TAIYONO_HIKARI, SKILL_ID_TSUKINO_HIKARI, SKILL_ID_HOSHINO_HIKARI]],
+	];
+	const body = document.getElementById("A1TD").closest("tbody");
+	const header = body.rows[0];
+	const rows = document.createDocumentFragment();
+	const grouped = new Set();
+	for (const [name, skills] of groups) {
+		if (!skills.every(id => ids.includes(id))) continue;
+		const row = document.createElement("tr");
+		row.insertCell().textContent = name;
+		const cell = row.insertCell();
+		cell.colSpan = 3;
+		for (const [i, id] of skills.entries()) {
+			grouped.add(id);
+			const index = ids.indexOf(id);
+			const select = document.getElementById("A_skill" + index);
+			const label = document.createElement("label");
+			label.textContent = ["太陽", "月", "星"][i] + " ";
+			select.setAttribute("aria-label", document.getElementById("P_Skill" + index).textContent);
+			label.appendChild(select);
+			label.style.display = "inline-block";
+			label.style.width = "33.33%";
+			cell.appendChild(label);
+		}
+		rows.appendChild(row);
+	}
+
+	const unused = document.createElement("tr");
+	unused.hidden = true;
+	let row;
+	for (const [i, id] of ids.entries()) {
+		if (grouped.has(id)) continue;
+		const name = document.getElementById("P_Skill" + i);
+		const value = document.getElementById("P_Skill" + i + "s");
+		// 旧データに値があれば手動で解除できるよう残す。
+		if (id === SKILL_ID_RAKHO || id === SKILL_ID_ZIBUNIGAINO_PTNINZU_FOR_FIGHT) {
+			if (!n_A_PassSkill[i]) {
+				unused.append(name, value);
+				continue;
+			}
+			name.append("（計算対象外）");
+		}
+		if (!row || row.cells.length === 4) {
+			row = document.createElement("tr");
+			rows.appendChild(row);
+		}
+		row.append(name, value);
+	}
+	body.replaceChildren(header, rows, unused);
 }
 
 /**
