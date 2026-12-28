@@ -171,6 +171,16 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 		return value;
 	};
 
+	// 0.01秒未満の詠唱も無詠唱と区別する。計算値と他の秒数の表示は変えない。
+	const formatCastTime = function (seconds, compact = false) {
+		const format = compact ? funcDIG3PXSecondCompact : funcDIG3PXSecond;
+		if (seconds > 0 && seconds < 0.01) {
+			if (seconds < 0.001) return format(0.001, 3) + "未満";
+			return format(seconds, 3);
+		}
+		return format(seconds, 2);
+	};
+
 	var funcDIG3PXCount = function (valueF, pointCountF) {
 		return funcDIG3PX(valueF, pointCountF, (valueF == 1) ? " Hit" : " Hits");
 	};
@@ -613,7 +623,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 		objCell.classList.add("BTLRSLT_TAB_BASIC");
 		objCell.classList.add(partIdStr);
 		objCell.classList.add("CSSCLS_BTLRSLT_VALUE");
-		HtmlCreateTextNode(funcDIG3PXSecond(valueWork, 2), objCell);
+		HtmlCreateTextNode(formatCastTime(valueWork), objCell);
 
 		// 変動詠唱時間のみ
 		objCell = HtmlCreateElement("div", objGridBasic);
@@ -627,10 +637,10 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 		objCell.classList.add("BTLRSLT_TAB_BASIC");
 		objCell.classList.add(partIdStr);
 		objCell.classList.add("CSSCLS_BTLRSLT_VALUE");
-		HtmlCreateTextNode(funcDIG3PXSecond(battleCalcResult.castVary, 2), objCell);
+		HtmlCreateTextNode(formatCastTime(battleCalcResult.castVary), objCell);
 
 		// 簡易戦闘結果: "0秒(276)" or "0.03秒(256.5)"
-		var castText = funcDIG3PXSecondCompact(battleCalcResult.castVary, 2);
+		var castText = formatCastTime(battleCalcResult.castVary, true);
 		castText += `(${g_extraInfoDataBridge.charaData[CHARA_DATA_INDEX_CAST_PARAM]})`;
 		funcRenderResultTinyHtml(objGridTiny, "詠唱", castText);
 
@@ -646,9 +656,9 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 		objCell.classList.add("BTLRSLT_TAB_BASIC");
 		objCell.classList.add(partIdStr);
 		objCell.classList.add("CSSCLS_BTLRSLT_VALUE");
-		HtmlCreateTextNode(funcDIG3PXSecond(battleCalcResult.castFixed, 2), objCell);
+		HtmlCreateTextNode(formatCastTime(battleCalcResult.castFixed), objCell);
 
-		let castFixedText = funcDIG3PXSecondCompact(battleCalcResult.castFixed, 2);
+		let castFixedText = formatCastTime(battleCalcResult.castFixed, true);
 		castFixedText += `(${(100 - GetCastScalingOfSkillForCastTimeFixed(n_A_ActiveSkill)) > n_A_Kotei_Cast_Keigen ? GetCastScalingOfSkillForCastTimeFixed(n_A_ActiveSkill) : (100 - n_A_Kotei_Cast_Keigen)}%)`;
 		funcRenderResultTinyHtml(objGridTiny, "固定", castFixedText);
 
