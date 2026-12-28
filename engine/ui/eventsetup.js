@@ -63,6 +63,15 @@ document.querySelector('[name="A8_SKILLSW"]')?.addEventListener('click', Click_S
 wire('OBJID_CHECK_A7_SKILLSW', 'click', Click_Skill7SW);
 
 // BaseLV・JobLV・職業・ステータス
+wire('OBJID_BUTTON_MAX_LEVEL', 'click', () => {
+    // 各入力欄の上限は職業変更時に設定済み。両方を更新してから1回だけ再計算する。
+    document.getElementById('OBJID_CHECK_AUTO_BASE_LEVEL').checked = false;
+    for (const id of ['OBJID_SELECT_BASE_LEVEL', 'OBJID_SELECT_JOB_LEVEL']) {
+        const input = document.getElementById(id);
+        input.value = input.max;
+    }
+    OnChangeBaseLV();
+});
 wire('OBJID_SELECT_BASE_LEVEL', 'change', OnChangeBaseLV);
 wire('OBJID_SELECT_JOB_LEVEL',  'change', () => { StAllCalc(); notifyChanged(); });
 wire('OBJID_SELECT_JOB',        'change', e => OnChangeJob(e.target.value));
