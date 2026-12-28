@@ -32,8 +32,9 @@ import {
          SKILL_ID_DOUBLE_ATTACK, SKILL_ID_ETERNAL_CHAIN, SKILL_ID_KONGO,
          SKILL_ID_MAHORYOKU_ZOFUKU, SKILL_ID_OVER_TRUST_MAX, SKILL_ID_SANDANSHO,
          SKILL_ID_SHUCHURYOKU_KOZYO, SKILL_ID_TELECHINESIS_INSTENCE, SKILL_ID_TRUE_SIGHT,
-         SKILL_ID_UNLIMIT
+         SKILL_ID_UNLIMIT, SKILL_ID_CHUZITSUNA_SHINNEN, SkillObjNew
 } from "./skill.dat.js";
+import { SKILL_DATA_INDEX_MAXLV } from "../const/EnumSkillDataIndex.js";
 // === END AUTO-GENERATED IMPORTS ===
 // C-6: engine-registry 型ブリッジ（chara.js との循環 import 回避）
 import { CardNumSearch, EquipNumSearch, TimeItemNumSearch } from "../bridge/chara-search-bridge.js";
@@ -325,6 +326,17 @@ export function UsedSkillSearch(sklId, bOnlyUsed = false) {
 		function(a, b) {
  	   		return Math.max(a, b);
 		});
+}
+
+/**
+ * 旧セーブで「忠実な信念」に上限を超える数値が入っていた場合の補正（#1113）。
+ * 秒数などを持つ項目もあるため、職固有自己支援全体にスキルの最大Lvを適用しない。
+ */
+export function normalizeLoadedSelfBuffs(values) {
+	const ids = g_constDataManager.GetDataObject(CONST_DATA_KIND_JOB, n_A_JOB).GetPassiveSkillIdArray();
+	const idx = ids.indexOf(SKILL_ID_CHUZITSUNA_SHINNEN);
+	if (idx < 0 || idx >= values.length) return;
+	values[idx] = Math.min(values[idx], SkillObjNew[SKILL_ID_CHUZITSUNA_SHINNEN][SKILL_DATA_INDEX_MAXLV]);
 }
 
 /**
