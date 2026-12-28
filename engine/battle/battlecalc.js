@@ -1374,6 +1374,11 @@ export function BattleCalc999Body(battleCalcInfo, charaData, specData, mobData, 
 		if ((g_skillManager.GetSkillType(battleCalcInfo.skillId) & CSkillData.TYPE_PHYSICAL) == CSkillData.TYPE_PHYSICAL) {
 			battleCalcResult.perfectRate = g_perfectHitRate;
 		}
+		else if (g_skillManager.GetSkillType(battleCalcInfo.skillId) & CSkillData.TYPE_MAGICAL) {
+			// オートスペルの起点となる物理攻撃用の必中補正も表示する（#1385）。
+			// 魔法の命中判定自体は従来どおり100%。
+			battleCalcResult.perfectRate = n_tok[ITEM_SP_PERFECT_ATTACK_UP];
+		}
 		else {
 			battleCalcResult.perfectRate = undefined;
 		}
