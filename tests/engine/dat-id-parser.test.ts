@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { parseDat } from '../../util/dat/parse-dat.mjs';
+import { parseDat, parseLearnedSkillSlots, compareLearnedSkillSlots } from '../../util/dat/parse-dat.mjs';
 import { g_constDataManager } from '@engine/runtime/global.js';
 
 const ENGINE = resolve(__dirname, '../../engine');
@@ -47,6 +47,31 @@ describe('dat の ID 検査の読み取り', () => {
             expect([...read].sort((a, b) => a[0] - b[0]), `${file}: ${name}`).toEqual(rowIds(loaded));
             checked.push(name);
         }
+    });
+
+    it('全職の保存位置が実際に読み込んだ習得スキルIDと一致する（#1043）', () => {
+        const skills = parseDat(readFileSync(resolve(ENGINE, 'skill/skill.dat.js'), 'utf8')).consts;
+        const parsed = parseLearnedSkillSlots(readFileSync(resolve(ENGINE, 'data/mig.job.dat.js'), 'utf8'), skills);
+        const jobs = g_constDataManager.jobDataManager.sourceArray;
+        expect(parsed.size).toBe(jobs.length);
+        for (const job of jobs) {
+            expect(parsed.get(job[0]), '職業ID ' + job[0]).toEqual(job[9]);
+        }
+    });
+
+    it('習得枠の末尾追加と同じIDの定数化は許可し、途中挿入・削除・入替・上限超過を検出する', () => {
+        const table = (ids: string) => parseLearnedSkillSlots(
+            'g_constDataManager.jobDataManager.sourceArray = [[48, [["職,名"]], 1, 2, 3, [], [], f(1,2), [], [' + ids + ']]];',
+            new Map([['SKILL_ID_A', '487']]),
+        );
+        const base = table('1, 487, 901');
+        const compare = (ids: string) => compareLearnedSkillSlots(base, table(ids));
+        expect(compare('1, /* 旧枠 */ SKILL_ID_A, 901, 1033,')).toEqual([]);
+        expect(compare('1, 1033, 487, 901')).toEqual(['職業ID 48 習得枠 1: 487 → 1033']);
+        expect(compare('1, 487')).toHaveLength(1);
+        expect(compare('487, 1, 901')).toHaveLength(1);
+        expect(compare('1,487,901' + ',1'.repeat(198))).toHaveLength(1);
+        expect(() => table('1, UNKNOWN, 901')).toThrow('UNKNOWN');
     });
 
     it('ID を持つ主な表が、突き合わせの対象になっている', () => {

@@ -98,3 +98,57 @@ export function parseDat(source) {
     readStatements(src.slice(done));
     return { consts, tables, unread };
 }
+
+/** 配列の直下の要素を分ける。入れ子、文字列、関数の引数中のカンマは無視する。 */
+function arrayElements(text) {
+    const values = [];
+    if (!text?.startsWith('[')) throw new Error('配列がありません');
+    let depth = 0;
+    let start = 1;
+    for (const { 0: token, index } of text.matchAll(RE_TOKEN)) {
+        if (depth === 1 && (token === ',' || token === ']')) {
+            const value = text.slice(start, index).trim();
+            if (value || token === ',') values.push(value);
+            if (token === ']') return values;
+            start = index + 1;
+        }
+        if ('[({'.includes(token)) depth++;
+        if ('])}'.includes(token)) depth--;
+    }
+    throw new Error('配列の閉じ括弧がありません');
+}
+
+/** 習得スキルはIDではなく職別の配列位置にLvを保存する（#1043）。 */
+export function parseLearnedSkillSlots(jobSource, skillConsts) {
+    const src = stripComments(jobSource);
+    const open = /g_constDataManager\.jobDataManager\.sourceArray\s*=\s*(?=\[)/.exec(src);
+    if (!open) throw new Error('職業表がありません');
+    const jobs = new Map();
+    for (const row of arrayElements(src.slice(open.index + open[0].length))) {
+        const fields = arrayElements(row);
+        if (!/^\d+$/.test(fields[0])) throw new Error('職業IDを取得できません');
+        const id = Number(fields[0]);
+        // MIG_JOB_DATA_INDEX_LEARN_SKILL_ID_ARRAY = 9
+        const slots = arrayElements(fields[9]).map((token, index) => {
+            const value = skillConsts.get(token) ?? token;
+            if (!/^\d+$/.test(value)) throw new Error('職業ID ' + id + ' 習得枠 ' + index + ' を解釈できません: ' + token);
+            return Number(value);
+        });
+        jobs.set(id, slots);
+    }
+    return jobs;
+}
+
+/** 既存職は末尾への追加のみ許可。途中挿入・削除・入替は最初の不一致を報告する。 */
+export function compareLearnedSkillSlots(before, after) {
+    const problems = [];
+    for (const [id, slots] of after) {
+        if (slots.length > 200) problems.push('職業ID ' + id + ': 保存上限200枠を超えています');
+    }
+    for (const [id, old] of before) {
+        const slots = after.get(id) ?? [];
+        const i = old.findIndex((value, index) => value !== slots[index]);
+        if (i >= 0) problems.push('職業ID ' + id + ' 習得枠 ' + i + ': ' + old[i] + ' → ' + (slots[i] ?? 'なし'));
+    }
+    return problems;
+}

@@ -14,6 +14,7 @@
  *   3. 行IDの不変性   ベースにある行IDが消えていない・ID付き表で行IDと位置の対応が崩れていないか
  *   4. 重複           ベースに無かった重複IDが増えていないか
  *   5. 追加の報告     新しく増えた定数と行
+ *   6. 習得スキル     職別の既存保存枠が同じスキルIDを指し、200枠以内か
  *
  * 「ID付き表」= ベース時点で、行の先頭の値がその行の位置（配列リテラルの何番目か）に一致していた表、
  * または追記行 `Name[N] = [N, ...]` がすべて整合していた表。検証2〜4はこの表が対象。
@@ -34,7 +35,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseDat } from './parse-dat.mjs';
+import { parseDat, parseLearnedSkillSlots, compareLearnedSkillSlots } from './parse-dat.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ENGINE_REL = 'engine';
@@ -101,7 +102,7 @@ const files = [
     ...EXTRA_FILES,
 ].map((f) => f.split('\\').join('/')).sort();
 
-const fail = { unread: [], changed: [], removed: [], assign: [], idRemoved: [], idMoved: [], dup: [] };
+const fail = { unread: [], changed: [], removed: [], assign: [], idRemoved: [], idMoved: [], dup: [], learned: [] };
 const info = { added: [], renamed: [], newRows: 0, newFiles: [] };
 let nConsts = 0;
 let nRows = 0;
@@ -109,7 +110,8 @@ let nIdTables = 0;
 
 for (const f of files) {
     const rel = `${ENGINE_REL}/${f}`;
-    const cur = parseDat(readFileSync(join(ENGINE_DIR, f), 'utf8'));
+    const currentSource = readFileSync(join(ENGINE_DIR, f), 'utf8');
+    const cur = parseDat(currentSource);
     nConsts += cur.consts.size;
     for (const t of cur.tables.values()) nRows += t.ids.length;
     for (const m of cur.unread) fail.unread.push(`${f}: ${m}`);
@@ -117,6 +119,20 @@ for (const f of files) {
     const baseSrc = gitShow(base, rel);
     if (baseSrc === null) { info.newFiles.push(f); continue; }
     const old = parseDat(baseSrc);
+
+    if (f === 'data/mig.job.dat.js') {
+        try {
+            const skillFile = 'skill/skill.dat.js';
+            const before = parseDat(gitShow(base, ENGINE_REL + '/' + skillFile) ?? '').consts;
+            const after = parseDat(readFileSync(join(ENGINE_DIR, skillFile), 'utf8')).consts;
+            fail.learned.push(...compareLearnedSkillSlots(
+                parseLearnedSkillSlots(baseSrc, before),
+                parseLearnedSkillSlots(currentSource, after),
+            ));
+        } catch (error) {
+            fail.unread.push(f + ': ' + error.message);
+        }
+    }
 
     // 検証1: 定数
     const renamedTo = new Set();
@@ -178,6 +194,7 @@ for (const [label, list] of [
     ['✗ 消えた行ID（要修正）', fail.idRemoved],
     ['✗ 位置とIDの対応が崩れた表（途中への挿入などでIDがずれた恐れ・要修正）', fail.idMoved],
     ['✗ 新しく増えた重複ID（要修正）', fail.dup],
+    ['✗ 習得スキルの保存位置（末尾追加または移行処理を確認）', fail.learned],
 ]) {
     if (list.length) { ng = true; report(label, list); }
 }
