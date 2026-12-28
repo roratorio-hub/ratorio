@@ -8,7 +8,7 @@
  */
 import { GetTotalSpecStatus } from "../../bridge/hmjob-bridge.js";
 import {
-    n_A_BaseLV, n_A_ActiveSkill, n_A_ActiveSkillLV, n_Delay, set_n_A_Weapon_zokusei
+    w_DMG, n_A_BaseLV, n_A_ActiveSkill, n_A_ActiveSkillLV, n_Delay, set_n_A_Weapon_zokusei
 } from "../../runtime/ro4-state.js";
 import { CSkillData, defineSkill } from "../CSkillData.js";
 import { MIG_PARAM_ID_SPL } from "../../const/EnumMigItemParamId.js";
@@ -209,11 +209,12 @@ export const skills = [
 		}),
 
 		// ----------------------------------------------------------------
-		// 霊道符
+		// 霊道符・死霊浄化の係数は Ragna-Promenade の2026/11/23再検証と照合（#1598）。
+		// https://rrenewal-ro.daa.jp/skill_re_soulascetic.html
 		// ----------------------------------------------------------------
 		// SKILL_ID_REIDO_FU
 		defineSkill(SKILL_ID_REIDO_FU, function() {
-			this.name = "(×)霊道符";
+			this.name = "霊道符";
 			this.kana = "レイトウフ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;
@@ -224,10 +225,10 @@ export const skills = [
 			this.Power = function(skillLv, charaData, option) {       // スキル倍率
 				let ratio = 0;
 				ratio = 11800 + 1300 * skillLv;
-				ratio += 3 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);	// TODO: 2026-10-03 係数未調査
+				ratio += 3 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);
 				const gofu_shuren_lv = Math.max(LearnedSkillSearch(SKILL_ID_GOFU_SHUREN), UsedSkillSearch(SKILL_ID_GOFU_SHUREN));
 				const reidozyutsu_shuren_lv = Math.max(LearnedSkillSearch(SKILL_ID_REIDOZYUTSU_SHUREN), UsedSkillSearch(SKILL_ID_REIDOZYUTSU_SHUREN));
-				ratio += 7 * skillLv * ( gofu_shuren_lv + reidozyutsu_shuren_lv );	// TODO: 2026-10-03 係数未調査
+				ratio += 7 * skillLv * ( gofu_shuren_lv + reidozyutsu_shuren_lv );
 				ratio = Math.floor(ratio * n_A_BaseLV / 100);
 				return ratio;
 			}
@@ -251,7 +252,15 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_SHIRYO_ZYOKA
 		defineSkill(SKILL_ID_SHIRYO_ZYOKA, function() {
-			this.name = "(×)死霊浄化";
+			this.name = "死霊浄化";
+			this.MagicalSingleHitLoop = function({ CS }, index) {
+				// 倍率と耐性の適用後に5分割し、各段の端数を切り捨てる。
+				const count = CS.wActiveHitNum;
+				if (count > 1) {
+					w_DMG[index] = Math.floor(w_DMG[index] / count) * count;
+					CS.Last_DMG_B[index] = w_DMG[index];
+				}
+			}
 			this.kana = "シリヨウシヨウカ";
 			this.maxLv = 5;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;
@@ -264,15 +273,15 @@ export const skills = [
 			}
 			this.Power = function(skillLv, charaData, option) {       // スキル倍率
 				let ratio = 0;
-				if (n_B_IJYOU[MOB_CONF_DEBUF_ID_SHIRYO_HYOI]) {
+				if (option?.GetOptionValue(1) === 1 || n_B_IJYOU[MOB_CONF_DEBUF_ID_SHIRYO_HYOI]) {
 					ratio = 975 + 125 * skillLv;
 				} else {
 					ratio = 725 + 50 * skillLv;
 				}
-				ratio += GetTotalSpecStatus(MIG_PARAM_ID_SPL);	// TODO: 2026-10-03 係数未調査
+				ratio += GetTotalSpecStatus(MIG_PARAM_ID_SPL);
 				const reidozyutsu_shuren_lv = Math.max(LearnedSkillSearch(SKILL_ID_REIDOZYUTSU_SHUREN), UsedSkillSearch(SKILL_ID_REIDOZYUTSU_SHUREN));
-				ratio += 2 * reidozyutsu_shuren_lv;	// TODO: 2026-10-03 係数未調査
-				ratio = ratio * UsedSkillSearch(SKILL_ID_COUNT_OF_SOUL_ENERGY);
+				ratio += 2 * reidozyutsu_shuren_lv;
+				ratio *= UsedSkillSearch(SKILL_ID_COUNT_OF_SOUL_ENERGY);
 				ratio = Math.floor(ratio * n_A_BaseLV / 100);
 				return ratio;
 			}

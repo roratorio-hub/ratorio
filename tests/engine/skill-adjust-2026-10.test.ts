@@ -8,6 +8,7 @@ import { RACE_ID_DEMON, RACE_ID_HUMAN, RACE_ID_UNDEAD } from '@engine/const/Enum
 // （係数を実測値で埋めたあとも、この条件では同じ値になる）。
 // 2026-12-01 の調整で攻撃力が変わったスキルは skill-renewal-2026-12.test.ts で検証する。
 
+let spl: number;
 let sm: any;
 let S: any;
 let Mob: any;
@@ -28,7 +29,7 @@ beforeAll(async () => {
     search.RegisterUsedSkillSearch((id: number) => Used[id] ?? 0);
     search.RegisterLearnedSkillSearch((id: number) => Learned[id] ?? 0);
     const hmjob = await import('@engine/bridge/hmjob-bridge.js');
-    hmjob.__registerHmjobFunctions({ GetTotalSpecStatus: () => 0 });
+    hmjob.__registerHmjobFunctions({ GetTotalSpecStatus: () => spl });
     const state = await import('@engine/runtime/ro4-state.js');
     state.set_n_A_BaseLV(100);
     Mob = await import('@engine/monster/mobconfdebuf.js');
@@ -39,6 +40,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+    spl = 0;
     Used = {};
     Learned = {};
 });
@@ -140,6 +142,29 @@ describe('2026-10 スキル調整: 状態によって変わる攻撃力', () => 
         Used[S.SKILL_ID_COUNT_OF_SOUL_ENERGY] = 1;
         Mob.n_B_IJYOU[Mob.MOB_CONF_DEBUF_ID_SHIRYO_HYOI] = 1;
         expect(range(5, (l) => power('SOA_EXORCISM_OF_MALICIOUS_SOUL', l))).toEqual([1100, 1225, 1350, 1475, 1600]);
+    });
+    it('霊道符・死霊浄化の調整後の特性・修練係数と強化条件（#1598）', async () => {
+        const state = await import('@engine/runtime/ro4-state.js');
+        state.set_n_A_BaseLV(231);
+        try {
+            spl = 113;
+            Learned[S.SKILL_ID_REIDOZYUTSU_SHUREN] = 7;
+            Learned[S.SKILL_ID_GOFU_SHUREN] = 4;
+            expect(range(5, (l) => power('SOA_TALISMAN_OF_SOUL_STEALING', l)))
+                .toEqual([31221, 34402, 37583, 40764, 43945]);
+            const exorcism = (inside: number) => range(5, (l) =>
+                power('SOA_EXORCISM_OF_MALICIOUS_SOUL', l, opt(0, inside)));
+            expect(exorcism(1)).toEqual(same(5, 0));
+            Used[S.SKILL_ID_COUNT_OF_SOUL_ENERGY] = 9;
+            expect(exorcism(0)).toEqual([18752, 19792, 20831, 21871, 22910]);
+            const enhanced = [25509, 28108, 30706, 33305, 35904];
+            expect(exorcism(1)).toEqual(enhanced);
+            Mob.n_B_IJYOU[Mob.MOB_CONF_DEBUF_ID_SHIRYO_HYOI] = 1;
+            expect(exorcism(0)).toEqual(enhanced);
+            expect(exorcism(1)).toEqual(enhanced);
+        } finally {
+            state.set_n_A_BaseLV(100);
+        }
     });
     // 四方五行陣状態 = 四方符状態が5
     const GOGYO: [string, number[]][] = [
