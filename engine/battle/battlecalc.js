@@ -1071,6 +1071,17 @@ export function BattleCalc999(battleCalcInfo, charaData, specData, mobData, atta
 		set_n_A_Weapon_zokusei(BK_AS_Weapon_zokusei);
 		// 確率追撃配列に追加する
 		const autospell_result = BattleCalc999Body(cloned, charaData, specData, mobData, attackMethodConfArray, false);
+		if (battleCalcInfo.skillId == SKILL_ID_METALIC_SOUND && cloned.skillId == SKILL_ID_PSYCHIC_WAVE) {
+			// 追撃は主撃1回あたりで集計するため、設置1回分（Lv3は5回）を多段として渡す。
+			// 表示側のサイクル数や重ね置きDPSで二重に数えないようにする。
+			const count = autospell_result.GetDamageCountSummary();
+			if (Number.isFinite(count) && count > 0) {
+				autospell_result.hitCountArray[0] = autospell_result.hitCountArray[0].map(hits => hits * count);
+				autospell_result.bGroundInstallation = false;
+				autospell_result.objectLifeTime = 0;
+				autospell_result.damageInterval = 0;
+			}
+		}
 		battleCalcResultAll.AddAppendResult(undefined, autospell_result);
 	}
 	// 主撃の武器属性へ戻す（calc() が計算データ収集で読むため）
