@@ -6,6 +6,7 @@ import { ApplyMagicalSkillFormula } from "./skill-formula-magical.js";
 import { CreateSkillFormulaEnv } from "./skill-formula-env.js";
 // battlecalc.js 残り巨大関数の分割先（Phase 3c）。循環しないため battlecalc.js が直接 import する。
 import { ApplyMagicalSpecializeMonster, ApplyPhysicalSpecializeMonster } from "./specialize-monster.js";
+import { getDefIgnoreRate, getMdefIgnoreRate } from "../monster/defense-ignore.js";
 import { BuildBattleResultHtml, BuildBattleResultHtmlMIG } from "./battle-result-html.js";
 import { GetPhysicalSkillDamageRatioChange } from "./skill-ratio-physical.js";
 import {
@@ -3297,6 +3298,13 @@ function RenderCalcResults(battleCalcResultAll, attackMethodConfArray, w_BONUS) 
 	// calc()をトリガーにするその他の処理
 	//--------------------------------
 	BuildResistElementTinyHtml();
+	const ignoreSummary = document.getElementById("OBJID_DEFENSE_IGNORE_TINY");
+	if (ignoreSummary) {
+		const def = getDefIgnoreRate(specData, mobData);
+		const mdef = getMdefIgnoreRate(specData, mobData);
+		const kiri = specData[ITEM_SP_KIRI_EFFECT] ? "あり" : "なし";
+		ignoreSummary.textContent = `DEF ${def}%　MDEF ${mdef}%　錐効果 ${kiri}`;
+	}
 	const objActiveSkillRatio = document.getElementById("OBJID_SPAN_ACTIVE_SKILL_RATIO_CHANGE_PHYSICAL");
 	if (objActiveSkillRatio) objActiveSkillRatio.innerHTML = RebuildActiveSkillRatioInfo(null, charaData, n_tok, mobData);
 	RebuildSizeModifyRatioInfo(null, charaData, n_tok, mobData, CS.wCSize);

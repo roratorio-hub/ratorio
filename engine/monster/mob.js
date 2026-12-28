@@ -1,3 +1,4 @@
+import { getDefIgnoreRate, getMdefIgnoreRate } from "./defense-ignore.js";
 // === AUTO-GENERATED IMPORTS ===
 import "../runtime/common.js";
 import "../equip/item.h.js";
@@ -71,8 +72,7 @@ import {
 import { ELM_ID_UNDEAD } from "../const/EnumElmId.js";
 import { RACE_ID_DEMON, RACE_ID_UNDEAD } from "../const/EnumRaceId.js";
 import {
-    ITEM_SP_EXP_UP_ALL, ITEM_SP_EXP_UP_RACE_SOLID, ITEM_SP_IGNORE_DEF_ALL, ITEM_SP_IGNORE_DEF_BOSS, ITEM_SP_IGNORE_DEF_NOTBOSS, ITEM_SP_IGNORE_DEF_RACE_ALL,
-    ITEM_SP_IGNORE_DEF_RACE_SOLID, ITEM_SP_IGNORE_MDEF_ALL, ITEM_SP_IGNORE_MDEF_BOSS, ITEM_SP_IGNORE_MDEF_NOTBOSS, ITEM_SP_IGNORE_MDEF_RACE_ALL, ITEM_SP_IGNORE_MDEF_RACE_SOLID,
+    ITEM_SP_EXP_UP_ALL, ITEM_SP_EXP_UP_RACE_SOLID,
     ITEM_SP_KIRI_EFFECT,
 } from "../const/EnumItemSpId.js";
 import {
@@ -815,22 +815,7 @@ export function GetMobDataParameters(monsterId, mobData){
 	// アイテム特性のＤＥＦ無視効果の適用
 	// TODO : ここ、加算でいいのか？
 	//----------------------------------------------------------------
-	// 全てのモンスターのＤＥＦ無視
-	wDEF -= n_tok[ITEM_SP_IGNORE_DEF_ALL];
-
-	// 一般／ボスのＤＥＦ無視
-	if (mobData[MONSTER_DATA_INDEX_BOSS_TYPE] == MONSTER_BOSSTYPE_NONE) {
-		wDEF -= n_tok[ITEM_SP_IGNORE_DEF_NOTBOSS];
-	}
-	else if (mobData[20] == 1) {
-		wDEF -= n_tok[ITEM_SP_IGNORE_DEF_BOSS];
-	}
-
-	// 全ての種族のＤＥＦ無視
-	wDEF -= n_tok[ITEM_SP_IGNORE_DEF_RACE_ALL];
-
-	// 特定種族のＤＥＦ無視
-	wDEF -= n_tok[ITEM_SP_IGNORE_DEF_RACE_SOLID + mobData[MONSTER_DATA_INDEX_RACE]];
+	wDEF -= getDefIgnoreRate(n_tok, mobData);
 
 	//================================
 	// ここで一度計算が入る（らしい）
@@ -1011,22 +996,7 @@ export function GetMobDataParameters(monsterId, mobData){
 
 	wMDEF = 0;
 
-	// 全てのモンスターのＭＤＥＦ無視
-	wMDEF -= n_tok[ITEM_SP_IGNORE_MDEF_ALL];
-
-	// 一般／ＢＯＳＳのＭＤＥＦ無視
-	if (mobData[MONSTER_DATA_INDEX_BOSS_TYPE] == MONSTER_BOSSTYPE_NONE) {
-		wMDEF -= n_tok[ITEM_SP_IGNORE_MDEF_NOTBOSS];
-	}
-	else {
-		wMDEF -= n_tok[ITEM_SP_IGNORE_MDEF_BOSS];
-	}
-
-	// 全ての種族のＭＤＥＦ無視
-	wMDEF -= n_tok[ITEM_SP_IGNORE_MDEF_RACE_ALL];
-
-	// 特定種族のＭＤＥＦ無視
-	wMDEF -= n_tok[ITEM_SP_IGNORE_MDEF_RACE_SOLID + mobData[MONSTER_DATA_INDEX_RACE]];
+	wMDEF -= getMdefIgnoreRate(n_tok, mobData);
 
 	//================================
 	// ここで一度計算が入る（らしい）

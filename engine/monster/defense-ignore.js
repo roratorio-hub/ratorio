@@ -1,0 +1,26 @@
+import {
+	ITEM_SP_IGNORE_DEF_ALL, ITEM_SP_IGNORE_DEF_BOSS, ITEM_SP_IGNORE_DEF_NOTBOSS,
+	ITEM_SP_IGNORE_DEF_RACE_ALL, ITEM_SP_IGNORE_DEF_RACE_SOLID,
+	ITEM_SP_IGNORE_MDEF_ALL, ITEM_SP_IGNORE_MDEF_BOSS, ITEM_SP_IGNORE_MDEF_NOTBOSS,
+	ITEM_SP_IGNORE_MDEF_RACE_ALL, ITEM_SP_IGNORE_MDEF_RACE_SOLID,
+} from "../const/EnumItemSpId.js";
+import { MONSTER_BOSSTYPE_BOSS, MONSTER_BOSSTYPE_NONE } from "../const/EnumMonsterBossType.js";
+import { MONSTER_DATA_INDEX_BOSS_TYPE, MONSTER_DATA_INDEX_RACE } from "../const/EnumMonsterDataIndex.js";
+
+// 対象に有効なアイテム特性の合計。上限処理は状態変化等を加算した後に行う。
+export function getDefIgnoreRate(spec, mob) {
+	const type = mob[MONSTER_DATA_INDEX_BOSS_TYPE];
+	let rate = spec[ITEM_SP_IGNORE_DEF_ALL];
+	if (type == MONSTER_BOSSTYPE_NONE) rate += spec[ITEM_SP_IGNORE_DEF_NOTBOSS];
+	else if (type == MONSTER_BOSSTYPE_BOSS) rate += spec[ITEM_SP_IGNORE_DEF_BOSS];
+	return rate + spec[ITEM_SP_IGNORE_DEF_RACE_ALL]
+		+ spec[ITEM_SP_IGNORE_DEF_RACE_SOLID + mob[MONSTER_DATA_INDEX_RACE]];
+}
+
+export function getMdefIgnoreRate(spec, mob) {
+	const isNormal = mob[MONSTER_DATA_INDEX_BOSS_TYPE] == MONSTER_BOSSTYPE_NONE;
+	return spec[ITEM_SP_IGNORE_MDEF_ALL]
+		+ spec[isNormal ? ITEM_SP_IGNORE_MDEF_NOTBOSS : ITEM_SP_IGNORE_MDEF_BOSS]
+		+ spec[ITEM_SP_IGNORE_MDEF_RACE_ALL]
+		+ spec[ITEM_SP_IGNORE_MDEF_RACE_SOLID + mob[MONSTER_DATA_INDEX_RACE]];
+}
