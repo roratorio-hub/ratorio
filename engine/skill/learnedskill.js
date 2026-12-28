@@ -18,6 +18,7 @@ import { equipBridge } from "../bridge/equip-bridge.js";
 import {
          n_A_JOB,
 } from "../runtime/roro-state.js";
+import { n_A_ActiveSkill } from "../runtime/ro4-state.js";
 // C-6: 再計算ポリシー（リファクタリング計画 Phase 9）
 import { notifyChanged, CalcInput } from "../runtime/calc-invalidation.js";
 import { CARD_DATA_INDEX_SPBEGIN } from "../const/EnumCardDataIndex.js";
@@ -45,6 +46,7 @@ for (let dmyidx = 0; dmyidx < LEARNED_SKILL_MAX_COUNT; dmyidx++) {
 RegisterLearnedSkillSearch((...a) => LearnedSkillSearch(...a));
 
 export function LearnedSkillSearch(skillId) {
+	collectingSkills?.add(skillId);
 	// 設定可能な全ての習得スキルを取得する
 	const learnSkillIdArray = g_constDataManager.GetDataObject(CONST_DATA_KIND_JOB, n_A_JOB).GetLearnSkillIdArray();
 	for (let idx = 0; idx < learnSkillIdArray.length; idx++) {
@@ -58,6 +60,31 @@ export function LearnedSkillSearch(skillId) {
 	}
 	// スキルIDが見つからなかったり想定外の値が設定されている場合は0を返す
 	return 0;
+}
+
+// 画面の攻撃計算中に参照した習得スキルだけを記録する。
+// 装備判定や別途実行されるヘッドレス計算の参照は含めない。
+let collectingSkills = null;
+let lastAttack = null;
+
+export function collectAttackSkillHints(compute) {
+	const previous = collectingSkills;
+	const skills = new Set();
+	collectingSkills = skills;
+	let result;
+	try {
+		result = compute();
+	} finally {
+		collectingSkills = previous;
+	}
+	if (!previous) {
+		const old = lastAttack?.job === n_A_JOB && lastAttack.skill === n_A_ActiveSkill ? lastAttack.skills : null;
+		lastAttack = { job: n_A_JOB, skill: n_A_ActiveSkill, skills };
+		if (!old || old.size !== skills.size || [...skills].some(id => !old.has(id))) {
+			UpdateLearnedSkillSettingColoring();
+		}
+	}
+	return result;
 }
 
 /**
@@ -200,6 +227,7 @@ export function OnClickSkillSWLearned(){
 	const learnSkillIdArray = g_constDataManager.GetDataObject(CONST_DATA_KIND_JOB, n_A_JOB).GetLearnSkillIdArray();
 	for (let idx = 0; idx < learnSkillIdArray.length; idx++) {
 		skillId = learnSkillIdArray[idx];
+		const isTarget = IsLearnedSkillTarget(skillId);
 		// １行あたり３個のスキル表示とする
 		if ((idx % 3) == 0) {
 			objTr = document.createElement("tr");
@@ -212,8 +240,8 @@ export function OnClickSkillSWLearned(){
 		objTd = document.createElement("td");
 		objTd.setAttribute("id", "OBJID_TD_LEARNED_SKILL_NAME_" + idx);
 		objTr.appendChild(objTd);
-		// 習得スキル設定対象でれあば、強調表示クラスに設定
-		if (IsLearnedSkillTarget(skillId)) {
+		// 習得スキル設定対象であれば、強調表示クラスに設定
+		if (isTarget) {
 			objTd.setAttribute("class", "CSSCLS_LEARNED_SKILL_TARGET");
 		}
 		objText = document.createTextNode(skillName);
@@ -222,8 +250,8 @@ export function OnClickSkillSWLearned(){
 		objTd = document.createElement("td");
 		objTd.setAttribute("id", "OBJID_TD_LEARNED_SKILL_LEVEL_" + idx);
 		objTr.appendChild(objTd);
-		// 習得スキル設定対象でれあば、強調表示クラスに設定
-		if (IsLearnedSkillTarget(skillId)) {
+		// 習得スキル設定対象であれば、強調表示クラスに設定
+		if (isTarget) {
 			objTd.setAttribute("class", "CSSCLS_LEARNED_SKILL_TARGET");
 		}
 		objSelect = document.createElement("select");
@@ -257,11 +285,14 @@ export function OnClickSkillSWLearned(){
 }
 
 /**
- * 習得スキルをトリガーとするアイテムを装備しているか検査する
+ * 攻撃計算または装備が参照する習得スキルかを調べる
  * @param {Number} skillId  
- * @returns {boolean} true:装備している / false:装備していない
+ * @returns {boolean} 強調表示の対象ならtrue
  */
 export function IsLearnedSkillTarget (skillId) {
+	if (lastAttack?.job === n_A_JOB && lastAttack.skill === n_A_ActiveSkill && lastAttack.skills.has(skillId)) {
+		return true;
+	}
 	let idx = 0;
 	let itemId = 0;
 	let cardId = 0;
@@ -305,31 +336,13 @@ export function IsLearnedSkillTarget (skillId) {
  * @returns 
  */
 export function UpdateLearnedSkillSettingColoring() {
-	let idx = 0;
-	let learnSkillIdArray = null;
-	let skillId = 0;
-	let objTd = null;
-	// 展開表示しない場合は、ここで処理終了
-	if (!n_SkillSWLearned) {
-		return;
-	}
-	// 設定欄内のスキルテーブルを走査
-	learnSkillIdArray = g_constDataManager.GetDataObject(CONST_DATA_KIND_JOB, n_A_JOB).GetLearnSkillIdArray();
-	for (idx = 0; idx < learnSkillIdArray.length; idx++) {
-		skillId = learnSkillIdArray[idx];
-		// 名称欄
-		objTd = document.getElementById("OBJID_TD_LEARNED_SKILL_NAME_" + idx);
-		objTd.removeAttribute("class");
-		// 習得スキル設定対象でれあば、強調表示クラスに設定
-		if (IsLearnedSkillTarget(skillId)) {
-			objTd.setAttribute("class", "CSSCLS_LEARNED_SKILL_TARGET");
-		}
-		// レベル欄
-		objTd = document.getElementById("OBJID_TD_LEARNED_SKILL_LEVEL_" + idx);
-		objTd.removeAttribute("class");
-		// 習得スキル設定対象でれあば、強調表示クラスに設定
-		if (IsLearnedSkillTarget(skillId)) {
-			objTd.setAttribute("class", "CSSCLS_LEARNED_SKILL_TARGET");
+	if (!n_SkillSWLearned) return;
+	const ids = g_constDataManager.GetDataObject(CONST_DATA_KIND_JOB, n_A_JOB).GetLearnSkillIdArray();
+	for (let idx = 0; idx < ids.length; idx++) {
+		const isTarget = IsLearnedSkillTarget(ids[idx]);
+		for (const column of ["NAME", "LEVEL"]) {
+			const cell = document.getElementById("OBJID_TD_LEARNED_SKILL_" + column + "_" + idx);
+			cell?.classList.toggle("CSSCLS_LEARNED_SKILL_TARGET", isTarget);
 		}
 	}
 }

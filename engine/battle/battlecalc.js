@@ -224,7 +224,7 @@ import {
 		 ITEM_ID_ABANDONED_CLOAK,
 } from "../equip/item.dat.js";
 import { IsDexBasedArms, IsEffectiveExceededRefinedAtkArms, IsGunSeriesArms } from "../equip/item.h.js";
-import { LearnedSkillSearch } from "../skill/learnedskill.js";
+import { collectAttackSkillHints, LearnedSkillSearch } from "../skill/learnedskill.js";
 import { MOB_CONF_BUF_ID_DAMAGE_DIVIDE, MOB_CONF_BUF_ID_MAX_PAIN, n_B_KYOUKA } from "../monster/mobconfbuf.js";
 import {
          MOB_CONF_DEBUF_ID_CLIMAX_BLOOM, MOB_CONF_DEBUF_ID_CLIMAX_QUAKE,
@@ -3404,7 +3404,7 @@ function RenderCalcResults(battleCalcResultAll, attackMethodConfArray, w_BONUS) 
  */
 export function calc() {
 	const retValArray = StAllCalc();
-	const { battleCalcResultAll, attackMethodConfArray, w_BONUS } = ComputeBattleResult(retValArray);
+	const { battleCalcResultAll, attackMethodConfArray, w_BONUS } = collectAttackSkillHints(() => ComputeBattleResult(retValArray));
 	RenderCalcResults(battleCalcResultAll, attackMethodConfArray, w_BONUS);
 	return battleCalcResultAll;
 }
