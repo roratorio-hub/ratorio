@@ -239,8 +239,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 	// スキルダメージブロックの生成
 	var funcAddSkillDamageBlock = function (objGridF, battleCalcResultF, bAppendResult) {
 
-		var criRateF = 0;
-
+		const showCriticalRow = battleCalcResultF.criRate > 0 || !!battleCalcResultF.criticalPreview;
 		var objCellF = null;
 
 		// セルを生成する
@@ -256,9 +255,6 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 
 			return objCellFF;
 		};
-
-		// クリティカル率を取得
-		criRateF = battleCalcResultF.criRate;
 
 		// 設置スキルのサイクル数（非設置は NaN になり GetJoinDmgText2/GetSumDmgText 側で 1 に正規化される）
 		var cycleCountF = Math.ceil(battleCalcResultF.objectLifeTime / battleCalcResultF.damageInterval);
@@ -323,7 +319,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 		HtmlCreateTextNode(GetSumDmgText(battleCalcResultF.GetDamageSummaryMin(true), funcDIG3PX, 0), funcCreateCellF(true));
 
 		// クリティカル
-		if (criRateF > 0) {
+		if (showCriticalRow) {
 			HtmlCreateTextNode(GetJoinDmgText(battleCalcResultF.GetDamageSummaryCriMin(true), funcDIG3PX, 0), funcCreateCellF(false));
 			HtmlCreateTextNode(GetSumDmgText(battleCalcResultF.GetDamageSummaryCriMin(true), funcDIG3PX, 0), funcCreateCellF(true));
 		}
@@ -332,7 +328,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 		HtmlCreateTextNode(GetJoinDmgText2(battleCalcResultF.GetDamageSummaryMin(true), funcDIG3PX, 0, cycleCountF), funcCreateCellF(false));
 		HtmlCreateTextNode(GetSumDmgText(battleCalcResultF.GetDamageSummaryMin(true), funcDIG3PX, 0, cycleCountF), funcCreateCellF(true));
 		// クリティカル
-		if (criRateF > 0) {
+		if (showCriticalRow) {
 			HtmlCreateTextNode(GetJoinDmgText2(battleCalcResultF.GetDamageSummaryCriMin(true), funcDIG3PX, 0, cycleCountF), funcCreateCellF(false));
 			HtmlCreateTextNode(GetSumDmgText(battleCalcResultF.GetDamageSummaryCriMin(true), funcDIG3PX, 0, cycleCountF), funcCreateCellF(true));
 		}
@@ -353,7 +349,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 		HtmlCreateTextNode(GetSumDmgText(battleCalcResultF.GetDamageSummaryAve(true), funcDIG3PX, 0), funcCreateCellF(true));
 
 		// クリティカル
-		if (criRateF > 0) {
+		if (showCriticalRow) {
 			HtmlCreateTextNode(GetJoinDmgText(battleCalcResultF.GetDamageSummaryCriAve(true), funcDIG3PX, 0), funcCreateCellF(false));
 			HtmlCreateTextNode(GetSumDmgText(battleCalcResultF.GetDamageSummaryCriAve(true), funcDIG3PX, 0), funcCreateCellF(true));
 		}
@@ -361,7 +357,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 		HtmlCreateTextNode(GetJoinDmgText2(battleCalcResultF.GetDamageSummaryAve(true), funcDIG3PX, 0, cycleCountF), funcCreateCellF(false));
 		HtmlCreateTextNode(GetSumDmgText(battleCalcResultF.GetDamageSummaryAve(true), funcDIG3PX, 0, cycleCountF), funcCreateCellF(true));
 		// クリティカル
-		if (criRateF > 0) {
+		if (showCriticalRow) {
 			HtmlCreateTextNode(GetJoinDmgText2(battleCalcResultF.GetDamageSummaryCriAve(true), funcDIG3PX, 0, cycleCountF), funcCreateCellF(false));
 			HtmlCreateTextNode(GetSumDmgText(battleCalcResultF.GetDamageSummaryCriAve(true), funcDIG3PX, 0, cycleCountF), funcCreateCellF(true));
 		}
@@ -382,7 +378,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 		HtmlCreateTextNode(GetSumDmgText(battleCalcResultF.GetDamageSummaryMax(true), funcDIG3PX, 0), funcCreateCellF(true));
 
 		// クリティカル
-		if (criRateF > 0) {
+		if (showCriticalRow) {
 			HtmlCreateTextNode(GetJoinDmgText(battleCalcResultF.GetDamageSummaryCriMax(true), funcDIG3PX, 0), funcCreateCellF(false));
 			HtmlCreateTextNode(GetSumDmgText(battleCalcResultF.GetDamageSummaryCriMax(true), funcDIG3PX, 0), funcCreateCellF(true));
 		}
@@ -390,7 +386,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 		HtmlCreateTextNode(GetJoinDmgText2(battleCalcResultF.GetDamageSummaryMax(true), funcDIG3PX, 0, cycleCountF), funcCreateCellF(false));
 		HtmlCreateTextNode(GetSumDmgText(battleCalcResultF.GetDamageSummaryMax(true), funcDIG3PX, 0, cycleCountF), funcCreateCellF(true));
 		// クリティカル
-		if (criRateF > 0) {
+		if (showCriticalRow) {
 			HtmlCreateTextNode(GetJoinDmgText2(battleCalcResultF.GetDamageSummaryCriMax(true), funcDIG3PX, 0, cycleCountF), funcCreateCellF(false));
 			HtmlCreateTextNode(GetSumDmgText(battleCalcResultF.GetDamageSummaryCriMax(true), funcDIG3PX, 0, cycleCountF), funcCreateCellF(true));
 		}
@@ -526,6 +522,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 
 	// 後ほど参照するので、クリティカル率を保持しておく
 	criRate = GetActRateCritical(battleCalcResult.skillId, mobData);
+	const showCritical = criRate > 0 || !!battleCalcResult.criticalPreview;
 	objCell = HtmlCreateElement("div", objGridBasic);
 	objCell.classList.add("BTLRSLT_TAB_BASIC");
 	objCell.classList.add(partIdStr);
@@ -817,7 +814,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 	objCell = HtmlCreateElement("div", objGridDmg);
 	objCell.style.position = "relative";
 	objCell.style.gridColumnStart = "1";
-	if (criRate > 0) {
+	if (showCritical) {
 		objCell.style.gridColumnEnd = "6";
 	}
 	else {
@@ -853,12 +850,12 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 	HtmlCreateTextNode("通常(1Hit)", objCell);
 
 	// クリティカル
-	if (criRate > 0) {
+	if (showCritical) {
 		objCell = HtmlCreateElement("div", objGridDmg);
 		objCell.classList.add("BTLRSLT_TAB_DAMAGE");
 		objCell.classList.add(partIdStr);
 		objCell.classList.add("CSSCLS_BTLRSLT_CENTERING");
-		HtmlCreateTextNode("ｸﾘﾃｨｶﾙ", objCell);
+		HtmlCreateTextNode(criRate > 0 ? "ｸﾘﾃｨｶﾙ" : "ｸﾘﾃｨｶﾙ(参考)", objCell);
 	}
 	objCell = HtmlCreateElement("div", objGridDmg);
 	objCell.style.whiteSpace = "nowrap";
@@ -867,7 +864,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 	objCell.classList.add("CSSCLS_BTLRSLT_CENTERING");
 	HtmlCreateTextNode("1ｻｲｸﾙﾀﾞﾒ", objCell);
 	// クリティカル
-	if (criRate > 0) {
+	if (showCritical) {
 		objCell = HtmlCreateElement("div", objGridDmg);
 		objCell.style.whiteSpace = "nowrap";
 		objCell.classList.add("BTLRSLT_TAB_DAMAGE");
@@ -914,7 +911,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 	//----------------
 	objCell = HtmlCreateElement("div", objGridDmg);
 	objCell.style.gridColumnStart = "1";
-	if (criRate > 0) {
+	if (showCritical) {
 		objCell.style.gridColumnEnd = "6";
 	}
 	else {
@@ -1087,7 +1084,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 	//----------------
 	objCell = HtmlCreateElement("div", objGridDmg);
 	objCell.style.gridColumnStart = "1";
-	if (criRate > 0) {
+	if (showCritical) {
 		objCell.style.gridColumnEnd = "6";
 	}
 	else {
@@ -1226,7 +1223,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 	//----------------
 	objCell = HtmlCreateElement("div", objGridDmg);
 	objCell.style.gridColumnStart = "1";
-	if (criRate > 0) {
+	if (showCritical) {
 		objCell.style.gridColumnEnd = "6";
 	}
 	else {
@@ -1328,7 +1325,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 	//----------------
 	objCell = HtmlCreateElement("div", objGridDmg);
 	objCell.style.gridColumnStart = "1";
-	if (criRate > 0) {
+	if (showCritical) {
 		objCell.style.gridColumnEnd = "6";
 	}
 	else {

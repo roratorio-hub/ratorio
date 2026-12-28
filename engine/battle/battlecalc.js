@@ -742,7 +742,7 @@ export const HEAL_TARGETTYPE_ENEMY = 2;
  * @param attackMethodConfArray 攻撃手段設定データ配列
  * @return 全戦闘結果情報インスタンス（CBattleCalcResultAll クラスのインスタンス）
  */
-export function BattleCalc999(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray) {
+export function BattleCalc999(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, previewCritical = false) {
 	let idx = 0;
 	let idxChild = 0;
 	let idxAS = 0;
@@ -1031,7 +1031,7 @@ export function BattleCalc999(battleCalcInfo, charaData, specData, mobData, atta
 		}
 		// 順に呼び出し
 		for (idx = 0; idx < battleCalcInfoArray.length; idx++) {
-			battleCalcResultAll.AddActiveResult(((idx == 0) ? undefined : battleCalcInfoArray[idx].parentSkillId), BattleCalc999Body(battleCalcInfoArray[idx], charaData, specData, mobData, attackMethodConfArray, false));
+			battleCalcResultAll.AddActiveResult(((idx == 0) ? undefined : battleCalcInfoArray[idx].parentSkillId), BattleCalc999Body(battleCalcInfoArray[idx], charaData, specData, mobData, attackMethodConfArray, false, previewCritical));
 		}
 	}
 	//----------------------------------------------------------------
@@ -1093,7 +1093,7 @@ export function BattleCalc999(battleCalcInfo, charaData, specData, mobData, atta
  * @param {*} bLeft 
  * @returns 
  */
-export function BattleCalc999Body(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, bLeft) {
+export function BattleCalc999Body(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, bLeft, previewCritical = false) {
 	let idx = 0;
 	let idxUnit = 0;
 	let battleCalcResult = null;
@@ -1310,7 +1310,7 @@ export function BattleCalc999Body(battleCalcInfo, charaData, specData, mobData, 
 		CS.g_wHITsuu_Array = null;
 		// クリティカルが発生しない場合は、計算せずゼロにする
 		if (idxUnit == 1) {
-			if (battleCalcResult.criRate <= 0) {
+			if (battleCalcResult.criRate <= 0 && !previewCritical) {
 				dmgUnitArray[idxUnit] = [0, 0, 0];
 				battleCalcResult.hitCountArray[idxUnit] = [0, 0, 0];
 				continue;
@@ -1384,6 +1384,11 @@ export function BattleCalc999Body(battleCalcInfo, charaData, specData, mobData, 
 	// 結果を格納
 	//
 	//----------------------------------------------------------------
+	// 発生率0%の参考値は表示専用。実ダメージやDPSの最大値には加えない。
+	if (previewCritical && battleCalcResult.criRate <= 0) {
+		battleCalcResult.criticalPreview = dmgUnitArray[1].slice();
+		dmgUnitArray[1] = [0, 0, 0];
+	}
 	battleCalcResult.dmgUnitArray = JSON.parse(JSON.stringify(dmgUnitArray));
 	return battleCalcResult;
 }
@@ -2817,6 +2822,9 @@ export function ComputeBattleResult(retValArray) {
 	// スキルクリティカルの確率補正を適用したクリティカル率を取得
 	w_Cri = g_skillManager.GetCriActRate(n_A_ActiveSkill, n_A_ActiveSkillLV, charaData, specData, mobData, attackMethodConfArray[0], n_A_WeaponType);
 
+	// 敵の耐性を引く前に、スキルのクリティカル判定が有効かどうかを記録する。
+	const canCritical = w_Cri > 0;
+
 	// 敵のCRI耐性減算
 	w_Cri -= ((mobData[MONSTER_DATA_INDEX_LEVEL] / 150) + (mobData[MONSTER_DATA_INDEX_LUK] / 5));
 
@@ -3271,7 +3279,7 @@ export function ComputeBattleResult(retValArray) {
 	// スキルIDを設定
 	battleCalcInfo.skillId = n_A_ActiveSkill;
 	battleCalcInfo.skillLv = n_A_ActiveSkillLV;
-	battleCalcResultAll = BattleCalc999(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray);
+	battleCalcResultAll = BattleCalc999(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, canCritical && w_Cri === 0);
 
 	return { battleCalcResultAll, attackMethodConfArray, w_BONUS };
 }
