@@ -1,4 +1,6 @@
 // === AUTO-GENERATED IMPORTS ===
+import { GetTotalSpecStatus } from "../bridge/hmjob-bridge.js";
+import { MIG_PARAM_ID_CON } from "../const/EnumMigItemParamId.js";
 import { n_A_Equip } from "../runtime/roro-state.js";
 import "./autospell.h.js";
 import "../runtime/common.js";
@@ -25,7 +27,7 @@ import {
 import {
          SERE_SUPPORT_SKILL_ID_COLD_FORCE, SERE_SUPPORT_SKILL_ID_DEEP_POISONING,
          SERE_SUPPORT_SKILL_ID_EARTH_CARE, SERE_SUPPORT_SKILL_ID_FLAME_TECHNIQUE,
-         SERE_SUPPORT_SKILL_ID_GRACE_BREEZE, SkillObjNew,
+         SERE_SUPPORT_SKILL_ID_GRACE_BREEZE, SkillObjNew, SKILL_ID_HAWK_RUSH, SKILL_ID_SHIZEN_SHINWA,
          SKILL_ID_AUTO_FIRING_LAUNCHER, SKILL_ID_BASIC_GRENADE_LEARNED_LEVEL, SKILL_ID_EARTH_DRILL, SKILL_ID_EARTH_STAMP,
          SKILL_ID_GLACIER_NOVA, SKILL_ID_GLACIER_SHARD, SKILL_ID_GRENADES_DROPPING_LEARNED_LEVEL, SKILL_ID_GROUND_BLOOM,
          SKILL_ID_HASTY_FIRE_IN_THE_HOLE_LEARNED_LEVEL, SKILL_ID_RYUSE_RAKKA_TSUIGEKI, SKILL_ID_SOLID_STOMP, SKILL_ID_TERRA_HARVEST,
@@ -1446,8 +1448,41 @@ export function BuildUpSettingHtmlAutoSpell(objTbody) {
 
 		// 初期値を設定
 		objSelect.value = n_A_PassSkill5[OBJID_OFFSET_AS_SKILL_PROB + idx];
+		syncHawkRushEstimateButton(idx);
 
 	}
+}
+
+// #1230 の推定式。手動で入力した値や保存済みの確率を自動で上書きしない。
+function syncHawkRushEstimateButton(idx) {
+	const skill = document.getElementById("OBJID_AS_SKILL_ID_" + (OBJID_OFFSET_AS_SKILL_ID + idx));
+	if (!skill) return;
+	const buttonId = "OBJID_AS_HAWK_RUSH_ESTIMATE_" + idx;
+	const existing = document.getElementById(buttonId);
+	if (AutoSpellSkill[skill.value]?.[AUTO_SPELL_DATA_INDEX_SKILL_ID] !== SKILL_ID_HAWK_RUSH) {
+		existing?.remove();
+		return;
+	}
+	if (existing) return;
+	const probability = document.getElementById("OBJID_AS_SKILL_PROB_" + (OBJID_OFFSET_AS_SKILL_PROB + idx));
+	const button = document.createElement("button");
+	button.id = buttonId;
+	button.type = "button";
+	button.textContent = "推定値を入力";
+	button.title = "ホークラッシュの発動率（%）を 1 + 自然親和Lv + 総Con ÷ 3 × (1 + 自然親和Lv × 0.1) と推定し、一番近い選択肢を設定します";
+	button.addEventListener("click", () => {
+		const lv = Math.max(LearnedSkillSearch(SKILL_ID_SHIZEN_SHINWA), UsedSkillSearch(SKILL_ID_SHIZEN_SHINWA));
+		const con = GetTotalSpecStatus(MIG_PARAM_ID_CON);
+		// 千分率の3倍で比較し、途中の丸めを避ける。等距離なら高い方を選択。
+		const estimate = 30 * (1 + lv) + con * (10 + lv);
+		let best = 0;
+		for (const [i, rate] of AUTO_SPELL_PROB_ARRAY.entries()) {
+			if (Math.abs(estimate - 3 * rate) <= Math.abs(estimate - 3 * AUTO_SPELL_PROB_ARRAY[best])) best = i;
+		}
+		probability.value = best;
+		probability.dispatchEvent(new Event("change", { bubbles: true }));
+	});
+	probability.after(button);
 }
 
 /**
@@ -1455,6 +1490,8 @@ export function BuildUpSettingHtmlAutoSpell(objTbody) {
  * @param {*} bCalculate 再計算フラグ
  */
 export function OnChangeSettingAutoSpell(bCalculate){
+	// 簡易設定では個別の select の change が発火しない。
+	for (let i = 0; i < AUTO_SPELL_SETTING_COUNT; i++) syncHawkRushEstimateButton(i);
 
 	// 再計算フラグが指定されている場合は、再計算を行う
 	if (bCalculate) notifyChanged(CalcInput.BUFF);
