@@ -38,7 +38,8 @@ import {
     MONSTER_DATA_INDEX_SIZE
 } from "../const/EnumMonsterDataIndex.js";
 import { RACE_ID_HUMAN } from "../const/EnumRaceId.js";
-import { GetEquippedTotalSPCardAndElse, GetEquippedTotalSPEquip, NumSearch } from "../bridge/stallcalc-bridge.js";
+import { NumSearch } from "../bridge/stallcalc-bridge.js";
+import { getMonsterPhysicalBonus } from "./monster-specific-bonus.js";
 import {
     ITEM_ID_ABANDONED_CLOAK, ITEM_ID_ANCIENT_MEGALIS_MANT, ITEM_ID_AURORA_CURTAIN_ROBE, ITEM_ID_BLACK_VEIL,
     ITEM_ID_BURNING_FISH_CLOAK, ITEM_ID_DIAVOLOS_WING, ITEM_ID_DISCARDED_CAPE, ITEM_ID_DISTORTED_MAGIC_HOOD,
@@ -1979,14 +1980,9 @@ candidate = MonsterGroupObj[MONSTER_GROUP_ID_JOR_RAISE1].concat(MonsterGroupObj[
 	}
 
 	//--------------------------------
-	// その他の装備によるモンスター特化
+	// 装備・カードのモンスター個別特化
 	//--------------------------------
-	w += GetEquippedTotalSPEquip(1000 + mobData[0]);
-
-	//--------------------------------
-	// その他のカードによるモンスター特化
-	//--------------------------------
-	w += GetEquippedTotalSPCardAndElse(1000+mobData[0]);
+	w += getMonsterPhysicalBonus(mobData[0]);
 
 	//--------------------------------
 	// 英雄の痕跡支援
