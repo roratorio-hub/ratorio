@@ -26,6 +26,7 @@ import {
 } from "../battle/battlecalc.js";
 import {
     SKILL_ID_DRAGON_TRAINING, SKILL_ID_KIHE_SHUREN, SKILL_ID_MADOGEAR, SKILL_ID_MEDITATIO,
+    SKILL_ID_TAIYOTO_TSUKITO_HOSHINO_CHISHIKI,
 } from "../skill/skill.dat.js";
 import { g_constDataManager } from "../runtime/global.js";
 import { GetBaseExpTable, GetBaseLevelMax, GetJobExpTable, GetJobLevelMax } from "../data/mig.job.h.js";
@@ -154,7 +155,7 @@ export function CalcRecovery(hprUpLv, ibukiLv, sprUpLv, charaData) {
  * 拡張情報「所持限界量」欄の所持限界量・装備品重量合計を計算する.
  * @param {number} capacityUpLv 所持限界量増加Lv
  * @param {number} capacityUpRLv 所持限界量増加RLv
- * @returns {{value: number, weightEquiped: number}}
+ * @returns {{value: number, weightEquiped: number, knowledgeLv: number, withKnowledge: number}}
  */
 export function CalcCapacity(capacityUpLv, capacityUpRLv) {
     let value = 2000;
@@ -191,7 +192,11 @@ export function CalcCapacity(capacityUpLv, capacityUpRLv) {
         weightEquiped += ItemObjNew[n_A_Equip[idx]][ITEM_DATA_INDEX_WEIGHT];
     }
 
-    return { value, weightEquiped };
+    // 指定した場所で開始したときだけ有効。通常の所持限界量は変えず、発動時を併記する。
+    // https://rotool.gungho.jp/skill/SG_KNOWLEDGE
+    const knowledgeLv = LearnedSkillSearch(SKILL_ID_TAIYOTO_TSUKITO_HOSHINO_CHISHIKI);
+    const withKnowledge = Math.floor(value * (100 + 10 * knowledgeLv) / 100);
+    return { value, weightEquiped, knowledgeLv, withKnowledge };
 }
 
 /**
