@@ -5,7 +5,7 @@ import { GetItemSetMemberText } from "./itemset.h.js";
 import "../runtime/common.js";
 import { g_constDataManager, g_timeItemConf } from "../runtime/global.js";
 import { g_timeItemDataBridge } from "./CTimeItemDataBridge.js";
-import { CardObjNew } from "./card.dat.js";
+import { CARD_ID_CATHERINE_KARON_MVP, CardObjNew } from "./card.dat.js";
 import { COSTUME_ID_HEAD_UNDER_NONE, CostumeOBJ } from "./costume.dat.js";
 import {
          ITEM_ID_NOEQUIP_ACCESSORY, ITEM_ID_NOEQUIP_BODY, ITEM_ID_NOEQUIP_HEAD_MID,
@@ -1200,6 +1200,10 @@ CItemInfoManager.AppendEfficiencyInfoSub = function (objRoot, dataKind, dataId, 
 	case CONST_DATA_KIND_CARD:
 		spDataArray = CardObjNew[dataId].slice(CARD_DATA_INDEX_SPBEGIN);
 		detailText = CardObjNew[dataId][CARD_DATA_INDEX_DETAIL];
+		// mob.jsで個別に適用されるため、通常の割合無視の説明には含まれない。
+		if (Number(dataId) === CARD_ID_CATHERINE_KARON_MVP) {
+			detailText += "<BR>計算機では一般モンスターの除算MDEFと減算MDEFをともに0として計算します。";
+		}
 		break;
 
 	case CONST_DATA_KIND_COSTUME:
