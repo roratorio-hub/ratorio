@@ -331,6 +331,31 @@ describe('2026-12 スキルリニューアル: 実測で確認した BaseLv 補�
         try { f(); } finally { state.set_n_A_BaseLV(100); }
     };
 
+    // #608 / #673 のルナティック実測（68～71行）。2024年の強化Lv3・SPL30 と
+    // 現行の強化Lv1・SPL10 は、いずれも BaseLv 補正前が 10750%。
+    // https://docs.google.com/spreadsheets/d/1HWCIJtMD-ZrFl330QsEA39mqy4YTe8tB4JsxbpYqjtI/edit#gid=427434673&range=B69:H69
+    it('ディアーキャノン: BaseLv210 の強化倍率を単精度で丸める', async () => {
+        Learned[S.SKILL_ID_SPIRIT_MASTERY] = 10;
+        Learned[S.SKILL_ID_NYANTOMO_KENROKU] = 1;
+        await atBaseLv(210, () => {
+            const power = () => sm.GetPower(S.SKILL_ID_DEER_CANON, 1, CHARA, opt(), [], 0);
+            Spec[P.MIG_PARAM_ID_SPL] = 10;
+            expect(power()).toBe(22574);
+            expect(Math.floor(606 * power() / 100)).toBe(136798);
+            Spec[P.MIG_PARAM_ID_SPL] = 11;
+            expect(power()).toBe(22585);
+        });
+    });
+
+    it('ディアーキャノン: 通常版も同じ位置で丸め、BaseLvによっては整数演算と一致する', async () => {
+        Learned[S.SKILL_ID_SPIRIT_MASTERY] = 10;
+        Spec[P.MIG_PARAM_ID_SPL] = 40;
+        const power = () => sm.GetPower(S.SKILL_ID_DEER_CANON, 5, CHARA, opt(), [], 0);
+        // 4350 + 750 * 5 + 280 * 10 + 5 * 40 = 11100
+        await atBaseLv(210, () => expect(power()).toBe(23309));
+        await atBaseLv(220, () => expect(power()).toBe(24420));
+    });
+
     it('プライマルクロー: BaseLv260 では単精度で計算するため、倍率10700は整数演算の27820ではなく27819になる', async () => {
         Spec[P.MIG_PARAM_ID_POW] = 100;
         // 狂気状態Lv2: 8000 + 27 * Pow100 = 10700
