@@ -60,7 +60,7 @@ import { ITEM_KIND_HANDGUN, ITEM_KIND_KNIFE } from "../const/EnumItemKind.js";
 export const BUFF_CONF_SELF_LIMIT    = 51;
 export const BUFF_CONF_MUSICAL_LIMIT = 47;
 export const BUFF_CONF_GUILD_LIMIT   = 36;
-export const BUFF_CONF_FOOD_LIMIT    = 53;
+export const BUFF_CONF_FOOD_LIMIT    = 55;
 export const BUFF_CONF_OTHER_LIMIT   = 28;
 
 /** 職固有自己支援 設定値の配列 */
@@ -83,6 +83,8 @@ export let n_A_PassSkill8 = Array(BUFF_CONF_OTHER_LIMIT).fill(0);
 export const ID_BUFF_MANUK_ISHI   = 31;
 /** ルシオラヴェスパのハチ蜜 インデックス（n_A_PassSkill7 用） */
 export const ID_BUFF_VESPER_HONEY = 34;
+export const ID_BUFF_STONE_SKIN = 53;
+export const ID_BUFF_ANTI_MAGIC = 54;
 
 /**
  * 有効化されている「職固有自己支援」と「アイテム時限効果」の設定Lvを取得する
