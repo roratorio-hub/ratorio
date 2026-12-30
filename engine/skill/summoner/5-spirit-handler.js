@@ -408,9 +408,8 @@ export const skills = [
 				}
 				// SPL補正
 				ratio += 5 * GetTotalSpecStatus(MIG_PARAM_ID_SPL);
-				// ベースレベル補正
-				ratio = Math.floor(ratio * n_A_BaseLV / 100);
-				return ratio;
+				// #608: BaseLv補正の係数と積を単精度で丸める。
+				return ScaleByBaseLvF32(ratio, n_A_BaseLV);
 			}
 			this.CostFixed = function(skillLv, charaDataManger) {
 				return 110;
