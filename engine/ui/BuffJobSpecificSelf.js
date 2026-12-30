@@ -19,7 +19,7 @@ import {
          ITEM_SET_ID_VALENTINE_BO_HANTAIHANO_AKASHI
 } from "../equip/item.dat.js";
 import { IsGunSeriesArms } from "../equip/item.h.js";
-import { LearnedSkillSearch, RefreshSkillColumnHeaderLearned } from "../skill/learnedskill.js";
+import { LearnedSkillSearch } from "../skill/learnedskill.js";
 import { SkillObjNew } from "../skill/skill.dat.js";
 import {
          SKILL_LEVEL_VALUE_SEIMEINO_TAMASHI_KOKA_NOKORI_HP_OVER_0,
@@ -123,7 +123,7 @@ function linkDefenderLevel(passiveIds) {
 			n_A_PassSkill[oldIndex] = 0;
 			refreshLink();
 			Click_A1();
-			RefreshSkillColumnHeaderLearned(learned, learnedIndex, learned.value);
+			learned.dispatchEvent(new Event("change"));
 		}
 		learned.focus();
 	});
@@ -616,7 +616,6 @@ export function Click_PassSkillSW(){
 				let wOBJ = document.getElementById("A_skill" + i);
 				wOBJ.value = n_A_PassSkill[i];
 		}
-		linkDefenderLevel(passiveSkillIdArray);
 	} else {
 		let str = `
 			<TABLE Border>
@@ -631,6 +630,7 @@ export function Click_PassSkillSW(){
 		document.querySelector('[name="A1_SKILLSW"]')?.addEventListener('click', Click_PassSkillSW);
 		document.calcForm.A1_SKILLSW.checked = false;
 	}
+	if (n_Skill1SW) linkDefenderLevel(passiveSkillIdArray);
 	Click_A1(false);
 }
 
