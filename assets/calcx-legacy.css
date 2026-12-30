@@ -602,3 +602,128 @@ td.CSSCLS_EXTRA_INFO_DISP_TABLE_SKILL_CARD_NG {
   border-bottom: 1px solid currentColor; /* 文字と同じ色で線を引く */
   transform: translateY(-50%); /* 線の太さ分だけ微調整 */
 }
+/* 戦闘結果の既存グリッド幅に収め、長い使用名で表を広げない。 */
+#BATTLE_RESULT_DAMAGE + .monster-skill-panel {
+	min-width: 0;
+	contain: inline-size;
+	margin-top: 2px;
+	border: 1px solid black;
+	padding: 0;
+	background: #f7f9ff;
+	text-align: left;
+}
+.monster-skill-panel summary {
+	cursor: pointer;
+	padding: .4em .6em;
+	color: #243d73;
+	font-weight: bold;
+}
+.monster-skill-panel details[open] summary {
+	background: #e5eaff;
+}
+.monster-skill-panel details > div {
+	padding: .6em;
+	overflow-wrap: anywhere;
+	white-space: normal;
+}
+.mob-skill-title, .mob-skill-fields, .mob-skill-output {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: .35em .75em;
+}
+.mob-skill-title { justify-content: space-between; }
+.mob-mvp-attacks button { font: inherit; white-space: normal; overflow-wrap: anywhere; }
+.mob-mvp-attacks .mob-skill-fields label { max-width: 100%; }
+.mob-mvp-attacks .mob-skill-fields label[hidden] { display: none; }
+.mob-mvp-attacks select { max-width: 100%; }
+.mob-mvp-attacks > div:last-child { overflow-x: auto; }
+.mob-boss-search { margin: .5em 0; }
+.monster-skill-panel .mob-boss-search > summary { padding: .3em .5em; font-size: .94em; }
+.mob-boss-search > div { border: 1px solid #c7d0e8; }
+.mob-boss-search > div > div:not(.mob-skill-fields) { margin: .4em 0; line-height: 1.55; }
+.mob-boss-search select { width: auto; }
+.mob-boss-search button + small { display: block; margin-top: .25em; }
+.mob-boss-search button { margin-top: .3em; }
+.mob-skill-fields:not(:empty) { margin: .45em 0; }
+.mob-skill-fields label {
+	max-width: 100%;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: .3em;
+}
+.mob-skill-fields select, .mob-skill-fields input {
+	box-sizing: border-box;
+	max-width: 100%;
+	font-size: inherit;
+}
+.mob-skill-fields input[type="number"] { width: 9em; }
+#OBJID_MOB_SKILL_HITS { width: 4.5em; }
+.mob-skill-output {
+	background: white;
+	border: 1px solid #afbad4;
+	padding: .45em;
+	font-variant-numeric: tabular-nums;
+}
+.mob-skill-output strong { font-size: 1.15em; }
+.mob-skill-scenarios { width: 100%; overflow-x: auto; font-size: .9em; }
+.mob-skill-scenarios summary { cursor: pointer; color: #243d73; }
+.mob-skill-scenarios table { margin-top: .3em; width: 100%; border-collapse: collapse; }
+.mob-skill-scenarios th, .mob-skill-scenarios td { text-align: right; padding: .25em; }
+.mob-skill-summary b, .mob-skill-summary small { display: block; margin-top: .4em; }
+.mob-skill-summary button { font: inherit; white-space: normal; margin: .1em; }
+.mob-skill-summary details { margin-top: .5em; }
+.mob-skill-reports { margin-block: .8em; overflow-wrap: anywhere; }
+.mob-skill-reports details > div { padding: .2em .4em .2em 1em; }
+.mob-skill-reports details > div:nth-of-type(odd) { background: rgba(127,127,127,.09); }
+.mob-skill-scenarios th:first-child { text-align: left; }
+.mob-skill-scenarios thead, .mob-skill-scenarios tr:nth-child(even) { background: #eef3fa; }
+.mob-skill-output .is-safe { color: #165f39; }
+.mob-skill-output .is-danger, .mob-skill-caution { color: #953414; }
+.mob-skill-note, .mob-skill-caution {
+	display: block;
+	line-height: 1.5;
+	margin-top: .45em;
+}
+.mob-skill-note a { margin-left: .4em; white-space: nowrap; }
+.mob-skill-applied:empty { display: none; }
+.mob-skill-applied, .mob-skill-ignore { flex-basis: 100%; }
+.mob-skill-applied { padding-top: .25em; border-top: 1px solid #c7d2e5; line-height: 1.4; }
+.mob-skill-defense { color: #243d73; }
+.mob-skill-ignore summary { font-size: .9em; font-weight: normal; }
+.mob-skill-ignore label { display: inline-flex; margin: .2em .6em .1em 0; font-size: .88em; }
+.mob-skill-proposals { flex-basis: 100%; font-size: .9em; }
+.mob-skill-proposals > div { display: flex; gap: .5em; align-items: center; margin: .15em 0; flex-wrap: wrap; }
+.mob-skill-proposals button { color: #233963; border: 1px solid #9aadd2; background: #f6f8ff; font: inherit; padding: .22em .55em; cursor: pointer; }
+.mob-skill-proposals button:hover { background: #e5eaff; }
+.mob-skill-output .mob-skill-hits { width: 100%; font-size: .82em; border-collapse: collapse; color: #253554; }
+.mob-skill-hits th, .mob-skill-hits td { text-align: right; padding: .3em .2em; border: 0; }
+.mob-skill-hits th:first-child { text-align: left; }
+.mob-skill-hits thead, .mob-skill-hits tr:nth-child(even) { background: #f0f4fc; }
+.mob-skill-hits tbody th { font-weight: normal; }
+.mob-skill-hits tr > :nth-child(-n+2) { white-space: nowrap; }
+.mob-skill-check { margin-top: .35em; font-size: .92em; }
+.mob-skill-check-result { flex-basis: 100%; color: #243d73; }
+.monster-skill-panel > details > summary { font-size: .92em; }
+.mob-skill-initial { flex-basis: 100%; padding: .5em .6em; color: #143d72; font-size: .88em; background: #edf3fd; }
+.mob-skill-initial.mob-skill-caution { background: #fff4e5; color: #853b17; }
+.mob-skill-initial b, .mob-skill-initial small { display: block; margin-bottom: .25em; }
+.mob-skill-initial a { margin-right: .55em; }
+.mob-skill-initial button { font-size: .9em; }
+.mob-skill-elements { flex-basis: 100%; min-width: 0; }
+.monster-skill-panel .mob-skill-elements > summary { font-size: .9em; background: #edf2fc; padding: .35em .55em; }
+.monster-skill-panel .mob-skill-elements > summary.mob-skill-caution { color: #853b17; background: #fff4e5; }
+.monster-skill-panel .mob-skill-elements > .mob-skill-fields { margin: 0; padding: .4em 0; font-size: .92em; }
+.mob-skill-comparison { width: 100%; font-size: .8em; line-height: 1.35; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.mob-skill-comparison td:nth-child(2) { white-space: normal; }
+.mob-skill-comparison tr.is-selected { background: #d9e7ff; color: #093379; font-weight: bold; }
+.mob-skill-comparison .is-safe { color: #165f39; }
+.mob-skill-comparison .is-danger { color: #953414; }
+.mob-skill-comparison caption { padding: .2em; text-align: left; color: #243d73; }
+.mob-skill-reference:not(:empty) { padding: .45em .55em; margin: .5em 0; background: #edf2fc; font-size: .88em; }
+.mob-skill-reference small { display: block; margin-top: .25em; }
+.mob-skill-reference button { color: #154096; margin-left: .25em; }
+.mob-skill-comparison { margin: .4em 0; }
+.mob-skill-comparison button { padding: .15em .35em; font: inherit; color: #154096; background: transparent; text-decoration: underline; border: 0; cursor: pointer; }
+.mob-skill-comparison button:hover { background: #d2dff7; }

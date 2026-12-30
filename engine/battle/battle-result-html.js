@@ -31,6 +31,36 @@ import { BattleHiDamMaxPain, calcReceivedDamage, calcReceivedMagicDamage } from 
 import { GetActRateCritical } from "../bridge/battlecalc-bridge.js";
 import { GetJoinDmgText, GetJoinDmgText2, GetSumDmgText } from "./damage-summary-text.js";
 
+// 使用スキル表は初めて開く時にだけ取得する。手入力欄の保存データには含めない。
+let skillPanelOpen = false;
+
+function appendMonsterSkillPanel(grid, part, charaData, mobData, result) {
+	// 既存の戦闘結果グリッドの列・セル数を変えず、同じ被ダメージ欄の開閉に従う。
+	const cell = HtmlCreateElement("div");
+	grid.after(cell);
+	cell.classList.add("BTLRSLT_TAB_RESULT", part, "monster-skill-panel");
+	const details = HtmlCreateElement("details", cell);
+	details.id = "OBJID_MONSTER_SKILL_DAMAGE";
+	HtmlCreateElement("summary", details).textContent = "敵の使用スキルから被ダメージを試算";
+	const body = HtmlCreateElement("div", details);
+	details.addEventListener("toggle", async () => {
+		if (!details.isConnected) return;
+		skillPanelOpen = details.open;
+		if (!details.open || body.hasChildNodes()) return;
+		body.textContent = "使用スキルを読み込み中…";
+		try {
+			const { renderSkillPanel } = await import("./monster-skill-panel.js");
+			if (!details.isConnected) return;
+			renderSkillPanel(body, charaData, mobData,
+				[result.GetDamageSummaryMinPerAtk(), result.GetDamageSummaryMaxPerAtk()], result.GetDamageSummaryAvePerAtk());
+		} catch (error) {
+			console.error(error);
+			body.textContent = "スキルを表示できません。上の手入力欄を利用できます。";
+		}
+	});
+	details.open = skillPanelOpen;
+}
+
 /**
  * ダメージ計算に効く特殊判定を適用する.
  * @param {*} charaData
@@ -437,6 +467,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 	objGridBasic.innerHTML = "";
 	objGridDmg = document.getElementById("BATTLE_RESULT_DAMAGE");
 	objGridDmg.innerHTML = "";
+	document.querySelector("#BATTLE_RESULT_DAMAGE + .monster-skill-panel")?.remove();
 	objGridTiny = document.getElementById("OBJID_DIV_BATTLE_RESULT_TINY");
 	objGridTiny.innerHTML = "";
 
@@ -1317,7 +1348,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 
 	//----------------------------------------------------------------
 	//
-	// 被ダメージ部（仮）
+	// 被ダメージ部
 	//
 	//----------------------------------------------------------------
 
@@ -1446,6 +1477,8 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 	enemy_magic_skill_element.addEventListener("change", () => {
 		calcReceivedMagicDamage(charaData, mobData, objMagicalDamageView, enemy_magic_skill_ratio.value, enemy_magic_skill_element.value);
 	});
+
+	appendMonsterSkillPanel(objGridDmg, partIdStr, charaData, mobData, battleCalcResultAll);
 
 	// 各パートの表示状態の更新
 	for (idx = 0; idx < refreshCheckboxArray.length; idx++) {

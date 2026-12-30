@@ -4,11 +4,12 @@
  * calcReceivedDamage / calcReceivedMagicDamage / getResistanceOfEnvironment /
  * BattleHiDamMaxPain を battlecalc.js から移動。
  *
- * wRef1 / wRef2 / wRef3 / w_HiDam は元 battlecalc.js の
+ * wRef1 / wRef2 / wRef3 は元 battlecalc.js の
  * モジュールレベル scratch 変数のうち、このファイル内の関数からのみ参照されていた
  * （battlecalc.js 外・他関数からの参照なしを確認済み）ため、このファイルのモジュール
  * ローカル変数として移設した。
  */
+import { mitigateHit, maxPainHit } from "./incoming-defense.js";
 import { HtmlCreateTextNode, HtmlRemoveAllChild } from "../runtime/util.js";
 import { CCharaConfCustomDef } from "../chara/CCharaConfCustomDef.js";
 import { CCharaConfNizi } from "../chara/CCharaConfNizi.js";
@@ -33,15 +34,16 @@ import {
 } from "../const/EnumItemSpId.js";
 import { MONSTER_BOSSTYPE_BOSS } from "../const/EnumMonsterBossType.js";
 import {
-    MONSTER_DATA_EXTRA_INDEX_ATK_MAX, MONSTER_DATA_EXTRA_INDEX_ATK_MIN, MONSTER_DATA_EXTRA_INDEX_MATK_MAX,
-    MONSTER_DATA_INDEX_ELEMENT, MONSTER_DATA_INDEX_LEVEL, MONSTER_DATA_INDEX_QUALIFIED, MONSTER_DATA_INDEX_RACE,
-    MONSTER_DATA_INDEX_RANGE, MONSTER_DATA_INDEX_STR
+    MONSTER_DATA_EXTRA_INDEX_ATK_MAX, MONSTER_DATA_EXTRA_INDEX_ATK_MIN, MONSTER_DATA_EXTRA_INDEX_MATK_MAX, MONSTER_DATA_EXTRA_INDEX_MATK_MIN,
+    MONSTER_DATA_INDEX_ID, MONSTER_DATA_INDEX_ELEMENT, MONSTER_DATA_INDEX_LEVEL, MONSTER_DATA_INDEX_QUALIFIED, MONSTER_DATA_INDEX_RACE,
+    MONSTER_DATA_INDEX_RANGE, MONSTER_DATA_INDEX_STR, MONSTER_DATA_INDEX_BOSS_TYPE, MONSTER_DATA_INDEX_SIZE
 } from "../const/EnumMonsterDataIndex.js";
 import {
     RACE_ID_ANIMAL, RACE_ID_DEMON, RACE_ID_FISH, RACE_ID_HUMAN, RACE_ID_PLANT
 } from "../const/EnumRaceId.js";
 import { zokusei } from "../data/element-affinity.dat.js";
-import { GetEquippedTotalSPCardAndElse, GetEquippedTotalSPEquip, NumSearch } from "../bridge/stallcalc-bridge.js";
+import { NumSearch } from "../bridge/stallcalc-bridge.js";
+import { getMonsterResistance } from "./monster-specific-bonus.js";
 import {
     ITEM_ID_ABANDONED_CLOAK, ITEM_ID_ANCIENT_MEGALIS_MANT, ITEM_ID_AURORA_CURTAIN_ROBE, ITEM_ID_BLACK_VEIL,
     ITEM_ID_BURNING_FISH_CLOAK, ITEM_ID_DISCARDED_CAPE, ITEM_ID_DISTORTED_MAGIC_HOOD, ITEM_ID_DRAGON_SCALE_SHAWL,
@@ -97,30 +99,65 @@ import { n_A_ActiveSkill, n_A_ActiveSkillLV, n_A_BaseLV, n_SieldSp, n_tok } from
 import {
     ID_BUFF_MANUK_ISHI, ID_BUFF_VESPER_HONEY, UsedSkillSearch, n_A_PassSkill4, n_A_PassSkill7
 } from "../skill/skillstate.js";
+import * as skillState from "../skill/skillstate.js";
 import { BattleCalc999, DamageModifierOfArea } from "../bridge/battlecalc-bridge.js";
 
 let wRef1 = [];
 let wRef2 = [];
 let wRef3 = [];
-let w_HiDam = [];
 
-/**
- * 被ダメージを計算する. 戻り値を持つが関数内部で被ダメージ表示も行っている
- * @param {*} charaData
- * @param {*} specData
- * @param {*} mobData
- * @param {*} attackMethodConfArray
- * @param {*} objCell
- * @param {*} skillRatioRaw 被ダメージ計算設定「敵スキル倍率」の生値（`OBJID_ENEMY_SKILL_RATIO`
- *   の`.value`。呼び出し元がDOMから読んで渡す。要素が無い場合は `undefined`）
- * @param {*} attackElementalRaw 被ダメージ計算設定「敵スキル属性」の生値
- *   （`OBJID_ENEMY_SKILL_ELEMENT` の`.value`。同上）
- * @returns {number} 回避率を考慮しない被ダメージ
- */
-export function calcReceivedDamage(charaData, specData, mobData, attackMethodConfArray, objCell = null, skillRatioRaw = undefined, attackElementalRaw = undefined){
-	var sklLv = 0;
-	w_HiDam = new Array();
-	let idx = 0;
+// 防御支援の手動設定がない版でも既存の装備効果は適用する。
+const { ID_BUFF_STONE_SKIN, ID_BUFF_ANTI_MAGIC } = skillState;
+
+// ウルフヘジンはストーンスキンLv6（20%）。手動設定分と重複させない。
+function stoneSkinRate() {
+	const manual = ID_BUFF_STONE_SKIN == null ? 0 : [0, 20, 40][n_A_PassSkill7[ID_BUFF_STONE_SKIN]] ?? 0;
+	return Math.max(manual, TimeItemNumSearch(TIME_ITEM_ID_WOLF_HEZIN) ? 20 : 0);
+}
+
+export function antiMagicRate() {
+	return ID_BUFF_ANTI_MAGIC == null ? 0 : [0, 20, 40, 60][n_A_PassSkill7[ID_BUFF_ANTI_MAGIC]] ?? 0;
+}
+
+// 同系統の軽減は最も大きい効果だけを適用。
+function defenseBuffRate(magic) {
+	let ratio = magic ? antiMagicRate() : stoneSkinRate();
+	let prefetch = 0;
+	if (UsedSkillSearch(SKILL_ID_KONGO)) {
+		// 金剛
+		ratio = Math.max(ratio, 90);
+	}
+	if (UsedSkillSearch(SKILL_ID_UZUKUMARU)) {
+		// うずくまる
+		if (!magic && n_B_TAISEI[MOB_CONF_PLAYER_ID_SENTO_AREA] == MOB_CONF_PLAYER_ID_SENTO_AREA_YE_COLOSSEUM) {
+			ratio = Math.max(ratio, 50);
+		} else {
+			ratio = Math.max(ratio, 80);
+		}
+	}
+	prefetch = UsedSkillSearch(SKILL_ID_NATURE_PROTECTION);
+	if (prefetch > 0) {
+		// ネイチャープロテクション
+		ratio = Math.max(ratio, [0, 30, 45, 60, 80, 95][prefetch]);
+	}
+	prefetch = UsedSkillSearch(SKILL_ID_IRON_HOWLING);
+	if (prefetch > 0) {
+		// アイアンハウリング
+		ratio = Math.max(ratio, 15 + 5 * prefetch);
+	}
+	return Math.min(95, ratio);
+}
+
+// パルスストライクIIで確認できた支援だけを反映する。
+export function pulseBuffRate() {
+	if (UsedSkillSearch(SKILL_ID_KONGO)) return 90;
+	if (UsedSkillSearch(SKILL_ID_UZUKUMARU)) return 80;
+	return 0;
+}
+
+// 画面描画や反射の再計算を伴わない物理ダメージ。敵スキルの手入力にも使う。
+function physicalDamageRolls(charaData, mobData, skillRatioRaw, attackElementalRaw, overrides = {}) {
+	let w_HiDam = [];
 	/* ATK依存攻撃力: ボス耐性などの減衰を受ける */
 	let mobMaxATK = mobData[MONSTER_DATA_EXTRA_INDEX_ATK_MAX];
 	let mobMinATK = mobData[MONSTER_DATA_EXTRA_INDEX_ATK_MIN];
@@ -155,268 +192,28 @@ export function calcReceivedDamage(charaData, specData, mobData, attackMethodCon
 	w_HiDam = w_HiDam.map(damage => Math.floor(damage * skill_ratio / 100));
 	mobStATK = Math.floor(mobStATK * skill_ratio / 100);
 
-	/** ダメージ耐性値 */
-	let wBHD;
+	const defense = skillDefense(charaData, mobData, attack_elemental, false, overrides.armorElement);
+	const rule = { ranged: mobData[MONSTER_DATA_INDEX_RANGE] >= 4, ...overrides };
+	return w_HiDam.map(damage => mitigateHit(damage, mobStATK, defense, rule));
+}
 
-	// 特定モンスター耐性
-	wBHD = getResistanceOfEnvironment(mobData[0]);
-	w_HiDam = w_HiDam.map(damage => damage - Math.floor(damage * wBHD /100));
-
-	/**
-	 * 公式サイトで「◯型モンスターから受けるダメージ - ◯%」と表記される
-	 * サイズ耐性
-	 */
-	{
-		wBHD = n_tok[ITEM_SP_RESIST_SIZE_SMALL + mobData[17]];
-		wBHD += n_tok[ITEM_SP_PHYSICAL_RESIST_SIZE_SMALL + mobData[17]];
-		wBHD = Math.min(95, wBHD);
-		w_HiDam = w_HiDam.map(damage => damage - Math.floor(damage * wBHD /100));
-	}
-
-	/**
-	 * 公式サイトで「ボスモンスターから受けるダメージ-◯%」
-	 * または「ボスモンスターから受けるダメージ-◯%」と表記される
-	 * ボス／一般耐性
-	 */
-	{
-		wBHD = (mobData[20] == MONSTER_BOSSTYPE_BOSS) ? n_tok[ITEM_SP_RESIST_BOSS] : n_tok[ITEM_SP_RESIST_NOTBOSS];
-		wBHD = Math.min(95, wBHD);
-		w_HiDam = w_HiDam.map(damage => damage - Math.floor(damage * wBHD /100));
-	}
-
-	/** 属性相性: VOID攻撃（通常攻撃）はスキップ。無属性(ELM_ID_VANITY)は適用する */
-	if (attack_elemental >= ELM_ID_VANITY) {
-		wBHD = zokusei[n_A_BodyZokusei * 10 + 1][attack_elemental] + 100;
-		w_HiDam = w_HiDam.map(damage => Math.floor(damage * wBHD /100));
-	}
-
-	/**
-	 * 公式サイトで「◯属性攻撃で受けるダメージ - ◯%」と表記される
-	 * 属性耐性
-	 */
-	{
-		const elm_for_resist = (attack_elemental >= ELM_ID_VANITY) ? attack_elemental : ELM_ID_VANITY;
-		wBHD = n_tok[ ITEM_SP_RESIST_ELM_VANITY + elm_for_resist ];
-		wBHD = Math.min(95, wBHD);
-		w_HiDam = w_HiDam.map(damage => damage - Math.floor(damage * wBHD /100));
-	}
-
-	/**
-	 * 公式サイトで「◯属性モンスターから受けるダメージ-◯%」と表記される
-	 * モンスター属性耐性
-	 */
-	{
-		wBHD = n_tok[ITEM_SP_RESIST_MONSTER_ELM_VANITY + Math.floor(mobData[18] / 10)];
-		wBHD = Math.min(95, wBHD);
-		w_HiDam = w_HiDam.map(damage => damage - Math.floor(damage * wBHD /100));
-	}
-
-	// これ以降の耐性は素手ATKにも効果がある
-	w_HiDam = w_HiDam.map(damage => damage + mobStATK);
-
-	//--------------------------------
-	// 種族耐性
-	//--------------------------------
-	{
-		wBHD = 0;
-		// 対プレイヤーでない場合
-		if (mobData[0] != MONSTER_ID_PLAYER) {
-			// 種族耐性をそのまま適用
-			wBHD += n_tok[ITEM_SP_RESIST_RACE_SOLID + mobData[19]];
-			// 人間形（プレイヤー除く）の適用
-			if (mobData[19] == RACE_ID_HUMAN) {
-				wBHD += n_tok[ITEM_SP_RESIST_RACE_HUMAN_NOT_PLAYER];
-			}
-		}
-		// 対プレイヤーの場合
-		else {
-			// 対プレイヤー耐性の適用
-			wBHD += n_tok[ITEM_SP_RESIST_PLAYER_ALL];
-			// 対プレイヤー設定の種族に基づき、参照値を変更
-			switch (n_B_TAISEI[MOB_CONF_PLAYER_ID_SHUZOKU]) {
-				// 種族が人間に設定されている場合は、人間耐性を適用
-				case MOB_CONF_PLAYER_ID_SHUZOKU_HUMAN:
-					wBHD += n_tok[ITEM_SP_RESIST_RACE_HUMAN];
-					wBHD += n_tok[ITEM_SP_RESIST_PLAYER_HUMAN];
-					break;
-				// 種族がドラムに設定されている場合は、ドラム耐性を適用
-				case MOB_CONF_PLAYER_ID_SHUZOKU_DORAM:
-					wBHD += n_tok[ITEM_SP_RESIST_PLAYER_DORAM];
-					break;
-			}
-		}
-		wBHD = Math.min(95, wBHD);
-		w_HiDam = w_HiDam.map(damage => damage - Math.floor(damage * wBHD /100));
-	}
-
-	//--------------------------------
-	// 遠距離耐性
-	//--------------------------------
-	if(mobData[12] >= 4){
-		wBHD = n_tok[ITEM_SP_RESIST_LONGRANGE];
-		wBHD = Math.min(95, wBHD);
-		w_HiDam = w_HiDam.map(damage => damage - Math.floor(damage * wBHD /100));
-	}
-
-	/**
-	 * 除算Def, Res, 減算Def によるダメージ減少
-	 */
-	const res = GetRes();
-	w_HiDam = w_HiDam.map(damage => {
-		// 除算Defによるダメージ減少
-	    let new_damage = Math.floor(damage * (4000 + charaData[CHARA_DATA_INDEX_DEF_DIV]) / (4000 + charaData[CHARA_DATA_INDEX_DEF_DIV] * 10));
-		// RES によるダメージ減少
-		const decay = Math.floor(new_damage * (1 - (2000 + res) / (2000 + 5 * res)));
-		new_damage -= decay;
-		// 減算Defによるダメージ減少
-		new_damage -= charaData[CHARA_DATA_INDEX_DEF_MINUS];
-		return new_damage;
-	});
-
-	/** スキルによるダメージ減少効果 */
-	{
-		//--------------------------------
-		// 「アコライト　ディバインプロテクション」の効果
-		//--------------------------------
-		if ((GetMonseterElmBasicType(mobData[MONSTER_DATA_INDEX_ELEMENT]) == ELM_ID_UNDEAD)
-			|| (mobData[MONSTER_DATA_INDEX_RACE] == RACE_ID_DEMON)) {
-
-			wBHD = Math.round((3 + 4 / 100 * n_A_BaseLV) * Math.max(LearnedSkillSearch(SKILL_ID_DIVINE_PROTECTION), UsedSkillSearch(SKILL_ID_DIVINE_PROTECTION)));
-
-			for (i = 0; i <= 6; i++) {
-				w_HiDam[i] -= wBHD;
-			}
-		}
-
-		//--------------------------------
-		// 「レンジャー　レンジャーメイン」の効果
-		//--------------------------------
-		switch (mobData[MONSTER_DATA_INDEX_RACE]) {
-			case RACE_ID_ANIMAL:
-			case RACE_ID_PLANT:
-			case RACE_ID_FISH:
-				for (i = 0; i <= 6; i++) {
-					const ranger_main_lv = Math.max(LearnedSkillSearch(SKILL_ID_RANGER_MAIN), UsedSkillSearch(SKILL_ID_RANGER_MAIN));
-					w_HiDam[i] -= 5 * ranger_main_lv;
-				}
-		}
-
-		//--------------------------------
-		// 「メカニック　火と大地の研究」の効果
-		//--------------------------------
-		if ((GetMonseterElmBasicType(mobData[MONSTER_DATA_INDEX_ELEMENT]) == ELM_ID_EARTH)
-			|| (GetMonseterElmBasicType(mobData[MONSTER_DATA_INDEX_ELEMENT]) == ELM_ID_FIRE)) {
-
-			for (i = 0; i <= 6; i++) {
-				w_HiDam[i] -= 10 * Math.max(LearnedSkillSearch(SKILL_ID_HITO_DAICHINO_KENKYU), UsedSkillSearch(SKILL_ID_HITO_DAICHINO_KENKYU));
-			}
-
-		}
-
-		//--------------------------------
-		// 「拳聖　太陽の安楽」の効果
-		//--------------------------------
-		if (UsedSkillSearch(SKILL_ID_TAIYONO_ANRAKU)) {
-			switch (UsedSkillSearch(SKILL_ID_TAIYOTO_TSUKITO_HOSHINO_HI)) {
-				case 1:	// 今日の日付
-					let today = (new Date()).getDate();
-					if (today % 2 == 1)	break; // 太陽の日ではない（奇数）
-				case 0:	// 無条件発動
-				case 2: // 太陽の日
-					wBHD = Math.floor((n_A_BaseLV + n_A_LUK + n_A_DEX) / 2);
-					for (i = 0; i <= 6; i++) {
-						w_HiDam[i] -= wBHD;
-					}
-			}
-		}
-
-		//--------------------------------
-		// 「クルセイダー　ディフェンダー」の効果
-		//--------------------------------
-		if (mobData[MONSTER_DATA_INDEX_RANGE] >= 4){
-			sklLv = Math.max(0, UsedSkillSearch(SKILL_ID_DEFENDER), g_confDataNizi[CCharaConfNizi.CONF_ID_DEFENDER]);
-
-			wBHD = 5 + 15 * sklLv;
-
-			for (i = 0; i <= 6; i++) {
-				w_HiDam[i] -= Math.floor(w_HiDam[i] * wBHD /100);
-			}
-		}
-
-		//--------------------------------
-		// 「マジシャン　エナジーコート」の効果
-		//--------------------------------
-		const energy_coat = Math.max(UsedSkillSearch(SKILL_ID_ENERGY_COAT), n_A_PassSkill7[50]);
-		wBHD = 6 * energy_coat;
-		w_HiDam = w_HiDam.map(damage => damage - Math.floor(damage * wBHD /100));
-	}
-
-	/** 排他スキルによるダメージ減少効果 */
-	{
-		let ratio = 0;
-		let prefetch = 0;
-		if (TimeItemNumSearch(TIME_ITEM_ID_WOLF_HEZIN)) {
-			// ストーンスキン
-			ratio = Math.max(ratio, 20);
-		}
-		if (UsedSkillSearch(SKILL_ID_KONGO)) {
-			// 金剛
-			ratio = Math.max(ratio, 90);
-		}
-		if (UsedSkillSearch(SKILL_ID_UZUKUMARU)) {
-			// うずくまる
-			if (n_B_TAISEI[MOB_CONF_PLAYER_ID_SENTO_AREA] == MOB_CONF_PLAYER_ID_SENTO_AREA_YE_COLOSSEUM) {
-				ratio = Math.max(ratio, 50);
-			} else {
-				ratio = Math.max(ratio, 80);
-			}
-		}
-		prefetch = UsedSkillSearch(SKILL_ID_NATURE_PROTECTION);
-		if (prefetch > 0) {
-			// ネイチャープロテクション
-			ratio = Math.max(ratio, [0, 30, 45, 60, 80, 95][prefetch]);
-		}
-		prefetch = UsedSkillSearch(SKILL_ID_IRON_HOWLING);
-		if (prefetch > 0) {
-			// アイアンハウリング
-			ratio = Math.max(ratio, 15 + 5 * prefetch);
-		}
-		for (let i = 0; i <= 6; i++) {
-			w_HiDam[i] -= Math.floor(w_HiDam[i] * ratio / 100);
-		}
-	}
-
-	//--------------------------------
-	// YEサーバーなどエリア全体にかかるダメージ補正
-	//--------------------------------
-	for (i = 0; i <= 6; i++) {
-		w_HiDam[i] = DamageModifierOfArea(mobData, w_HiDam[i]);
-	}
-
-	// 最小ダメージ保証
-	for(i = 0; i <= 6; i++){
-		if(w_HiDam[i] < 1) w_HiDam[i] = 1;
-	}
-
-	// 「ゼファー」によるダメージ無効化
-	if(mobData[12] >= 4){
-		if(UsedSkillSearch(SKILL_ID_SERE_SUPPORT_SKILL) == 26){
-			for(i = 0; i <= 6; i++) w_HiDam[i] = 0;
-		}
-	}
-
-	// 「ゴスペル」によるダメージ半減
-	{
-		if(n_A_PassSkill4[10]) for(i=0;i<=6;i++) w_HiDam[i] = Math.floor(w_HiDam[i] / 2);
-		w_HiDam[0] = Math.floor(w_HiDam[0]);
-		w_HiDam[6] = Math.floor(w_HiDam[6]);
-	}
-
-	// wBHD=0;
-	// for(i = 0; i <= 6; i++) wBHD += w_HiDam[i];
-	// wBHD = Math.round(wBHD / 7);
-	// 壁目線では最大被ダメが知りたいはずなので平均は取らない
-	wBHD = w_HiDam[6];
+/**
+ * 被ダメージを計算する. 戻り値を持つが関数内部で被ダメージ表示も行っている
+ * @param {*} charaData
+ * @param {*} specData
+ * @param {*} mobData
+ * @param {*} attackMethodConfArray
+ * @param {*} objCell
+ * @param {*} skillRatioRaw 被ダメージ計算設定「敵スキル倍率」の生値（`OBJID_ENEMY_SKILL_RATIO`
+ *   の`.value`。呼び出し元がDOMから読んで渡す。要素が無い場合は `undefined`）
+ * @param {*} attackElementalRaw 被ダメージ計算設定「敵スキル属性」の生値
+ *   （`OBJID_ENEMY_SKILL_ELEMENT` の`.value`。同上）
+ * @returns {number} 回避率を考慮しない被ダメージ
+ */
+export function calcReceivedDamage(charaData, specData, mobData, attackMethodConfArray, objCell = null, skillRatioRaw = undefined, attackElementalRaw = undefined){
+	const w_HiDam = physicalDamageRolls(charaData, mobData, skillRatioRaw, attackElementalRaw);
+	if (!w_HiDam) return;
+	let wBHD = w_HiDam[6];
 
 	/** 反射ダメージの計算 */
 	{
@@ -515,6 +312,100 @@ export function calcReceivedDamage(charaData, specData, mobData, attackMethodCon
 	return wBHD;
 }
 
+// 対人設定と、敵の種族・プレイヤーを除く人間形耐性を区別する。
+function raceResistance(mobData, magic) {
+	const race = mobData[MONSTER_DATA_INDEX_RACE];
+	if (!magic && mobData[MONSTER_DATA_INDEX_ID] == MONSTER_ID_PLAYER) {
+		const all = n_tok[ITEM_SP_RESIST_PLAYER_ALL];
+		switch (n_B_TAISEI[MOB_CONF_PLAYER_ID_SHUZOKU]) {
+		case MOB_CONF_PLAYER_ID_SHUZOKU_HUMAN:
+			return all + n_tok[ITEM_SP_RESIST_RACE_HUMAN] + n_tok[ITEM_SP_RESIST_PLAYER_HUMAN];
+		case MOB_CONF_PLAYER_ID_SHUZOKU_DORAM:
+			return all + n_tok[ITEM_SP_RESIST_PLAYER_DORAM];
+		default:
+			return all;
+		}
+	}
+	return n_tok[ITEM_SP_RESIST_RACE_SOLID + race]
+		+ (race == RACE_ID_HUMAN ? n_tok[ITEM_SP_RESIST_RACE_HUMAN_NOT_PLAYER] : 0);
+}
+
+// 物理の減算DEF後に効く職業スキル。
+function physicalPassiveDefense(mobData) {
+	const race = mobData[MONSTER_DATA_INDEX_RACE];
+	const element = GetMonseterElmBasicType(mobData[MONSTER_DATA_INDEX_ELEMENT]);
+	const level = skill => Math.max(LearnedSkillSearch(skill), UsedSkillSearch(skill));
+	let flat = 0;
+	if (element == ELM_ID_UNDEAD || race == RACE_ID_DEMON) {
+		flat += Math.round((3 + 4 / 100 * n_A_BaseLV) * level(SKILL_ID_DIVINE_PROTECTION));
+	}
+	if ([RACE_ID_ANIMAL, RACE_ID_PLANT, RACE_ID_FISH].includes(race)) {
+		flat += 5 * level(SKILL_ID_RANGER_MAIN);
+	}
+	if (element == ELM_ID_EARTH || element == ELM_ID_FIRE) {
+		flat += 10 * level(SKILL_ID_HITO_DAICHINO_KENKYU);
+	}
+	if (UsedSkillSearch(SKILL_ID_TAIYONO_ANRAKU)) {
+		const day = UsedSkillSearch(SKILL_ID_TAIYOTO_TSUKITO_HOSHINO_HI);
+		if (day === 0 || day === 2 || (day === 1 && new Date().getDate() % 2 === 0)) {
+			flat += Math.floor((n_A_BaseLV + n_A_LUK + n_A_DEX) / 2);
+		}
+	}
+	return flat;
+}
+
+// 通常欄とスキル別の試算で同じ装備、支援、カスタマイズを読み取る。
+// 魔法と物理の防御を混ぜない。各耐性の合計に上限を適用する。
+export function skillDefense(charaData, mobData, element, magic = false, armorElement = n_A_BodyZokusei) {
+	const cap = pct => Math.min(95, pct);
+	const size = mobData[MONSTER_DATA_INDEX_SIZE];
+	const mobElement = Math.floor(mobData[MONSTER_DATA_INDEX_ELEMENT] / 10);
+	const boss = mobData[MONSTER_DATA_INDEX_BOSS_TYPE] == MONSTER_BOSSTYPE_BOSS;
+	const affinity = element >= ELM_ID_VANITY ? 100 + zokusei[armorElement * 10 + 1][element] : null;
+	const defender = magic ? 0 : Math.max(UsedSkillSearch(SKILL_ID_DEFENDER), g_confDataNizi[CCharaConfNizi.CONF_ID_DEFENDER]);
+	return {
+		hard: charaData[CHARA_DATA_INDEX_DEF_DIV], soft: charaData[CHARA_DATA_INDEX_DEF_MINUS],
+		mHard: charaData[CHARA_DATA_INDEX_MDEF_DIV], mSoft: charaData[CHARA_DATA_INDEX_MDEF_MINUS],
+		res: magic ? 0 : GetRes(), mres: magic ? GetMres() : 0,
+		armorElement, armorRate: affinity,
+		resist: {
+			environment: getResistanceOfEnvironment(mobData[MONSTER_DATA_INDEX_ID]),
+			size: cap(n_tok[ITEM_SP_RESIST_SIZE_SMALL + size] + (magic ? 0 : n_tok[ITEM_SP_PHYSICAL_RESIST_SIZE_SMALL + size])),
+			category: cap(n_tok[boss ? ITEM_SP_RESIST_BOSS : ITEM_SP_RESIST_NOTBOSS]),
+			element: cap(n_tok[ITEM_SP_RESIST_ELM_VANITY + Math.max(ELM_ID_VANITY, element)]),
+			monsterElement: cap(n_tok[ITEM_SP_RESIST_MONSTER_ELM_VANITY + mobElement]),
+			race: cap(raceResistance(mobData, magic)),
+			longRange: magic ? 0 : cap(n_tok[ITEM_SP_RESIST_LONGRANGE]),
+		},
+		passive: magic ? 0 : physicalPassiveDefense(mobData),
+		defenderRate: defender > 0 ? 5 + 15 * defender : 0,
+		energyRate: cap(6 * Math.max(UsedSkillSearch(SKILL_ID_ENERGY_COAT), n_A_PassSkill7[50])),
+		buffRate: defenseBuffRate(magic),
+		penaltyRate: magic ? stoneSkinRate() : antiMagicRate(),
+		zephyr: !magic && UsedSkillSearch(SKILL_ID_SERE_SUPPORT_SKILL) == 26,
+		gospel: !magic && !!n_A_PassSkill4[10],
+		area: amount => DamageModifierOfArea(mobData, amount),
+	};
+}
+
+function magicDamage(charaData, mobData, skillRatioRaw, attackElementalRaw, matk) {
+	if (skillRatioRaw === undefined || attackElementalRaw === undefined) return;
+	const rate = Math.min(60000, Math.max(100, Number(skillRatioRaw) || 100));
+	const defense = skillDefense(charaData, mobData, Number(attackElementalRaw), true);
+	return mitigateHit(Math.floor(matk * rate / 100), 0, defense, { magic: true });
+}
+
+// 手入力の物理・魔法も、スキル別の射程と無視設定を明示したときだけ上書きする。
+export function receivedDamageRange(charaData, mobData, kind, ratio, element, rule = {}) {
+	if (kind === "physical") {
+		const rolls = physicalDamageRolls(charaData, mobData, ratio, element, rule);
+		return [rolls[0], rolls[6]];
+	}
+	const defense = skillDefense(charaData, mobData, element, true, rule.armorElement);
+	return [MONSTER_DATA_EXTRA_INDEX_MATK_MIN, MONSTER_DATA_EXTRA_INDEX_MATK_MAX]
+		.map(index => mitigateHit(Math.floor(mobData[index] * ratio / 100), 0, defense, { ...rule, magic: true }));
+}
+
 /**
  * 魔法の被ダメージを計算する.
  * @param {*} charaData
@@ -526,107 +417,8 @@ export function calcReceivedDamage(charaData, specData, mobData, attackMethodCon
  *   （`OBJID_ENEMY_MAGIC_SKILL_ELEMENT` の`.value`）
  */
 export function calcReceivedMagicDamage(charaData, mobData, objCell, skillRatioRaw = undefined, attackElementalRaw = undefined){
-	// let mobMinMATK = mobData[MONSTER_DATA_EXTRA_INDEX_MATK_MIN];
-	let mobMaxMATK = mobData[MONSTER_DATA_EXTRA_INDEX_MATK_MAX];
-	//	let damage = (mobMinMATK + mobMaxMATK) / 2;
-	// 壁目線では最大被ダメを知りたいはずなので平均は取らない
-	let damage = mobMaxMATK;
-	let ratio = 0;
-
-	if (skillRatioRaw === undefined || attackElementalRaw === undefined) {
-		return;
-	}
-	const skill_ratio = Math.min(60000, Math.max(100, Number(skillRatioRaw) || 100));
-	const attack_elemental = Number(attackElementalRaw);
-	damage = Math.floor(damage * skill_ratio / 100);
-
-	/** モンスター耐性 */
-	damage -= Math.floor(damage * getResistanceOfEnvironment(mobData[0]) / 100);
-
-	/** サイズ耐性 */
-	ratio = n_tok[ITEM_SP_RESIST_SIZE_SMALL + mobData[17]];
-	ratio = Math.min(95, ratio);
-	damage -= Math.floor(damage * ratio / 100);
-
-	/** ボス・一般耐性 */
-	ratio = (mobData[20] === MONSTER_BOSSTYPE_BOSS) ? n_tok[ITEM_SP_RESIST_BOSS] : n_tok[ITEM_SP_RESIST_NOTBOSS];
-	ratio = Math.min(95, ratio);
-	damage -= Math.floor(damage * ratio / 100);
-
-	/** 属性相性 */
-	ratio = zokusei[n_A_BodyZokusei * 10 + 1][attack_elemental] + 100;
-	damage = Math.floor(damage * ratio / 100);
-
-	/** 属性耐性 */
-	ratio = n_tok[ ITEM_SP_RESIST_ELM_VANITY + attack_elemental ];
-	ratio = Math.min(95, ratio);
-	damage -= Math.floor(damage * ratio / 100);
-
-	/** モンスター属性耐性 */
-	ratio = n_tok[ITEM_SP_RESIST_MONSTER_ELM_VANITY + Math.floor(mobData[18] / 10)];
-	ratio = Math.min(95, ratio);
-	damage -= Math.floor(damage * ratio / 100);
-
-	/** 種族耐性 */
-	ratio = n_tok[ITEM_SP_RESIST_RACE_SOLID + mobData[19]];
-	ratio += (mobData[19] === RACE_ID_HUMAN) ? n_tok[ITEM_SP_RESIST_RACE_HUMAN_NOT_PLAYER] : 0;
-	ratio = Math.min(95, ratio);
-	damage -= Math.floor(damage * ratio / 100);
-
-	// MRES によるダメージ減少
-	const mres = GetMres();
-	const decay = Math.floor(damage * (1 - (2000 + mres) / (2000 + 5 * mres)));
-	damage -= decay;
-
-	// 除算Mdefによるダメージ減少
-    damage = Math.floor(damage * (4000 + charaData[CHARA_DATA_INDEX_MDEF_DIV]) / (4000 + charaData[CHARA_DATA_INDEX_MDEF_DIV] * 10));
-
-	// 減算Mdefによるダメージ減少
-	damage -= charaData[CHARA_DATA_INDEX_MDEF_MINUS];
-
-	/** スキルによる減少 */
-	{
-		// エナジーコート
-		const energy_coat = Math.max(UsedSkillSearch(SKILL_ID_ENERGY_COAT), n_A_PassSkill7[50]);
-		ratio = Math.min(95, 6 * energy_coat);
-		damage -= Math.floor(damage * ratio / 100);
-	}
-	/** スキルによる減少（排他的な効果） */
-	{
-		const candidate = [0];
-		let prefetch = 0;
-		// 金剛のダメージ軽減効果
-		if (UsedSkillSearch(SKILL_ID_KONGO) > 0) {
-			candidate.push(90);
-		}
-		// うずくまる
-		if (UsedSkillSearch(SKILL_ID_UZUKUMARU) > 0) {
-			candidate.push(80);
-		}
-		prefetch = UsedSkillSearch(SKILL_ID_NATURE_PROTECTION);
-		if (prefetch > 0) {
-			// ネイチャープロテクション
-			candidate.push([0, 30, 45, 60, 80, 95][prefetch]);
-		}
-		prefetch = UsedSkillSearch(SKILL_ID_IRON_HOWLING);
-		if (prefetch > 0) {
-			// アイアンハウリング
-			candidate.push(15 + 5 * prefetch);
-		}
-		ratio = Math.min(95, Math.max(...candidate));
-		damage -= Math.floor(damage * ratio / 100);
-	}
-	/** 耐性ペナルティ */
-	{
-		// ストーンスキン Lv6
-		if (TimeItemNumSearch(TIME_ITEM_ID_WOLF_HEZIN)) {
-			damage += Math.floor(damage * 20 / 100);
-		}
-	}
-
-	/** 最小ダメージ保証 */
-	damage = Math.max(damage, 1);
-
+	const damage = magicDamage(charaData, mobData, skillRatioRaw, attackElementalRaw, mobData[MONSTER_DATA_EXTRA_INDEX_MATK_MAX]);
+	if (damage === undefined) return;
 	// 被ダメ表示
 	HtmlRemoveAllChild(objCell);
 	HtmlCreateTextNode(__DIG3(Math.floor(damage)), objCell);
@@ -642,10 +434,7 @@ export function getResistanceOfEnvironment(mobID) {
 	var confval = 0;
 	let result = 0;
 
-	// 任意のモンスターIDを指定する耐性
-	// ...を意図していると思われるが item.h.js にそんなオフセット値は見当たらない
-	result = GetEquippedTotalSPCardAndElse(3000+mobID);
-	result += GetEquippedTotalSPEquip(3000+mobID);
+	result = getMonsterResistance(mobID);
 
 	//--------------------------------
 	// マヌク耐性
@@ -1030,137 +819,22 @@ export function getResistanceOfEnvironment(mobID) {
 	return result;
 }
 
-/**
- * マックスペインによる被ダメージを計算する
- * @param {*} charaData 
- * @param {*} specData 
- * @param {*} mobData 
- * @param {*} attackMethodConfArray 
- * @param {*} painATK 
- * @param {*} objCell 
- * @returns 
- */
-export function BattleHiDamMaxPain(charaData, specData, mobData, attackMethodConfArray, painATK, objCell = null){
-
-	var idx = 0;
-
-	w_HiDam = new Array();
-	for(var i=0;i<=6;i++) w_HiDam[i] = painATK;
-
-	var wBHD;
-	wBHD = GetEquippedTotalSPCardAndElse(3000+mobData[0]);
-	wBHD += GetEquippedTotalSPEquip(3000+mobData[0]);
-
-	// Lv200解放アップデートでの、上限値新設への対応
-	wBHD = Math.min(95, wBHD);
-
-	for (idx = 0; idx < w_HiDam.length; idx++) {
-		w_HiDam[idx] -= Math.floor(w_HiDam[idx] * wBHD /100);
-	}
-
-
-	//--------------------------------
-	// 「マジシャン　エナジーコート」の効果
-	//--------------------------------
-	if (UsedSkillSearch(SKILL_ID_ENERGY_COAT)){
-		wBHD = 6 * UsedSkillSearch(SKILL_ID_ENERGY_COAT);
-
-		for (i = 0; i <= 6; i++) {
-			w_HiDam[i] -= Math.floor(w_HiDam[i] * wBHD /100);
-		}
-	}
-	else if (n_A_PassSkill7[50]){
-		wBHD = 6 * n_A_PassSkill7[50];
-
-		for (i = 0; i <= 6; i++) {
-			w_HiDam[i] -= Math.floor(w_HiDam[i] * wBHD /100);
-		}
-	}
-
-
-	//--------------------------------
-	// ストーンスキンのダメージ軽減効果
-	//--------------------------------
-	if (TimeItemNumSearch(TIME_ITEM_ID_WOLF_HEZIN)) {
-		for (i = 0; i <= 6; i++) {
-			w_HiDam[i] -= Math.floor(w_HiDam[i] * 20 /100);
-		}
-	}
-
-	//--------------------------------
-	// 金剛のダメージ軽減効果
-	//--------------------------------
-	if (UsedSkillSearch(SKILL_ID_KONGO)) {
-		for(i=0;i<=6;i++) w_HiDam[i] -= Math.floor(w_HiDam[i] * 90 / 100);
-	}
-
-	//--------------------------------
-	// 「サモナー　うずくまる」のダメージ軽減効果
-	//--------------------------------
-	if (UsedSkillSearch(SKILL_ID_UZUKUMARU)) {
-
-		// 特定の戦闘エリアでの補正
-		var rateWork = 80;
-		switch (n_B_TAISEI[MOB_CONF_PLAYER_ID_SENTO_AREA]) {
-
-		case MOB_CONF_PLAYER_ID_SENTO_AREA_YE_COLOSSEUM:
-			rateWork = 50;
-			break;
-
-		}
-
-		for (i = 0; i <= 6; i++) {
-			w_HiDam[i] -= Math.floor(w_HiDam[i] * rateWork / 100);
-		}
-	}
-
-	//--------------------------------
-	// 服の属性によるダメージ軽減効果
-	//--------------------------------
-	if (n_A_BodyZokusei == ELM_ID_PSYCO) {
-		for (i = 0; i <= 6; i++) {
-			w_HiDam[i] -= Math.floor(w_HiDam[i] * 75 /100);
-		}
-	}
-
-
-	//--------------------------------
-	// 被ダメージ増幅／軽減効果を適用
-	//--------------------------------
-	for (i = 0; i <= 6; i++) {
-		w_HiDam[i] = DamageModifierOfArea(mobData, w_HiDam[i]);
-	}
-
-
-	for(i=0;i<=6;i++){
-		if(w_HiDam[i] <1) w_HiDam[i]=1;
-	}
-	if(mobData[12] >= 4){
-		if(UsedSkillSearch(SKILL_ID_SERE_SUPPORT_SKILL) == 26){
-			for(i=0;i<=6;i++) w_HiDam[i] = 0;
-		}
-	}
-	if(n_A_PassSkill4[10]) for(i=0;i<=6;i++) w_HiDam[i] = Math.floor(w_HiDam[i] / 2);
-	w_HiDam[0] = Math.floor(w_HiDam[0]);
-	w_HiDam[6] = Math.floor(w_HiDam[6]);
-	wBHD=0;
-	for(i=0;i<=6;i++) wBHD += w_HiDam[i];
-	wBHD = Math.round(wBHD / 7);
-	var name64 = "平均被ダメージ(仮)";
-	var wRefStr = "";
-	wRef1 = new Array();
-	wRef2 = new Array();
-	wRef3 = new Array();
-
-
-	var w_sp_rs=1;
-	if(UsedSkillSearch(SKILL_ID_KONGO)) w_sp_rs = 10;
-	if(UsedSkillSearch(SKILL_ID_UZUKUMARU)) w_sp_rs = 20;
-	//var w_MaxHP = Math.floor(charaData[CHARA_DATA_INDEX_MAXHP] * n_A_BaseLV / 100);
-	if (objCell) {
-		HtmlCreateTextNode(__DIG3(Math.floor(wBHD)), objCell);
-	}
-
-	return wBHD;
+// 従来のマックスペイン欄とスキル別試算で共用。個体耐性のみを参照する。
+export function maxPainDefense(mobData, armorElement = n_A_BodyZokusei) {
+	return {
+		armorElement, ghost: armorElement === ELM_ID_PSYCO,
+		resist: { individual: Math.min(95, getMonsterResistance(mobData[MONSTER_DATA_INDEX_ID])) },
+		energyRate: 6 * (UsedSkillSearch(SKILL_ID_ENERGY_COAT) || n_A_PassSkill7[50] || 0),
+		buffRate: defenseBuffRate(false), penaltyRate: antiMagicRate(),
+		area: amount => DamageModifierOfArea(mobData, amount),
+		zephyr: mobData[MONSTER_DATA_INDEX_RANGE] >= 4 && UsedSkillSearch(SKILL_ID_SERE_SUPPORT_SKILL) == 26,
+		gospel: !!n_A_PassSkill4[10],
+	};
 }
 
+/** 敵強化欄のマックスペインON時は与ダメージ側で既に半減している。 */
+export function BattleHiDamMaxPain(charaData, specData, mobData, attackMethodConfArray, painATK, objCell = null) {
+	const damage = maxPainHit(painATK, maxPainDefense(mobData));
+	if (objCell) HtmlCreateTextNode(__DIG3(damage), objCell);
+	return damage;
+}
