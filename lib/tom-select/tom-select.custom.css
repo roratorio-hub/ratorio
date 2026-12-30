@@ -23,5 +23,7 @@
 .ts-dropdown .active { background-color: #5897fb !important; color: #fff !important; }
 .ts-wrapper.disabled { display: none !important; }
 .ts-dropdown-content { max-height: 390px !important; }
+.ts-dropdown .ts-pin { margin: 0 4px 4px; font-size: 12px; cursor: pointer; }
+.ts-dropdown .ts-pinned::before { content: "★ "; }
 .dropdown-input-wrap { padding: 4px; }
 .dropdown-input { width: 100%; box-sizing: border-box; font-size: 13px; min-width: 8em; }
