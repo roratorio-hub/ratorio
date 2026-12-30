@@ -536,7 +536,9 @@ CAttackMethodAreaComponentManager.RebuildControls = function () {
 
 	objTd = HtmlCreateElement("td", objTr);
 	objTd.setAttribute("class", "CSSCLS_INFO_HEADER");
-	HtmlCreateTextNode("攻撃方法", objTd);
+	objLabel = HtmlCreateElement("label", objTd);
+	objLabel.htmlFor = "ID_ATTACK_METHOD";
+	HtmlCreateTextNode("攻撃方法", objLabel);
 
 
 	//--------------------------------
@@ -659,7 +661,15 @@ CAttackMethodAreaComponentManager.RefreshControls = function () {
 	// 選択部品追加
 	objTr = HtmlCreateElement("tr", objTbody);
 	objTd = HtmlCreateElement("td", objTr);
-	objTd.appendChild(CAttackMethodAreaComponentManager.selectObjectArray[0]);
+	const method = CAttackMethodAreaComponentManager.selectObjectArray[0];
+	objTd.appendChild(method);
+	// レベルや追加条件の変更では同じ検索欄を使い続ける。セーブ読込時の値も表示に反映する。
+	if (method.tomselect) {
+		objTd.appendChild(method.tomselect.wrapper);
+		if (method.tomselect.getValue() !== method.value) {
+			method.tomselect.setValue(method.value, true);
+		}
+	}
 	objTd = HtmlCreateElement("td", objTr);
 	objTd.appendChild(CAttackMethodAreaComponentManager.selectObjectArray[1]);
 
@@ -753,6 +763,8 @@ CAttackMethodAreaComponentManager.RebuildAttackMethodSelect = function () {
 
 	// 選択状態を取得する
 	selectedValueArray = CAttackMethodAreaComponentManager.GetSelectedValueArray();
+	// 職業・装備変更で候補ごと作り替えるため、古い検索欄のイベントを解除する。
+	CAttackMethodAreaComponentManager.selectObjectArray[0]?.tomselect?.destroy();
 
 	// 攻撃手段データ配列を再取得する
 	CAttackMethodAreaComponentManager.attackMethodDataArray = CAttackMethodAreaComponentManager.GetEffectiveAttackMethodDataArray();
@@ -778,6 +790,13 @@ CAttackMethodAreaComponentManager.RebuildAttackMethodSelect = function () {
 	// 選択部品のリフレッシュ
 	CAttackMethodAreaComponentManager.RefreshControls();
 
+	// ロード中は繰り返し再構築される。最後に画面に残った選択欄だけを検索可能にする。
+	const method = CAttackMethodAreaComponentManager.selectObjectArray[0];
+	queueMicrotask(() => {
+		if (!method.isConnected) return;
+		globalThis.LoadTomSelectSpecify?.("#ID_ATTACK_METHOD");
+		method.tomselect?.control_input.setAttribute("aria-label", "攻撃方法を検索");
+	});
 
 	// 再計算はしない
 };
@@ -830,6 +849,7 @@ CAttackMethodAreaComponentManager.RebuildAttackMethodSelectSubCreateMethodSelect
 
 	// セレクトボックスを生成
 	objSelect = HtmlCreateElement("select", null);
+	objSelect.id = "ID_ATTACK_METHOD";
 	objSelect.addEventListener('change', () => CAttackMethodAreaComponentManager.OnChangeAttackMethod());
 
 	// 設定候補検索用の変数を初期化

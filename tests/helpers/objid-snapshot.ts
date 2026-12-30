@@ -200,6 +200,16 @@ export function evalObjidSnapshot(page: Page): Promise<Record<string, string>> {
                 }
             } else if (el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) {
                 snapshot[id] = el.value;
+            } else if (id === 'OBJID_TD_ATTACK_METHOD_ROOT' && el.querySelector('.ts-wrapper')) {
+                // Tom Select は選択した option を末尾へ移し、表示用のラベルや候補を複製する。
+                // 攻撃方法を元の候補順に戻し、レベルや追加条件も含め従来のスナップショットと比較する。
+                type MethodSelect = HTMLSelectElement & { tomselect: { options: Record<string, { $order: number; text: string }> } };
+                const method = el.querySelector<MethodSelect>('#ID_ATTACK_METHOD')!;
+                const options = Object.values(method.tomselect.options).sort((a, b) => a.$order - b.$order);
+                const copy = el.cloneNode(true) as HTMLElement;
+                copy.querySelector('.ts-wrapper')!.remove();
+                copy.querySelector('#ID_ATTACK_METHOD')!.replaceWith(options.map((o) => o.text).join(''));
+                snapshot[id] = copy.textContent?.trim() ?? '';
             } else {
                 // コンテナ要素（子に OBJID_* を持つ）は除外。葉要素のみ記録する。
                 const hasObjidChild = el.querySelector('[id^="OBJID_"]') !== null;
