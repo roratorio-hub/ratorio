@@ -5,6 +5,21 @@ import { g_timeItemConf } from '@engine/runtime/global.js';
 import { g_timeItemDataBridge } from '@engine/equip/CTimeItemDataBridge.js';
 
 describe('CItemInfoManager.js', () => {
+    describe('装備の基本情報', () => {
+        // #594 の増設前・増設後は同じ装備の1行にまとめる。右端は照合元のゲーム内アイテムID。
+        it.each([
+            [5190, 'オーバードライブランページ', 'スロット', '0・1'], // 490544, 490545
+            [5213, 'インターディメンショナルリフト', 'スロット', '0・1'], // 410322, 410323
+            [5390, 'レリックランタン', '重量', '10'], // 490656
+            [5541, 'プリマヒヤドゥム', 'DEF', '100'], // 450471
+        ] as const)('%i %sの%sを %s と表示する', (id, _name, label, expected) => {
+            const body = document.createElement('tbody');
+            CItemInfoManager.RebuildInfoTableSubItem(body, id);
+            const header = Array.from(body.querySelectorAll('td')).find(cell => cell.textContent === label);
+            expect(header?.nextElementSibling?.textContent).toBe(expected);
+        });
+    });
+
     describe('コアロジック', () => {
         it('CreateOptionId はキー種別と番号を "_" で結合して返す', () => {
             expect(CItemInfoManager.CreateOptionId('item', 42)).toBe('item_42');
