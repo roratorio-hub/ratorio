@@ -1,5 +1,6 @@
 // ダメージ計算スクラッチ状態（BattleCalc999Core とスキル計算式分割先が共有する）。詳細は calc-state.js 参照。
 import { CS, createBattleScratchTemplate } from "./calc-state.js";
+import { ToFloat32 } from "../runtime/float32.js";
 // BattleCalc999Core が振り分ける物理・魔法の計算パイプライン。循環しないため battlecalc.js が直接 import する。
 import { ApplyPhysicalSkillFormula } from "./skill-formula-physical.js";
 import { ApplyMagicalSkillFormula } from "./skill-formula-magical.js";
@@ -3843,7 +3844,10 @@ export function _SUB_ApplyMonsterDefence(mobData, dmg){
 
 	// 除算DEFの適用
 	if (!bPenetrate) {
-		dmg = Math.floor(dmg * (4000 + mobData[13]) / (4000 + mobData[13] * 10));
+		// #1067: 係数だけを単精度にする。積も丸めるとDEF 2、攻撃力2010で1過大になる。
+		const def = mobData[MONSTER_DATA_INDEX_DEF_DIV];
+		const ratio = ToFloat32((4000 + def) / (4000 + def * 10));
+		dmg = Math.floor(dmg * ratio);
 	}
 
 	// 特性ステータス対応
@@ -5816,7 +5820,7 @@ import {
 import { MIG_PARAM_ID_CON, MIG_PARAM_ID_CRT, MIG_PARAM_ID_POW, MIG_PARAM_ID_SPL } from "../const/EnumMigItemParamId.js";
 import { MONSTER_BOSSTYPE_BOSS } from "../const/EnumMonsterBossType.js";
 import {
-    MONSTER_DATA_EXTRA_INDEX_ATK_MAX, MONSTER_DATA_EXTRA_INDEX_ATK_MIN, MONSTER_DATA_EXTRA_INDEX_MATK_MAX, MONSTER_DATA_INDEX_BOSS_TYPE, MONSTER_DATA_INDEX_DEF_DIV_IGNORE_BUFF, MONSTER_DATA_INDEX_ELEMENT,
+    MONSTER_DATA_EXTRA_INDEX_ATK_MAX, MONSTER_DATA_EXTRA_INDEX_ATK_MIN, MONSTER_DATA_EXTRA_INDEX_MATK_MAX, MONSTER_DATA_INDEX_BOSS_TYPE, MONSTER_DATA_INDEX_DEF_DIV, MONSTER_DATA_INDEX_DEF_DIV_IGNORE_BUFF, MONSTER_DATA_INDEX_ELEMENT,
     MONSTER_DATA_INDEX_HP, MONSTER_DATA_INDEX_ID, MONSTER_DATA_INDEX_LEVEL, MONSTER_DATA_INDEX_LUK, MONSTER_DATA_INDEX_QUALIFIED, MONSTER_DATA_INDEX_RACE,
     MONSTER_DATA_INDEX_RANGE, MONSTER_DATA_INDEX_SIZE, MONSTER_DATA_INDEX_STR,
 } from "../const/EnumMonsterDataIndex.js";
