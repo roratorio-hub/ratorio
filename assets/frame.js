@@ -36,6 +36,7 @@ const NAV_URL = {
   exp: new URL('../pages/exp.html', import.meta.url).href,
   jobb: new URL('../pages/jobb.html', import.meta.url).href,
   element: new URL('../pages/element.html', import.meta.url).href,
+  size: new URL('../pages/size.html', import.meta.url).href,
 };
 
 // オリジナル版とFork版の判定
@@ -77,6 +78,7 @@ fetch(new URL('./date.json', import.meta.url))
 		  <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.exp}">経験値テーブル</a></span></li>
 		  <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.jobb}">JOBボーナス表</a></span></li>
 		  <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.element}">属性表</a></span></li>
+		  <li class="menu-item"><span class="menu-title"><a href="${NAV_URL.size}">サイズ補正表</a></span></li>
 
 		  <li class="menu-header"><span>Information</span></li>
           <li class="menu-item"><span class="menu-title"><a href="https://github.com/roratorio-hub/ratorio/wiki/introduction" target="_blank">サイト紹介・使い方</a></span></li>
