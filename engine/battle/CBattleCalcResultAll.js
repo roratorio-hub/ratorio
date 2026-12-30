@@ -1,3 +1,4 @@
+import { getGroundHitTiming, getGroundAttackSeconds } from "./ground-hit-timing.js";
 // === AUTO-GENERATED IMPORTS ===
 import "../monster/monster.h.js";
 import { GetArrayTotal, GetArrayMax, GetArrayMin } from "../runtime/util.js";
@@ -381,6 +382,8 @@ export function CBattleCalcResultAll () {
 		// アクティブ系列があればそれを採用
 		if (this.activeResultArray.length > 0) {
 			resultWork = this.activeResultArray[0];
+			const timing = getGroundHitTiming(resultWork);
+			if (timing?.count) return Math.ceil(atkcnt / timing.count);
 			return Math.ceil(atkcnt / (resultWork.objectLifeTime / (resultWork.attackInterval * 1000)));
 		}
 
@@ -1052,6 +1055,8 @@ export function CBattleCalcResultAll () {
 		if (dmg <= 0) {
 			return "（計測不能）";
 		}
+		const seconds = getGroundAttackSeconds(this.activeResultArray[0], Math.ceil(this.mobData[MONSTER_DATA_INDEX_HP] / dmg));
+		if (seconds !== null) return seconds;
 		if (this.GetHitInterval == 0) {
 			return Math.ceil(this.mobData[MONSTER_DATA_INDEX_HP] / dmg) * this.GetAttackInterval();
 		} else {
@@ -1130,6 +1135,8 @@ export function CBattleCalcResultAll () {
 		if (dmg <= 0) {
 			return "（計測不能）";
 		}
+		const seconds = getGroundAttackSeconds(this.activeResultArray[0], Math.ceil(this.mobData[MONSTER_DATA_INDEX_HP] / dmg));
+		if (seconds !== null) return seconds;
 		if (this.GetHitInterval == 0) {
 			return Math.ceil(this.mobData[MONSTER_DATA_INDEX_HP] / dmg) * this.GetAttackInterval();
 		} else {
@@ -1208,6 +1215,8 @@ export function CBattleCalcResultAll () {
 		if (dmg <= 0) {
 			return "（計測不能）";
 		}
+		const seconds = getGroundAttackSeconds(this.activeResultArray[0], Math.ceil(this.mobData[MONSTER_DATA_INDEX_HP] / dmg));
+		if (seconds !== null) return seconds;
 		if (this.GetHitInterval == 0) {
 			return Math.ceil(this.mobData[MONSTER_DATA_INDEX_HP] / dmg) * this.GetAttackInterval();
 		} else {
