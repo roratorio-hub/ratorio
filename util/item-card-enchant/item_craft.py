@@ -2,6 +2,7 @@ import os
 import sys
 import yaml
 from craft_util import *
+import item_source
 from set_util import groupSetList, loadExistingSetMapKeys, buildPartnerMapLines
 from set_effect_merge import KIND_ITEM, effectPayload, loadReusableEffects
 
@@ -102,7 +103,7 @@ if __name__ == "__main__":
                             set_entity_id = ITEM_CODE.get(entity['item_name'])
                             partner_sets.setdefault(('item', set_entity_id), []).append(itemset_id)
                         else:
-                            partner_card_id = CARD_OR_ENCH_CODE.get(entity['card_name'])
+                            partner_card_id = loadCardDict().get(entity['card_name'])
                             set_entity_id = partner_card_id * -1
                             partner_sets.setdefault(('card', partner_card_id), []).append(itemset_id)
                         record += f"{set_entity_id},"
@@ -141,10 +142,10 @@ if __name__ == "__main__":
     itemset_dat_js.extend(buildPartnerMapLines(partner_sets, defined_items, defined_cards))
 
     OUTPUT_FILE = [
-        ('item.dat.js', item_dat_js),
+        ('item.dat.js', item_source.expanded_lines(item_dat_js)),
         ('itemset.dat.js', itemset_dat_js),
         ('mig.enchlist.dat.js', mig_enchlist_dat_js),
-        ('timeitem.dat.js', timeitem_dat_js),
+        ('timeitem.dat.js', item_source.expanded_lines(timeitem_dat_js, 'timeitem')),
     ]
     for file_name, data_array in OUTPUT_FILE:
         print(f"--- {file_name} ---")

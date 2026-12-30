@@ -1,6 +1,8 @@
 import os
 import re
 import yaml
+import item_source
+from functools import lru_cache
 
 ENCHANT     = 99
 
@@ -138,11 +140,12 @@ def loadEquipableCodeDict():
     return {capability.get('name'): capability.get('code') for capability in config['equipable_list']}
 
 
+@lru_cache(maxsize=1)
 def loadCardDict() -> dict:
     """key = カードorエンチャント名, value = cardID"""
     pattern = r'\[(\d+),(\d+),"([^,]+)",[^,]*,[^,]*,.*0\]'
     with open(f'{script_dir}/../../engine/equip/card.dat.js', 'r', encoding='utf-8') as file:
-        js_code = file.read()
+        js_code = item_source.compact(file.read())
     matches = re.findall(pattern, js_code)
     return {name: int(id) for id, type, name in matches if int(type) != 100}
 
@@ -150,7 +153,7 @@ def loadCardDict() -> dict:
 def loadItemList():
     pattern = r'\[(\d+),(\d+),\d+,\d+,\d+,\d+,\d+,\d+,([^,]*),[^,]*,[^,]*,[^]]*0\]'
     with open(f'{script_dir}/../../engine/equip/item.dat.js', 'r', encoding='utf-8') as file:
-        js_code = file.read()
+        js_code = item_source.compact(file.read())
     matches = re.findall(pattern, js_code)
     return [[int(id), name.replace('"',''), int(type)] for id, type, name in matches]
 
@@ -168,7 +171,7 @@ def loadSlotInfoList():
 def loadItemDict():
     pattern = r'\[(\d+),(\d+),\d+,\d+,\d+,\d+,\d+,\d+,([^,]*),[^,]*,[^,]*,[^]]*0\]'
     with open(f'{script_dir}/../../engine/equip/item.dat.js', 'r', encoding='utf-8') as file:
-        js_code = file.read()
+        js_code = item_source.compact(file.read())
     matches = re.findall(pattern, js_code)
     return  {name.replace('"',''): int(id) for id, type, name in matches if type != "100"}    
 
@@ -194,7 +197,7 @@ def getEnchantTypeCode(name, slotinfo_list):
 def loadEnchantList():
     pattern = r'\[(\d+),(\d+),"([^,]+)",[^,]*,[^,]*,.*0\]'
     with open(f'{script_dir}/../../engine/equip/card.dat.js', 'r', encoding='utf-8') as file:
-        js_code = file.read()
+        js_code = item_source.compact(file.read())
     matches = re.findall(pattern, js_code)
     return [[int(id), name] for id, type, name in matches if int(type) == 99]
 
@@ -242,7 +245,7 @@ def getLatestMonsterId():
 def getLatestItemId():
     pattern = r'\[(\d+),.+0\][,;]'
     with open(f'{script_dir}/../../engine/equip/item.dat.js', 'r', encoding='utf-8') as file:
-        js_code = file.read()
+        js_code = item_source.compact(file.read())
     matches = re.findall(pattern, js_code)
     return max([int(id) for id in matches])
 
@@ -260,7 +263,7 @@ def getItemRecord(item_name):
     item_name = item_name.replace("(", r"\(").replace(")", r"\)")
     pattern = r'\[\d+,.*"' + item_name + r'".*,0\]'
     with open(f'{script_dir}/../../engine/equip/item.dat.js', 'r', encoding='utf-8') as file:
-        js_code = file.read()
+        js_code = item_source.compact(file.read())
     matches = re.findall(pattern, js_code)
     return matches
 
@@ -270,7 +273,7 @@ def getItemId(item_name):
     item_name = item_name.replace("(", r"\(").replace(")", r"\)")
     pattern = r'\[(\d+),.*"' + item_name + r'".*,0\]'
     with open(f'{script_dir}/../../engine/equip/item.dat.js', 'r', encoding='utf-8') as file:
-        js_code = file.read()
+        js_code = item_source.compact(file.read())
     matches = re.findall(pattern, js_code)
     return matches[0]
 
@@ -315,7 +318,7 @@ def getTimeItemRecordArray(item_id):
     """ ITEM_SP_TIME_OBJ から item_id が含まれるレコードを取得する """
     pattern = r'(\[\d+,[^,]+,[^,]+,\[.*\[1,' + item_id + '].+)[,;]'
     with open(f'{script_dir}/../../engine/equip/timeitem.dat.js', 'r', encoding='utf-8') as file:
-        js_code = file.read()
+        js_code = item_source.compact(file.read())
     matches = re.findall(pattern, js_code)
     return matches
 
@@ -324,7 +327,7 @@ def getLatestTimeItemId():
     """timeitem.dat.js に定義されている最も大きい ITEM_SP_TIME_OBJ インデックスを返す"""
     pattern = r'ITEM_SP_TIME_OBJ\[(\d+)\]'
     with open(f'{script_dir}/../../engine/equip/timeitem.dat.js', 'r', encoding='utf-8') as file:
-        js_code = file.read()
+        js_code = item_source.compact(file.read())
     matches = re.findall(pattern, js_code)
     return max([int(id) for id in matches])
 
@@ -333,7 +336,6 @@ CAPABILITY_DICT = loadCapabilityDict()
 SKILL_CODE = loadSkillDict()
 USABLE_SKILL_CODE = loadUsableSkillDict()
 AUTO_SPELL_CODE = loadAutoSpellDict()
-CARD_OR_ENCH_CODE = loadCardDict()
 
 def buildCapabilityRecord(capability):
 
@@ -426,9 +428,9 @@ def buildEnchantRecord(item_id, enchant_id, enchant):
     for slot_info in enchant['slot_list']:
         record += f'[[178,[27,[{slot_info["slot"]}]]],,[[[187,[59,{slot_info["refine"]}],[60,4]],,[[[186,[51,['
         for enchant in slot_info['enchant_list']:
-            if not enchant["name"] in CARD_OR_ENCH_CODE:
+            if not enchant["name"] in loadCardDict():
                 print(f"アイテムID[{item_id}]に不明なエンチャント[{enchant['name']}]が指定されています")
-            record += f'{CARD_OR_ENCH_CODE.get(enchant["name"])},'
+            record += f'{loadCardDict().get(enchant["name"])},'
         record += f']]],,[]]]]]],'
     record += f']]],[]];'
     return record
@@ -469,9 +471,9 @@ def buildEnchantRecord2(item_list, enchant_id, enchant):
     for slot_info in enchant['slot_list']:
         record += f'[[178,[27,[{slot_info["slot"]}]]],,[[[187,[59,{slot_info["refine"]}],[60,4]],,[[[186,[51,['
         for enchant in slot_info['enchant_list']:
-            if not enchant["name"] in CARD_OR_ENCH_CODE:
+            if not enchant["name"] in loadCardDict():
                 print(f"不明なエンチャント[{enchant['name']}]が指定されています")
-            record += f'{CARD_OR_ENCH_CODE.get(enchant["name"])},'
+            record += f'{loadCardDict().get(enchant["name"])},'
         record += f']]],,[]]]]]],'
     record += f']]],[]];'
     return record

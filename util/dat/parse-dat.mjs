@@ -3,6 +3,8 @@
  * アプリが読み込む表と一致することは tests/engine/dat-id-parser.test.ts で検査する。
  */
 
+import { compact } from './item-source.mjs';
+
 const RE_CONST = /^export const\s+([A-Za-z_$][\w$]*)\s*=\s*(-?\d+)\s*;/;
 /** 表の書き出し。`export const Name = [` か `a.b.name = [` で改行するもの。 */
 const RE_TABLE_OPEN = /^\s*(?:export const\s+([A-Za-z_$][\w$]*)|([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+))\s*=\s*\[\s*$/gm;
@@ -59,7 +61,7 @@ function readRows(src, from, table) {
  * 閉じ括弧が見つからない表は後ろを検査できないので、unread に入れる。
  */
 export function parseDat(source) {
-    const src = stripComments(source);
+    const src = stripComments(source.includes('item-record.js') ? compact(source) : source);
     const consts = new Map();
     const tables = new Map(); // name → { ids, keys, positional, literal, mismatch, assigns }
     const unread = [];

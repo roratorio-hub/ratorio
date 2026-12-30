@@ -23,6 +23,7 @@
 import os
 import re
 import sys
+import item_source
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ENGINE_DIR = os.path.normpath(os.path.join(SCRIPT_DIR, '..', '..', 'engine'))
@@ -130,11 +131,11 @@ class SetEffectState:
 
     def __init__(self, engine_dir=ENGINE_DIR):
         equip = os.path.join(engine_dir, 'equip')
-        self.item_text = _read(os.path.join(equip, 'item.dat.js'))
-        self.card_text = _read(os.path.join(equip, 'card.dat.js'))
+        self.item_text = item_source.compact(_read(os.path.join(equip, 'item.dat.js')))
+        self.card_text = item_source.compact(_read(os.path.join(equip, 'card.dat.js')))
         self.itemset_path = os.path.join(equip, 'itemset.dat.js')
         self.itemset_text = _read(self.itemset_path)
-        self.timeitem_text = _read(os.path.join(equip, 'timeitem.dat.js'))
+        self.timeitem_text = item_source.compact(_read(os.path.join(equip, 'timeitem.dat.js')))
 
         self.effects = {
             KIND_ITEM: parseEffectRecords(self.item_text, KIND_ITEM),

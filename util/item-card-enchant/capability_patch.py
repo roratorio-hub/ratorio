@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 import yaml
 
 import craft_util as cu
+import item_source
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ENGINE_DIR = os.path.normpath(os.path.join(SCRIPT_DIR, '..', '..', 'engine'))
@@ -196,6 +197,7 @@ def parse_record_line(line: str, kind: str, lineno: int):
 
 
 def parse_records(text: str, kind: str):
+    text = item_source.compact(text)
     lines = text.split('\n')
     return lines, [r for r in (parse_record_line(ln, kind, i) for i, ln in enumerate(lines)) if r]
 
@@ -449,7 +451,7 @@ def format_cap_yaml(code: int, value: int, skills: SkillTable | None, indent: st
 class Dat:
     def __init__(self, item_text: str, card_text: str, itemset_text: str, skill_text: str,
                  timeitem_text: str = ''):
-        self.texts = {'item': item_text, 'card': card_text, 'time': timeitem_text}
+        self.texts = {'item': item_source.compact(item_text), 'card': item_source.compact(card_text), 'time': item_source.compact(timeitem_text)}
         self.lines = {}
         self.recs = {}
         self.by_id = {}
@@ -560,7 +562,7 @@ def scan_const_usage(engine_dir: str, names: list[str]) -> dict:
             with open(path, encoding='utf-8') as f:
                 for i, ln in enumerate(f, 1):
                     for m in pat.finditer(ln):
-                        found[m.group(1)].append(f'{os.path.relpath(path, engine_dir)}:{i}')
+                        found[m.group(1)].append(f'{os.path.relpath(path, engine_dir).replace(os.sep, "/")}:{i}')
     return dict(found)
 
 
@@ -869,6 +871,14 @@ def print_results(results: list[EntryResult], verbose: bool = False) -> None:
 # ---------------------------------------------------------------------------
 # コマンド
 # ---------------------------------------------------------------------------
+def display_path(path):
+    # Windows で別ドライブの作業コピーを検査するときは相対パスを作れない。
+    try:
+        return os.path.relpath(path, os.getcwd())
+    except ValueError:
+        return os.path.abspath(path)
+
+
 def cmd_inspect(args) -> int:
     dat = load_dat(args.engine_dir)
     if args.target.isdigit():
@@ -882,7 +892,7 @@ def cmd_inspect(args) -> int:
             raise PatchError(f'「{args.target}」が見つかりません')
     paths = dat_paths(args.engine_dir)
     for rec in recs:
-        print_record(dat, rec, os.path.relpath(paths[rec.kind], os.getcwd()))
+        print_record(dat, rec, display_path(paths[rec.kind]))
         base_id = dat.signed(rec)
         for s in dat.sets:
             if s.base != base_id:
@@ -890,7 +900,7 @@ def cmd_inspect(args) -> int:
             srec = dat.rec_by_signed(s.rec_id)
             print(f'\n  == セット [{", ".join(dat.display(x) for x in s.partners)}] ==')
             if srec:
-                print_record(dat, srec, os.path.relpath(paths[srec.kind], os.getcwd()), indent='  ')
+                print_record(dat, srec, display_path(paths[srec.kind]), indent='  ')
         print_timeitems(dat, rec, [dat.rec_by_signed(s.rec_id) for s in dat.sets if s.base == base_id])
         names = dat.const_names(rec.kind, rec.id)
         for n, places in scan_const_usage(args.engine_dir, names).items():
@@ -920,7 +930,7 @@ def print_timeitems(dat: Dat, rec: Rec, set_recs: list) -> None:
                 continue
             seen.add(t.id)
             print()
-            print_record(dat, t, os.path.relpath(dat_paths(ENGINE_DIR)['time'], os.getcwd()), indent='  ')
+            print_record(dat, t, display_path(dat_paths(ENGINE_DIR)['time']), indent='  ')
             print(f'    (時限効果 {t.id}: 出所 {t.sources})')
 
 
@@ -961,9 +971,13 @@ def cmd_apply(args) -> int:
         return 0
     for kind in ('item', 'card', 'time'):
         if edits[kind]:
+            new_texts[kind] = item_source.update(read_text(p[kind]), dat.texts[kind], new_texts[kind],
+                                                 'timeitem' if kind == 'time' else kind)
+    for kind in ('item', 'card', 'time'):
+        if edits[kind]:
             with open(p[kind], 'w', encoding='utf-8', newline='') as f:
                 f.write(new_texts[kind])
-            print(f'書き込み: {os.path.relpath(p[kind], os.getcwd())}（{len(edits[kind])}箇所）')
+            print(f'書き込み: {display_path(p[kind])}（{len(edits[kind])}箇所）')
     return 0
 
 

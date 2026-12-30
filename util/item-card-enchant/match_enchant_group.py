@@ -47,12 +47,12 @@ import sys
 
 import yaml
 
-from craft_util import CARD_OR_ENCH_CODE, loadItemDict
+from craft_util import loadCardDict, loadItemDict
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
 MIG_ENCHLIST_PATH = f'{script_dir}/../../engine/data/mig.enchlist.dat.js'
 
-ID_TO_CARD_NAME = {v: k for k, v in CARD_OR_ENCH_CODE.items()}
+ID_TO_CARD_NAME = {v: k for k, v in loadCardDict().items()}
 
 
 def _read_mig_enchlist():
@@ -199,7 +199,7 @@ def cmd_match(yaml_path):
         card_ids = []
         unresolved = []
         for enchant in slot_info.get('enchant_list', []):
-            cid = CARD_OR_ENCH_CODE.get(enchant['name'])
+            cid = loadCardDict().get(enchant['name'])
             if cid is None:
                 unresolved.append(enchant['name'])
             else:
