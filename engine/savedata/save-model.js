@@ -70,12 +70,13 @@ export function createEmptySaveModel() {
         mobCategoryId: undefined, mobMapId: undefined, mobMonsterId: undefined,
         /** 対プレイヤー設定2（n_B_TAISEIのスナップショット） */
         mobConfTaisei: [],
-        /** モンスター手入力欄（GetMobConfInput()の20項目のスナップショット） */
+        /** モンスター手入力欄（GetMobConfInput()のスナップショット） */
         mobConfInput: {
             lv: undefined, hp: undefined, str: undefined, int: undefined, vit: undefined,
             dex: undefined, agi: undefined, luk: undefined, atk: undefined, matk: undefined,
             range: undefined, def: undefined, mdef: undefined, baseExp: undefined, jobExp: undefined,
             size: undefined, element: undefined, race: undefined, bossType: undefined, grassType: undefined,
+            res: undefined, mres: undefined,
         },
         /** 敵状態強化（n_B_KYOUKAのスナップショット） */
         mobConfKyouka: [],
