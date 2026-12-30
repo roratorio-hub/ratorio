@@ -19,7 +19,7 @@ it('ハンドガンのオンリーワンバレットでは錐の追加ATKが発�
     const browser = await launchBrowser();
     try {
         const page = await browser.newPage();
-        const samples = [];
+        const samples: { id: number; damage: number; kiri: number }[] = [];
         for (const save of saves) {
             await gotoCalcx(page, baseUrl + '/ro4/m/calcx.html?' + save);
             const sample = await page.evaluate(async () => {
