@@ -7,7 +7,7 @@
  * 割当根拠は .claude/context/architecture.md 参照。
  */
 import { GetTotalSpecStatus } from "../../bridge/hmjob-bridge.js";
-import { n_A_BaseLV, n_Delay, set_n_A_Weapon_zokusei } from "../../runtime/ro4-state.js";
+import { n_A_BaseLV, n_Delay, w_DMG, set_n_A_Weapon_zokusei } from "../../runtime/ro4-state.js";
 import { CSkillData, defineSkill } from "../CSkillData.js";
 import { ELM_ID_EARTH, ELM_ID_FIRE, ELM_ID_POISON, ELM_ID_WATER, ELM_ID_WIND } from "../../const/EnumElmId.js";
 import { MIG_PARAM_ID_SPL } from "../../const/EnumMigItemParamId.js";
@@ -26,6 +26,15 @@ import {
     SKILL_ID_VENOM_BOMBARD
 } from "../skill.dat.js";
 import { SERE_KIND_ALDOR, SERE_KIND_DILBIO, SERE_KIND_PROCERA, SERE_KIND_SERPENSE, SERE_KIND_TELEMOTUS } from "../../const/EnumSereKind.js";
+
+// ダイヤモンドストーム・テラドライブは耐性適用後のダメージを5分割し、段ごとに端数を捨てる。
+function roundDividedDamage({ CS }, index) {
+	const count = CS.wActiveHitNum;
+	if (count > 1) {
+		w_DMG[index] = Math.floor(w_DMG[index] / count) * count;
+		CS.Last_DMG_B[index] = w_DMG[index];
+	}
+}
 
 export const skills = [
 		// ----------------------------------------------------------------
@@ -164,6 +173,8 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_DIAMOND_STORM
 		defineSkill(SKILL_ID_DIAMOND_STORM, function() {
+			this.dispHitCount = 5;
+			this.MagicalSingleHitLoop = roundDividedDamage;
 			this.name = "ダイヤモンドストーム";
 			this.kana = "タイヤモントストオム";
 			this.maxLv = 5;
@@ -356,6 +367,8 @@ export const skills = [
 		// ----------------------------------------------------------------
 		// SKILL_ID_TERA_DRIVE
 		defineSkill(SKILL_ID_TERA_DRIVE, function() {
+			this.dispHitCount = 5;
+			this.MagicalSingleHitLoop = roundDividedDamage;
 			this.name = "テラドライブ";
 			this.kana = "テラトライフ";
 			this.maxLv = 5;
