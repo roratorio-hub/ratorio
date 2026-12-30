@@ -38,6 +38,7 @@ export let MOB_CONF_BUF_ID_DEFENDER;
 export let MOB_CONF_BUF_ID_REBIRTH;
 export let MOB_CONF_BUF_ID_DAMAGE_DIVIDE;
 export let MOB_CONF_BUF_ID_MAX_PAIN;
+export let MOB_CONF_BUF_ID_NEUTRAL_BARRIER;
 
 // 初期化作業
 export let n_B_KYOUKA = [];
@@ -276,6 +277,17 @@ function InitMobConfBufData() {
 	MobConfBufId++;
 
 
+	// セーブ済みのIDを維持するため、表示順とは独立に末尾へ追加する。
+	MOB_CONF_BUF_ID_NEUTRAL_BARRIER = MobConfBufId++;
+	MobConfBufOBJ[MOB_CONF_BUF_ID_NEUTRAL_BARRIER] = [
+		MOB_CONF_BUF_ID_NEUTRAL_BARRIER,
+		MobConfBufText("(△)ニュートラルバリアー（装備Def・Mdefのみ）"),
+		MobConfBufControlType(CONTROL_TYPE_SELECTBOX_NUMBER),
+		MobConfBufDefaultValue(0),
+		MobConfBufMinValue(0),
+		MobConfBufMaxValue(3)
+	];
+
 	//----------------------------------------------------------------
 	// データ定義数チェック
 	//----------------------------------------------------------------
@@ -304,6 +316,7 @@ function InitMobConfBufData() {
 	MobConfBufOBJSorted[MobConfBufOBJSorted.length] = MobConfBufOBJ[MOB_CONF_BUF_ID_DAMAGE_DIVIDE];
 	MobConfBufOBJSorted[MobConfBufOBJSorted.length] = MobConfBufOBJ[MOB_CONF_BUF_ID_SOKUDO_ZOKA];
 	MobConfBufOBJSorted[MobConfBufOBJSorted.length] = MobConfBufOBJ[MOB_CONF_BUF_ID_ASSUMPTIO];
+	MobConfBufOBJSorted[MobConfBufOBJSorted.length] = MobConfBufOBJ[MOB_CONF_BUF_ID_NEUTRAL_BARRIER];
 	MobConfBufOBJSorted[MobConfBufOBJSorted.length] = MobConfBufOBJ[MOB_CONF_BUF_ID_ADRENALINE_RUSH];
 	MobConfBufOBJSorted[MobConfBufOBJSorted.length] = MobConfBufOBJ[MOB_CONF_BUF_ID_MAXIMIZE_POWER];
 	MobConfBufOBJSorted[MobConfBufOBJSorted.length] = MobConfBufOBJ[MOB_CONF_BUF_ID_RUSH_ATTACK];
