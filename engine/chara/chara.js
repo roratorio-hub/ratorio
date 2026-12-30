@@ -3264,7 +3264,7 @@ export function GetStatusModifyAtkPlus() {
 	// 「封印されたイフリートカード」の、ジョブレベルによる効果
 	//----------------------------------------------------------------
 	if ((cardCount = CardNumSearch(CARD_ID_FUINSARETA_EFREET)) > 0) {
-		val += Math.floor(n_A_JobLV /10) * cardCount;
+		val += Math.floor(n_A_JobLV / 20) * cardCount;
 	}
 
 	//----------------------------------------------------------------
@@ -11672,7 +11672,7 @@ export function GetStatusModifyHitPlus() {
 	// 「封印されたイフリートカード」の、ジョブレベルによる効果
 	//----------------------------------------------------------------
 	if ((cardCount = CardNumSearch(CARD_ID_FUINSARETA_EFREET)) > 0) {
-		val += 1 * Math.floor(n_A_JobLV /10) * cardCount;
+		val += Math.floor(n_A_JobLV / 20) * cardCount;
 	}
 
 	//----------------------------------------------------------------
