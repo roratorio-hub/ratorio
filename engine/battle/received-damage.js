@@ -41,7 +41,8 @@ import {
     RACE_ID_ANIMAL, RACE_ID_DEMON, RACE_ID_FISH, RACE_ID_HUMAN, RACE_ID_PLANT
 } from "../const/EnumRaceId.js";
 import { zokusei } from "../data/element-affinity.dat.js";
-import { GetEquippedTotalSPCardAndElse, GetEquippedTotalSPEquip, NumSearch } from "../bridge/stallcalc-bridge.js";
+import { NumSearch } from "../bridge/stallcalc-bridge.js";
+import { getMonsterResistance } from "./monster-specific-bonus.js";
 import {
     ITEM_ID_ABANDONED_CLOAK, ITEM_ID_ANCIENT_MEGALIS_MANT, ITEM_ID_AURORA_CURTAIN_ROBE, ITEM_ID_BLACK_VEIL,
     ITEM_ID_BURNING_FISH_CLOAK, ITEM_ID_DISCARDED_CAPE, ITEM_ID_DISTORTED_MAGIC_HOOD, ITEM_ID_DRAGON_SCALE_SHAWL,
@@ -642,10 +643,7 @@ export function getResistanceOfEnvironment(mobID) {
 	var confval = 0;
 	let result = 0;
 
-	// 任意のモンスターIDを指定する耐性
-	// ...を意図していると思われるが item.h.js にそんなオフセット値は見当たらない
-	result = GetEquippedTotalSPCardAndElse(3000+mobID);
-	result += GetEquippedTotalSPEquip(3000+mobID);
+	result = getMonsterResistance(mobID);
 
 	//--------------------------------
 	// マヌク耐性
@@ -1047,9 +1045,7 @@ export function BattleHiDamMaxPain(charaData, specData, mobData, attackMethodCon
 	w_HiDam = new Array();
 	for(var i=0;i<=6;i++) w_HiDam[i] = painATK;
 
-	var wBHD;
-	wBHD = GetEquippedTotalSPCardAndElse(3000+mobData[0]);
-	wBHD += GetEquippedTotalSPEquip(3000+mobData[0]);
+	var wBHD = getMonsterResistance(mobData[0]);
 
 	// Lv200解放アップデートでの、上限値新設への対応
 	wBHD = Math.min(95, wBHD);
