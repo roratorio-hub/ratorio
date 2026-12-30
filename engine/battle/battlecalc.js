@@ -5180,13 +5180,9 @@ export function GetFixedAppendAtk(skillId, charaData, specData, mobData, w_DAM, 
 	// エンチャントブレイドによるＡＴＫ上昇効果
 	if (UsedSkillSearch(SKILL_ID_ENCHANT_BLADE) || UsedSkillSearch(SKILL_ID_MAGICAL_BARRET)){
 
-		// エンチャントブレイドの効果が乗るスキルかの判定
-		// ・通常攻撃
-		// ・ファイアリングトラップ
-		// ・アイスバウンドトラップ
-		var EBcheck = [0,507,508];
-
-		if(NumSearch(n_A_ActiveSkill,EBcheck) == 1){
+		// 通常攻撃は右手の計算用IDに切り替わる。左手・カタール追撃には重ねて加算しない。
+		if (skillId === SKILL_ID_TUZYO_KOGEKI || skillId === SKILL_ID_TUZYO_KOGEKI_CALC_RIGHT
+			|| skillId === SKILL_ID_FIRING_TRAP || skillId === SKILL_ID_ICEBOUND_TRAP) {
 
 			// 固定上昇分
 			var w_EB = 0;
