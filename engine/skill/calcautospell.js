@@ -9,11 +9,12 @@ import {
          HtmlCreateElement, HtmlCreateElementOption, HtmlCreateTextNode,
          HtmlRemoveAllChild, myInnerHtml
 } from "../runtime/util.js";
-import { AutoSpellSkill } from "./autospell.dat.js";
+import { AS_ID_PSYCHIC_WAVE_3, AutoSpellSkill } from "./autospell.dat.js";
 import { CARD_ID_GRIFFIN, CARD_ID_NAGUSAMERUMONO } from "../equip/card.dat.js";
 import { CardNumSearch, EquipNumSearch, TimeItemNumSearch } from "../chara/chara.js";
 import {
          ITEM_ID_FURUBITA_MEISAIUSAGI, ITEM_ID_GLORIOUS_CLAW, ITEM_ID_MAGICAL_BLADE,
+         ITEM_ID_SINFUL_EMERALD_RING, ITEM_ID_SINFUL_EMERALD_NECKLACE,
          ITEM_ID_SHINIGAMINO_MEIBO, ITEM_ID_SORATOBU_GARAPAGO, ITEM_ID_TORIKAINO_YOBIKO,
          ITEM_ID_ZYOO_FACEWORMNO_ASHI
 } from "../equip/item.dat.js";
@@ -48,7 +49,7 @@ import {
          SKILL_ID_GRENADES_DROPPING, SKILL_ID_HANDRED_SPEAR,
          SKILL_ID_HASTY_FIRE_IN_THE_HOLE, SKILL_ID_HELL_INFERNO, SKILL_ID_HESPERUS_SLIT,
          SKILL_ID_INSPIRATION, SKILL_ID_JOINT_BEAT, SKILL_ID_LIGHTNING_BOLT,
-         SKILL_ID_MAGIC_SETTING_FOR_AUTO_SHADOW_SPELL,
+         SKILL_ID_MAGIC_SETTING_FOR_AUTO_SHADOW_SPELL, SKILL_ID_METALIC_SOUND, SKILL_ID_PSYCHIC_WAVE,
          SKILL_ID_MAGIC_SETTING_FOR_AUTO_SPELL, SKILL_ID_MIRIAM_LIGHT, SKILL_ID_MORYUKEN,
          SKILL_ID_PETITIO, SKILL_ID_PETITIO_LEARNED, SKILL_ID_PINGPOINT_ATTACK,
          SKILL_ID_POISON_BUSTER, SKILL_ID_POWER_SWING, SKILL_ID_QUICKDRAW_SHOT,
@@ -496,6 +497,22 @@ export function AS_Calc(charaData, specData, mobData, attackMethodConfArray, bat
 		// 発動率
 		n_AS_SKILL[idx][2] = attackMethodConfArray[0].GetOptionValue(0) == 1 ? 1000 : 0;
 		// オートスペルフラグ 0=通常. どこからも参照されないommitされたパラメータの可能性がある.
+	}
+
+	// シンフルエメラルドの効果はメタリックサウンド使用時に発動する（#797）。
+	// 発動率はオートスペル設定から取得。通常攻撃用の遠距離半減は適用しない。
+	if (n_A_ActiveSkill == SKILL_ID_METALIC_SOUND
+		&& (EquipNumSearch(ITEM_ID_SINFUL_EMERALD_RING) || EquipNumSearch(ITEM_ID_SINFUL_EMERALD_NECKLACE))) {
+		for (let slot = 0; slot < AUTO_SPELL_SETTING_COUNT; slot++) {
+			if (n_A_PassSkill5[OBJID_OFFSET_AS_SKILL_ID + slot] != AS_ID_PSYCHIC_WAVE_3) continue;
+			const rate = AUTO_SPELL_PROB_ARRAY[n_A_PassSkill5[OBJID_OFFSET_AS_SKILL_PROB + slot]];
+			if (!(rate > 0)) continue;
+			funcAddAS();
+			n_AS_SKILL[idx][0] = SKILL_ID_PSYCHIC_WAVE;
+			n_AS_SKILL[idx][1] = 3;
+			n_AS_SKILL[idx][2] = rate;
+			break;
+		}
 	}
 
 	/**
