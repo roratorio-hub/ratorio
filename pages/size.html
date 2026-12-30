@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RO サイズ補正表</title>
+    <link rel="stylesheet" href="../assets/common.css">
+    <link rel="stylesheet" href="../assets/calcx-chrome.css">
+    <style>
+        .content {
+            box-sizing: border-box;
+            max-width: 42rem;
+            padding: 1rem 2rem;
+            color: #232e38;
+            font: 0.875rem/1.6 sans-serif;
+        }
+        h1 { margin: 0; font-size: 1.35rem; }
+        p { margin: 0.35rem 0 0.85rem; }
+        table { width: 100%; border-spacing: 0; font-variant-numeric: tabular-nums; }
+        th, td { padding: 0.23rem 0.5rem; text-align: center; }
+        th:first-child { width: 37%; text-align: left; }
+        thead th { position: sticky; top: 0; background: #344b60; color: white; }
+        tbody tr { background: white; }
+        tbody tr:nth-child(even) { background: #f1f4f6; }
+        tbody tr:hover { background: #fff2c9; }
+        tbody th { font-weight: normal; }
+        td { color: #124885; font-weight: bold; }
+        td.reduced { color: #a1311b; }
+        h2 { margin: 1rem 0 0; font-size: 1rem; }
+        ul { margin: 0.3rem 0; padding-left: 1.3rem; }
+        @media (max-width: 44rem) {
+            .wrapper { flex-direction: column-reverse; }
+            .content { padding: 0.5rem 0; }
+            th, td { padding: 0.3rem 0.15rem; }
+        }
+    </style>
+    <script type="module" src="../assets/frame.js"></script>
+    <script type="module" src="./js/size.js"></script>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="side" id="ID_FRAME"></div>
+        <main class="content">
+            <h1>サイズ補正表</h1>
+            <p id="guide">武器の行と敵のサイズの列が交わる値が、武器の攻撃力にかかる基本倍率です。</p>
+            <table aria-label="武器種と敵サイズごとの基本倍率" aria-describedby="guide">
+                <thead>
+                    <tr>
+                        <th scope="col">武器種</th>
+                        <th scope="col">小型</th>
+                        <th scope="col">中型</th>
+                        <th scope="col">大型</th>
+                    </tr>
+                </thead>
+                <tbody id="size-rates"></tbody>
+            </table>
+            <h2>サイズ補正が変わる例</h2>
+            <ul>
+                <li>ペコペコ・グリフォン騎乗中は、槍の中型への倍率が100%になります。</li>
+                <li>ドラゴン騎乗中は、槍の全サイズへの倍率が100%になります。</li>
+                <li>ウェポンパーフェクションやドレイクカードで、全サイズへの倍率が100%になります。</li>
+            </ul>
+        </main>
+    </div>
+</body>
+</html>

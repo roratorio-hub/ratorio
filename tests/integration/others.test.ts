@@ -1,7 +1,7 @@
 /**
  * pages/ 各ページの起動統合テスト
  *
- * 対象: itemlist.html, petlist.html, monsterlist.html, exp.html, jobb.html, element.html
+ * 対象: itemlist.html, petlist.html, monsterlist.html, exp.html, jobb.html, element.html, size.html
  * 目的: ESM 移行によって window グローバルが壊れていないかを検出する。
  */
 
@@ -77,7 +77,33 @@ const PAGES = [
     'pages/exp.html',
     'pages/jobb.html',
     'pages/element.html',
+    'pages/size.html',
 ];
+
+it('属性表の次のメニューからサイズ補正表を開き、全武器の基本倍率を確認できる', async () => {
+    const pg = await browser.newPage();
+    try {
+        await pg.goto(baseUrl + '/pages/element.html');
+        const link = pg.locator('.menu-item:has(a[href$="/pages/element.html"]) + .menu-item a');
+        expect(await link.textContent()).toBe('サイズ補正表');
+        await link.click();
+        await pg.waitForURL(baseUrl + '/pages/size.html');
+        const rows = pg.locator('#size-rates tr');
+        const data = await rows.evaluateAll(list => list.map(row =>
+            Array.from(row.children, cell => cell.textContent)));
+        expect(data).toHaveLength(23);
+        expect(new Set(data.map(row => row[0])).size).toBe(23);
+        expect(data).toContainEqual(['短剣', '100%', '75%', '50%']);
+        expect(data).toContainEqual(['両手槍', '75%', '75%', '100%']);
+        expect(data).toContainEqual(['両手杖', '100%', '100%', '100%']);
+        for (const width of [1280, 360]) {
+            await pg.setViewportSize({ width, height: 800 });
+            expect(await pg.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        }
+    } finally {
+        await pg.close();
+    }
+});
 
 describe('pages/ ページ起動テスト', () => {
     for (const page of PAGES) {
