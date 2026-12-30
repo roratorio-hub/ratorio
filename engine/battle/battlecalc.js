@@ -1041,6 +1041,11 @@ export function BattleCalc999(battleCalcInfo, charaData, specData, mobData, atta
 	// 別の場所（通常の呼び出しフロー直前）で、特定処理実施済み（AS_Calc()）
 	// グローバル変数 n_AS_SKILL に、多次元配列データが入っているので、ここから計算処理を呼び出す
 	//----------------------------------------------------------------
+	// #1393: 通常攻撃がクリティカル・左手・DA等を含めても必ず0なら、
+	// 命中時の装備ASを加算しない。ダメージ幅に0を含むだけの場合は判定を変えない。
+	const normalAttackAlwaysZero = battleCalcInfo.skillId == SKILL_ID_TUZYO_KOGEKI
+		&& n_AS_SKILL.some(as => as.fromEquipment)
+		&& battleCalcResultAll.GetDamageSummaryMaxPerAtk() === 0;
 	if (n_AS_SKILL.length > 0) {
 		// オートスペルフラグ ON
 		CS.n_AS_MODE = true;
@@ -1058,6 +1063,9 @@ export function BattleCalc999(battleCalcInfo, charaData, specData, mobData, atta
 	BK_AS_ActiveSkill = battleCalcInfo.skillId;
 	BK_AS_ActiveSkillLV = battleCalcInfo.skillLv;
 	for (idxAS = 0; idxAS < n_AS_SKILL.length; idxAS++) {
+		if (normalAttackAlwaysZero && n_AS_SKILL[idxAS].fromEquipment) {
+			continue;
+		}
 		// 発動率不明は除外
 		if (n_AS_SKILL[idxAS][2] <= 0) {
 			continue;

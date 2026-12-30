@@ -1023,6 +1023,11 @@ export function AS_Calc(charaData, specData, mobData, attackMethodConfArray, bat
 	// 通常攻撃、スペルフィストにおける、装備オートスペル効果
 	//----------------------------------------------------------------
 	if (n_A_ActiveSkill == SKILL_ID_TUZYO_KOGEKI || n_A_ActiveSkill == SKILL_ID_SPELL_FIST) {
+		// 同名の職スキル追撃と区別する。装備ASから派生するボルトも同じ条件。
+		const addEquipmentAS = () => {
+			funcAddAS();
+			n_AS_SKILL[idx].fromEquipment = true;
+		};
 
 		// 通常オートスペル
 		for (var asidx = 0; asidx < AUTO_SPELL_SETTING_COUNT; asidx++){
@@ -1040,7 +1045,7 @@ export function AS_Calc(charaData, specData, mobData, attackMethodConfArray, bat
 				continue;
 			}
 
-			funcAddAS();
+			addEquipmentAS();
 
 			// 発動するスキルのＩＤを取得
 			n_AS_SKILL[idx][0] = AutoSpellSkill[asId][2];
@@ -1079,7 +1084,7 @@ export function AS_Calc(charaData, specData, mobData, attackMethodConfArray, bat
 				skillLvDoubleCasting = UsedSkillSearch(SKILL_ID_DOUBLE_CASTING);
 
 				if (skillLvDoubleCasting > 0) {
-					funcAddAS();
+					addEquipmentAS();
 					n_AS_SKILL[idx][0] = n_AS_SKILL[idx-1][0];
 					n_AS_SKILL[idx][1] = n_AS_SKILL[idx-1][1];
 					n_AS_SKILL[idx][2] = n_AS_SKILL[idx-1][2] / 10 * (30 + 10 * skillLvDoubleCasting) * 10 / 100;
@@ -1087,7 +1092,7 @@ export function AS_Calc(charaData, specData, mobData, attackMethodConfArray, bat
 
 				// 「バニルミルトの帽子　浮遊する賢者の石セット」のダブルキャスティング効果への対応
 				else if (TimeItemNumSearch(76)) {
-					funcAddAS();
+					addEquipmentAS();
 					n_AS_SKILL[idx][0] = n_AS_SKILL[idx-1][0];
 					n_AS_SKILL[idx][1] = n_AS_SKILL[idx-1][1];
 					n_AS_SKILL[idx][2] = n_AS_SKILL[idx-1][2] / 10 * 40 * 10 / 100;
