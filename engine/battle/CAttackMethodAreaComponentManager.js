@@ -3995,6 +3995,12 @@ CAttackMethodAreaComponentManager.GetEffectiveAttackMethodDataArraySubExtractOpt
 					],
 					0
 				);
+				if (skillId === SKILL_ID_SHIRYO_ZYOKA) {
+					// 保存済みの「暖かい風」は従来どおりオプション0に置く。
+					attackMethodOptList = funcCreateOptionList(attackMethodOptList,
+						"自身の城隍堂", [[0, "範囲外"], [1, "範囲内"]], 0
+					);
+				}
 				break;
 
 			//----------------------------------------------------------------
