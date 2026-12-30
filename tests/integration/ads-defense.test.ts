@@ -44,4 +44,3 @@ it('対プレイヤーのADSが除算・減算のDEFとMDEFを合計して差し
         await closeServer(server);
     }
 });
-
