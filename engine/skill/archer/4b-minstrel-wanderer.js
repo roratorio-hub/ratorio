@@ -6,7 +6,7 @@
  * 並び順は不問（CSkillManager.Init() は id で dataArray に格納するため実行順序に依存しない）。
  * 割当根拠は .claude/context/architecture.md 参照。
  */
-import { n_A_BaseLV } from "../../runtime/ro4-state.js";
+import { n_A_BaseLV, w_DMG } from "../../runtime/ro4-state.js";
 import { CSkillData, defineSkill } from "../CSkillData.js";
 import { ELM_ID_VANITY } from "../../const/EnumElmId.js";
 import { ITEM_KIND_BOW, ITEM_KIND_MUSICAL, ITEM_KIND_WHIP } from "../../const/EnumItemKind.js";
@@ -314,6 +314,14 @@ export const skills = [
 			}
 			this.dispHitCount = function(skillLv, charaData) {
 				return 10;
+			}
+			this.MagicalSingleHitLoop = function({ CS }, index) {
+				// 振動残響は倍率・耐性適用後に10分割し、各Hitの端数を切り捨てる（#999、#1027）。
+				const count = CS.wActiveHitNum;
+				if (count > 1) {
+					w_DMG[index] = Math.floor(w_DMG[index] / count) * count;
+					CS.Last_DMG_B[index] = w_DMG[index];
+				}
 			}
 			this.Power = function(skillLv, charaDataManger, option) {
 				let ratio = 0;
