@@ -87,7 +87,7 @@ import { Click_A1 } from "../ui/BuffJobSpecificSelf.js";
 import { Click_A4 } from "../ui/BuffGuildAndGospel.js";
 import { Click_A7 } from "../ui/BuffItemAndFood.js";
 import { Click_A8 } from "../ui/BuffOtherCategory.js";
-import { n_A_PassSkill, n_A_PassSkill4, n_A_PassSkill7, n_A_PassSkill8 } from "../skill/skillstate.js";
+import { normalizeLoadedSelfBuffs, n_A_PassSkill, n_A_PassSkill4, n_A_PassSkill7, n_A_PassSkill8 } from "../skill/skillstate.js";
 import { CAttackMethodAreaComponentManager } from "../battle/CAttackMethodAreaComponentManager.js";
 // === END AUTO-GENERATED IMPORTS ===
 // C-6: 共有 state 追加分
@@ -1416,6 +1416,9 @@ export class CSaveDataManager {
 		const load = this.#extractXXXXLvLoad(unitType, idxUnit, propName);
 		if (!load) {
 			return;
+		}
+		if (unitType === SAVE_DATA_UNIT_TYPE_SKILL_BUFF_SELF) {
+			normalizeLoadedSelfBuffs(load.values);
 		}
 		if (load.objIDPrefix !== undefined) {
 			load.values.forEach((skillLv, idx) => {
