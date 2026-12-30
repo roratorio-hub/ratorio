@@ -10,6 +10,7 @@ import {
     HtmlCreateElement, HtmlCreateElementOption, HtmlCreateTextNode
 } from "../runtime/util.js";
 import { g_extraInfoDataBridge } from "../ui/CExtraInfoDataBridge.js";
+import { getTargetFactors } from "./specialize-monster.js";
 import {
     CHARA_DATA_INDEX_ASPD, CHARA_DATA_INDEX_CAST_PARAM
 } from "../const/EnumCharaDataIndex.js";
@@ -1073,6 +1074,25 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 					: battleCalcResultAll.GetDamageSummaryMaxPerSec();
 		HtmlCreateTextNode(funcDIG3PX(maxDmg, 0), objCell);
 	}
+
+	// 内訳が必要なときだけ、対象モンスターに対する特化計算をたどる。
+	const factors = HtmlCreateElement("details", objGridDmg);
+	factors.style.gridColumn = "1 / -1";
+	factors.classList.add("BTLRSLT_TAB_DAMAGE", partIdStr);
+	HtmlCreateElement("summary", factors).textContent = "対象モンスターへの特化倍率";
+	factors.addEventListener("toggle", () => {
+		if (!factors.open || !factors.isConnected || factors.childElementCount > 1) return;
+		const { physical, magical } = getTargetFactors(charaData, specData, mobData);
+		const format = new Intl.NumberFormat("ja-JP", { maximumFractionDigits: 4 });
+		for (const [name, steps] of [["物理", physical], ["魔法", magical]]) {
+			const total = steps.reduce((value, step) => value * step.percent / 100, 100);
+			HtmlCreateElement("strong", factors).textContent = name + " " + format.format(total) + "%";
+			HtmlCreateElement("div", factors).textContent = steps.length
+				? steps.map(step => step.label + " " + format.format(step.percent) + "%").join(" × ")
+				: "補正なし";
+		}
+		HtmlCreateElement("small", factors).textContent = "対象別の特化と物理・魔法ダメージ増加の積です。各段の端数処理、スキル・射程・攻撃属性・防御などの補正は含みません。";
+	});
 
 	//----------------------------------------------------------------
 	//
