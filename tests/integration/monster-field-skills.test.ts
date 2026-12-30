@@ -1,0 +1,182 @@
+import { fileURLToPath } from 'node:url';
+import { expect, it } from 'vitest';
+import { launchBrowser } from '../helpers/browser.js';
+import { gotoCalcx, waitForCalcxIdle } from '../helpers/calcx-ready.js';
+import { closeServer, startStaticServer } from '../helpers/objid-snapshot.js';
+
+it('割合攻撃の回復・死亡、設置技の鎧相性と分散、試練の迷宮の実測条件を反映する', async () => {
+    const { server, baseUrl } = await startStaticServer(fileURLToPath(new URL('../../', import.meta.url)));
+    const browser = await launchBrowser();
+    try {
+        const page = await browser.newPage();
+        const errors: string[] = [];
+        page.on('pageerror', err => errors.push(err.message));
+        await gotoCalcx(page, baseUrl + '/ro4/m/calcx.html');
+        const panel = page.locator('#OBJID_MONSTER_SKILL_DAMAGE');
+        const field = (key: string) => panel.locator('#OBJID_MOB_SKILL_' + key);
+        const result = field('RESULT');
+        const damage = result.locator('strong');
+        const select = async (id: number, skill: string) => {
+            await page.selectOption('select.OBJID_MONSTER_MAP_MONSTER', String(id), { force: true });
+            await waitForCalcxIdle(page);
+            await page.click('#OBJID_BUTTON_CALC');
+            await waitForCalcxIdle(page);
+            if (!await panel.evaluate(node => node.hasAttribute('open'))) await panel.locator(':scope > summary').click();
+            await field('NAME').selectOption(skill);
+        };
+        const changeArmor = async (id: number) => {
+            await panel.locator('.mob-skill-elements summary').click();
+            await field('ARMOR').selectOption(String(id));
+        };
+
+        await select(1873, 'グラデュアルグラビティ');
+        const maxHp = await field('HP').inputValue();
+        expect(await field('RATE').inputValue()).toBe('90');
+        expect(await field('HITS').inputValue()).toBe('3');
+        expect(await result.innerText()).toContain('2回目でHPが0');
+        expect(await result.locator('tbody tr').count()).toBe(2);
+        await field('HEAL').fill(maxHp);
+        expect(await result.innerText()).toContain('3回後の残りHP');
+        expect(await result.locator('tbody tr td:first-of-type').allTextContents()).toEqual([maxHp, maxHp, maxHp]);
+        await field('HEAL').fill('0');
+        await field('BASIS').selectOption('current');
+        expect(await result.innerText()).toContain('3回後の残りHP');
+        await panel.getByRole('button', { name: '報告の条件に戻す' }).click();
+        expect(await field('BASIS').inputValue()).toBe('max');
+        expect(await result.innerText()).toContain('2回目でHPが0');
+        await select(1841, 'グラデュアルグラビティ');
+        expect(await field('RATE').inputValue()).toBe('');
+        expect(await damage.count()).toBe(0);
+
+        await select(1929, 'シードトラップ');
+        expect(await field('RAW').inputValue()).toBe('');
+        await panel.getByRole('button', { name: '軽減前100万を試す' }).click();
+        expect(await damage.innerText()).toBe('1,000,000');
+        await changeArmor(8);
+        expect(await damage.innerText()).toBe('250,000');
+        await select(1944, 'フロストフィールド');
+        await field('RAW').fill('10000');
+        expect(await damage.innerText()).toBe('10,000');
+        await changeArmor(1);
+        expect(await damage.innerText()).toBe('2,500');
+
+        await select(845, 'M振動残響');
+        await field('RAW').fill('12000');
+        await field('PLAYERS').fill('3');
+        await field('HITS').fill('2');
+        expect(await damage.innerText()).toBe('8,000');
+        expect(await result.innerText()).toContain('4,000 × 2 Hit');
+        await field('PLAYERS').fill('0');
+        expect(await damage.count()).toBe(0);
+        await select(465, 'ランドマイン');
+        expect(await field('LEVEL').inputValue()).toBe('2');
+        expect(await damage.innerText()).toBe('1,718 ～ 2,099');
+        await field('LEVEL').selectOption('1');
+        expect(await damage.innerText()).not.toBe('1,718 ～ 2,099');
+        await panel.getByRole('button', { name: '掲載Lvに戻す' }).click();
+        expect(await field('LEVEL').inputValue()).toBe('2');
+        await select(350, 'クレイモアトラップ');
+        expect(await field('LEVEL').inputValue()).toBe('5');
+        await field('PLAYERS').fill('2');
+        expect(await damage.innerText()).toBe('486 ～ 594');
+
+        await select(1598, 'パルスストライク');
+        expect(await field('VARIANT').inputValue()).toBe('physical');
+        expect(await field('RATE').inputValue()).toBe('300');
+        await select(1674, 'ブランディッシュスピア');
+        expect(await field('RATE').inputValue()).toBe('180');
+        expect(await field('HITS').inputValue()).toBe('5');
+        expect(await result.innerText()).toContain('5 Hit');
+        await field('HITS').fill('1');
+        await panel.getByRole('button', { name: '推定条件に戻す' }).click();
+        expect(await field('HITS').inputValue()).toBe('5');
+        await select(2149, 'Mフライデーナイトフィーバー');
+        const max = Number(await field('HP').inputValue());
+        expect(await field('RATE').inputValue()).toBe('1');
+        expect(await damage.innerText()).toBe(Math.floor(max / 100).toLocaleString('ja-JP'));
+        expect(await result.innerText()).toContain('HP減少量');
+        await field('HITS').fill('3');
+        expect(await result.locator('tbody tr').count()).toBe(3);
+        await field('RATE').fill('4');
+        await panel.getByRole('button', { name: '毎秒1%の条件に戻す' }).click();
+        expect(await field('RATE').inputValue()).toBe('1');
+        expect(await field('HITS').inputValue()).toBe('1');
+
+        await select(2147, 'アシッドデモンストレーション');
+        expect(await field('RATE').getAttribute('placeholder')).toMatch(/^自動 \d+%$/);
+        expect(await field('HITS').inputValue()).toBe('');
+        expect(await result.innerText()).toContain('1 ～ 10 Hit');
+        const vitRange = await damage.innerText();
+        await result.getByRole('button', { name: '3発', exact: true }).click();
+        expect(await field('HITS').inputValue()).toBe('3');
+        await field('RATE').fill('1400');
+        await field('HITS').fill('5');
+        expect(await result.innerText()).toContain('5 Hit');
+        await panel.getByRole('button', { name: '初期条件に戻す' }).click();
+        expect(await damage.innerText()).toBe(vitRange);
+        await select(1716, 'アシッドデモンストレーション');
+        expect(await field('HITS').inputValue()).toBe('10');
+        expect(await result.innerText()).toContain('3連打');
+        expect(await panel.innerText()).toContain('公式の使用欄に記載なし');
+        await select(1829, 'Mマグマイラプション');
+        expect(await result.locator('.mob-skill-element-cases tbody tr').count()).toBe(4);
+        await select(1830, 'Mアローストーム');
+        expect(await result.locator('.mob-skill-element-cases tbody tr').count()).toBe(5);
+        expect(await result.innerText()).toContain('3分割');
+        await select(57, 'ベナムダスト');
+        expect(await field('HITS').inputValue()).toBe('1');
+        expect(await panel.innerText()).toContain('装備の毒状態耐性');
+        expect(await damage.innerText()).toBe((Math.floor(Number(maxHp) * 15 / 1000) + 3).toLocaleString('ja-JP'));
+        await field('HP').fill('1');
+        expect(await damage.innerText()).toBe('0');
+        for (const [id, name] of [[467, 'ワイドブリーディング'], [1337, 'ワイドストーン'], [101, 'ドラゴンフィアー']] as const) {
+            await select(id, name);
+            expect(await field('MODE').inputValue()).toBe('effect');
+            expect(await field('MODE').locator('option').allTextContents()).toEqual(['状態異常付与']);
+            expect(await panel.innerText()).toContain('直接ダメージはありません');
+        }
+        expect(await panel.innerText()).toContain('装備の出血耐性');
+        expect(await result.innerText()).toContain('出血（10秒ごと）');
+        await select(1337, 'ワイドストーン');
+        expect(await result.innerText()).toContain('3回後');
+        await field('HP').fill('1');
+        expect(await damage.innerText()).toBe('0');
+        await panel.getByRole('button', { name: '1～3回の比較に戻す' }).click();
+        expect(await field('HP').inputValue()).toBe(maxHp);
+        await select(1949, 'ワイドストーン');
+        expect(await field('HITS').inputValue()).toBe('');
+        await field('HITS').fill('3');
+        expect(await result.locator('tbody tr').count()).toBe(3);
+        await field('HP').fill('1');
+        expect(await damage.innerText()).toBe('0');
+        expect(await result.innerText()).toContain('残りHP 1');
+
+        for (const id of [1966, 1981]) {
+            await select(id, 'チェンジアンデッドアタック');
+            expect(await field('MODE').locator('option').allTextContents()).toEqual(['プレイヤーの属性変更']);
+            expect(await result.innerText()).toContain('直接ダメージはありません');
+            expect(await result.innerText()).toContain('不死付与中にコラプトアンデッド');
+            expect(await result.locator('.mob-skill-caution strong').first().innerText()).toBe(String(Math.floor(Number(maxHp) * 1.5)));
+        }
+        await select(285, 'Unknown-Skill');
+        expect(await result.innerText()).toContain('ランダム移動');
+        expect(await field('MODE').inputValue()).toBe('effect');
+        await select(207, 'チェンジアンデッドアタック');
+        expect(await result.innerText()).not.toContain('コラプトアンデッド');
+        await select(2041, 'ディヴァインパニッシュメント');
+        expect(await damage.count()).toBe(0);
+        await field('KIND').selectOption('ranged');
+        await field('RATE').fill('300');
+        expect(await result.innerText()).toContain('3分割');
+        await field('KIND').selectOption('spell');
+        expect(await field('RATE').inputValue()).toBe('');
+        await field('RATE').fill('150');
+        expect(await result.innerText()).toContain('3分割');
+        await field('KIND').selectOption('ranged');
+        expect(await field('RATE').inputValue()).toBe('300');
+        expect(errors).toEqual([]);
+    } finally {
+        await browser.close();
+        await closeServer(server);
+    }
+}, 120000);
