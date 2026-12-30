@@ -64,6 +64,36 @@ async function setupClipWithMemo(page: Page, memo: string): Promise<void> {
 }
 
 describe('clip履歴パネル', () => {
+    it('Clip時に時限効果の個別ON/OFFとその計算結果を維持する（#1346）', async () => {
+        const page = await browser.newPage();
+        try {
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
+            await page.check('#OBJID_TIME_ITEM_AREA_EXTRACT_CHECKBOX');
+            await page.selectOption('#OBJID_SELECT_TIME_ITEM_0', '9', { force: true }); // ウルフヘジン
+            await page.selectOption('#OBJID_SELECT_TIME_ITEM_1', '1', { force: true });
+            await page.check('#OBJID_BATTLE_QUICK_CONTROL_AREA_EXTRACT_CHECKBOX');
+            const first = page.locator('#OBJID_SELECT_BATTLE_QUICK_CONTROL_TIME_ITEM_0');
+            const second = page.locator('#OBJID_SELECT_BATTLE_QUICK_CONTROL_TIME_ITEM_1');
+            const physical = page.locator('#OBJID_RECEIVED_DAMAGE_PHYSICAL');
+            await page.click('#OBJID_BUTTON_CALC');
+            const enabled = await physical.textContent();
+            await first.selectOption('0');
+            const disabled = await physical.textContent();
+            expect(disabled).not.toBe(enabled);
+
+            await page.click('#history_clip');
+            await waitForCalcxIdle(page);
+            expect(await page.isChecked('#OBJID_BATTLE_QUICK_CONTROL_AREA_EXTRACT_CHECKBOX')).toBe(true);
+            expect(await first.inputValue()).toBe('0');
+            expect(await second.inputValue()).toBe('1');
+            expect(await physical.textContent()).toBe(disabled);
+            await page.click('#history_list');
+            expect(await page.locator('#clip_modal_table tbody tr').count()).toBe(1);
+        } finally {
+            await page.close();
+        }
+    });
+
     it('memo のXSS試行文字列がエスケープされ、テーブル構造が壊れない', async () => {
         const context = await browser.newContext();
         const page = await context.newPage();
