@@ -44,6 +44,7 @@ import {
 import { EQUIP_REGION_ID_ARMS, EQUIP_REGION_ID_ARMS_LEFT } from "../const/EnumEquipRegionId.js";
 import {
     ITEM_SP_AGI_PLUS, ITEM_SP_AGI_PLUS_FOR_SET, ITEM_SP_AGI_PLUS_PLANE, ITEM_SP_ALLSTATUS_PLUS,
+    ITEM_SP_ALLSTATUS_PLUS_NO_FLAT_HP_SP,
     ITEM_SP_ALLSTATUS_PLUS_FOR_SET, ITEM_SP_ALL_SPECS_PLUS, ITEM_SP_CON_PLUS, ITEM_SP_CRT_PLUS, ITEM_SP_DEX_PLUS,
     ITEM_SP_DEX_PLUS_FOR_SET, ITEM_SP_DEX_PLUS_PLANE, ITEM_SP_INT_PLUS, ITEM_SP_INT_PLUS_FOR_SET,
     ITEM_SP_INT_PLUS_PLANE, ITEM_SP_LUK_PLUS, ITEM_SP_LUK_PLUS_FOR_SET, ITEM_SP_LUK_PLUS_PLANE, ITEM_SP_POW_PLUS,
@@ -217,7 +218,10 @@ function CalcBasicStatusBonus(jobBonusArray) {
 	//----------------------------------------------------------------
 	// 装備の加算値、全パラメタ上昇効果の加算値を適用
 	//----------------------------------------------------------------
-	wSPCall += GetEquippedTotalSPEquipExact(7);
+	// 集中力向上の前に無条件の装備効果だけを適用。MaxHP/SPへの直接加算は従来の効果のみ。
+	const allStatusExact = GetEquippedTotalSPEquipExact(ITEM_SP_ALLSTATUS_PLUS)
+		+ GetEquippedTotalSPEquipExact(ITEM_SP_ALLSTATUS_PLUS_NO_FLAT_HP_SP);
+	wSPCall += allStatusExact;
 	wSPC_STR += GetEquippedTotalSPEquipExact(1) + wSPCall;
 	wSPC_AGI += GetEquippedTotalSPEquipExact(2) + wSPCall;
 	wSPC_VIT += GetEquippedTotalSPEquipExact(3) + wSPCall;
@@ -2266,7 +2270,8 @@ function CalcBasicStatusBonus(jobBonusArray) {
 	//----------------------------------------------------------------
 	// 集中力向上が乗らない効果（セット装備等）
 	//----------------------------------------------------------------
-	wSPCall = GetEquippedTotalSPEquip(7) - GetEquippedTotalSPEquipExact(7);
+	wSPCall = GetEquippedTotalSPEquip(ITEM_SP_ALLSTATUS_PLUS)
+		+ GetEquippedTotalSPEquip(ITEM_SP_ALLSTATUS_PLUS_NO_FLAT_HP_SP) - allStatusExact;
 	wSPC_STR += GetEquippedTotalSPEquip(1) - GetEquippedTotalSPEquipExact(1) + wSPCall;
 	wSPC_AGI += GetEquippedTotalSPEquip(2) - GetEquippedTotalSPEquipExact(2) + wSPCall;
 	wSPC_VIT += GetEquippedTotalSPEquip(3) - GetEquippedTotalSPEquipExact(3) + wSPCall;
@@ -2282,7 +2287,8 @@ function CalcBasicStatusBonus(jobBonusArray) {
 	wSPC_DEX += GetEquippedTotalSPEquip(ITEM_SP_DEX_PLUS_FOR_SET) + wSPCall2;
 	wSPC_LUK += GetEquippedTotalSPEquip(ITEM_SP_LUK_PLUS_FOR_SET) + wSPCall2;
 
-	wSPCall = GetEquippedTotalSPCardAndElse(7);
+	wSPCall = GetEquippedTotalSPCardAndElse(ITEM_SP_ALLSTATUS_PLUS)
+		+ GetEquippedTotalSPCardAndElse(ITEM_SP_ALLSTATUS_PLUS_NO_FLAT_HP_SP);
 	wSPC_STR += GetEquippedTotalSPCardAndElse(1) + wSPCall;
 	wSPC_AGI += GetEquippedTotalSPCardAndElse(2) + wSPCall;
 	wSPC_VIT += GetEquippedTotalSPCardAndElse(3) + wSPCall;
