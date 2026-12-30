@@ -87,6 +87,7 @@ export function CBattleCalcResult () {
 
 	// クリティカル率
 	this.criRate = 0;
+	this.criticalPreview = null;
 
 	// ヒット数配列
 	this.hitCountArray = null;
@@ -141,6 +142,7 @@ export function CBattleCalcResult () {
 		this.hitRate = 0;
 		this.perfectRate = 0;
 		this.criRate = 0;
+		this.criticalPreview = null;
 		this.hitCountArray = [];
 		this.dividedHitCountArray = [];
 
@@ -232,7 +234,8 @@ export function CBattleCalcResult () {
 	 */
 	this._GetDamageSummaryKM = function (idxKind, idxMath) {
 
-		var dmg = this.dmgUnitArray[idxKind][idxMath];
+		const values = idxKind === 1 && this.criticalPreview ? this.criticalPreview : this.dmgUnitArray[idxKind];
+		var dmg = values[idxMath];
 		var divHit = this.dividedHitCountArray[idxKind][idxMath];
 		var multiHit = NormalizeHitCount(this.hitCountArray[idxKind][idxMath]);
 
@@ -954,6 +957,7 @@ export function CBattleCalcResult () {
 		result.hitRate = this.hitRate;
 		result.perfectRate = this.perfectRate;
 		result.criRate = this.criRate;
+		result.criticalPreview = this.criticalPreview?.slice() ?? null;
 		result.hitCountArray = this.hitCountArray.slice();
 		result.dividedHitCountArray = this.dividedHitCountArray.slice();
 
