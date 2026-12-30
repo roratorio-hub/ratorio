@@ -861,11 +861,11 @@ export const skills = [
 			}
 		}),
 
-		/** (×)レイスダッシュ */
+		/** レイスダッシュ */
 		// 参照 https://siarodiary.blog.fc2.com/blog-entry-982.html
 		// SKILL_ID_WRAITH_DASH
 		defineSkill(SKILL_ID_WRAITH_DASH, function() {
-			this.name = "(×)レイスダッシュ";
+			this.name = "レイスダッシュ";
 			this.kana = "レイスタツシユ";
 			this.maxLv = 3;
 			this.type = CSkillData.TYPE_ACTIVE | CSkillData.TYPE_MAGICAL;
