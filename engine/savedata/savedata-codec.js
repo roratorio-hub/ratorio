@@ -3056,8 +3056,13 @@ export function VersionModify(saveDataArray) {
 		}
 
 	case 51:
+	case 52:
+	case 53:
 
-		// セーブデータ補正なし
+		// v54で対プレイヤー設定の格納先が850から1881に移った（#867）。
+		// 旧版にあるMaxHP～種族の41項目だけを移し、新設のRES・MRESには予約領域を持ち込まない。
+		saveDataArray.copyWithin(1881, 850, 850 + 41);
+		break;
 
 	}
 
