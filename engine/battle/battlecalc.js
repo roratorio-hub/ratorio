@@ -3780,19 +3780,9 @@ g_appliedAppendDamage = (appendDamageRate > 0);
 	return wpnAtkArray;
 }
 
-/**
- * モンスターの防御力を適用する
- * TODO: 本関数内部の DEF 無視スキルのチェックは CSkillManager.js に移動したほうが便利だと思う
- * @param {*} mobData 
- * @param {*} dmg ダメージ
- * @returns 適用後のダメージ
- */
-export function _SUB_ApplyMonsterDefence(mobData, dmg){
-
-	var bPenetrate = false;
-
-	// DEF無視スキルのチェック
-	switch(n_A_ActiveSkill) {
+/** 錐の追加ATKと除算DEFの適用で同じスキル・武器条件を使う。 */
+export function skillIgnoresDef(skillId, weaponType) {
+	switch (skillId) {
 		case SKILL_ID_COUNTER_SLASH:	// カウンタースラッシュ
 		case SKILL_ID_PIERCING_SHOT: 	// ピアーシングショット
 		case SKILL_ID_SHADOW_STAB:		// シャドウスタブ
@@ -3800,18 +3790,25 @@ export function _SUB_ApplyMonsterDefence(mobData, dmg){
 		case SKILL_ID_DRAGONIC_BREATH:	// ドラゴニックブレス
 		case SKILL_ID_ENERGY_CANNONADE: // エナジーキャノネード
 		case SKILL_ID_MIDNIGHT_FALLEN: // ミッドナイトフォーリン
-			bPenetrate = true;
+			return true;
+		case SKILL_ID_ONLY_ONE_BULLET:
+			return weaponType === ITEM_KIND_HANDGUN;
+		case SKILL_ID_VIGILANT_AT_NIGHT:
+			return weaponType === ITEM_KIND_GATLINGGUN;
+		default:
+			return false;
 	}
+}
 
-	// ハンドガン装備時のオンリーワンバレット
-	if (n_A_ActiveSkill == SKILL_ID_ONLY_ONE_BULLET && n_A_WeaponType == ITEM_KIND_HANDGUN) {
-		bPenetrate = true;
-	}
+/**
+ * モンスターの防御力を適用する
+ * @param {*} mobData
+ * @param {*} dmg ダメージ
+ * @returns 適用後のダメージ
+ */
+export function _SUB_ApplyMonsterDefence(mobData, dmg){
 
-	// ガトリングガン装備時のビジラントアットナイト
-	if (n_A_ActiveSkill == SKILL_ID_VIGILANT_AT_NIGHT && n_A_WeaponType == ITEM_KIND_GATLINGGUN) {
-		bPenetrate = true;
-	}
+	let bPenetrate = skillIgnoresDef(n_A_ActiveSkill, n_A_WeaponType);
 
 	if(n_tok[ITEM_SP_PENETRATE_DEF_RACE_SOLID + mobData[MONSTER_DATA_INDEX_RACE]] >= 1) {
 		bPenetrate = true;

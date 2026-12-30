@@ -12,7 +12,7 @@ import {
     JOB_SERIES_ID_SWORDMAN, JOB_SERIES_ID_TAEGKUON, JOB_SERIES_ID_THIEF
 } from "../data/mig.job.h.js";
 import { g_confDataSanzi, g_objCharaConfCustomAtk } from "../runtime/global.js";
-import { n_SP_SKILL } from "../battle/battlecalc.js";
+import { n_SP_SKILL, skillIgnoresDef } from "../battle/battlecalc.js";
 import { ApplySpecModify, ApplySpecStatusModifications, DisplayReferStatusAll } from "../chara/hmjob.js";
 import {
     n_A_ActiveSkill, n_A_QUAKE_KIRI, n_tok, n_tok_no_limit, set_n_A_QUAKE_KIRI
@@ -73,7 +73,7 @@ import { LearnedSkillSearch } from "../skill/learnedskill.js";
 import { GetMobDataParameters } from "../monster/mob.js";
 import {
     n_A_BODY_DEF_PLUS, n_A_HEAD_DEF_PLUS, n_A_JOB, n_A_SHIELD_DEF_PLUS, n_A_SHOES_DEF_PLUS, n_A_SHOULDER_DEF_PLUS,
-    n_A_Weapon2_ATKplus, n_A_Weapon_ATKplus, n_B_DEF2, set_n_B_DEF2, set_n_B_MDEF2
+    n_A_Weapon2_ATKplus, n_A_Weapon_ATKplus, n_A_WeaponType, n_B_DEF2, set_n_B_DEF2, set_n_B_MDEF2
 } from "../runtime/roro-state.js";
 import {
     SKILL_ID_COUNTER_SLASH, SKILL_ID_ETERNAL_CHAIN, SKILL_ID_EXPIATIO, SKILL_ID_FU_COUNT_OF_FU, SKILL_ID_GROOMING,
@@ -750,7 +750,7 @@ export function ApplySize100Percent(charaData, mobData, monsterId) {
 				if(n_tok[22] >= 1) ch = 1;
 			}
 
-			if(ch == 0){
+			if(ch == 0 && !skillIgnoresDef(n_A_ActiveSkill, n_A_WeaponType)){
 
 				// アイテム特性のＤＥＦ無視効果を計算
 				var ignoreDef = 0;
