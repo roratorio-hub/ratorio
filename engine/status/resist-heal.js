@@ -28,8 +28,7 @@ import {
     CARD_ID_ECO_MINIY_DO_ARMA, CARD_ID_ENCHANT_R_SAINT, CARD_ID_ENCHANT_SACRED, CARD_ID_EXTRA_JORKER,
     CARD_ID_HOSOSARENAKATTA_NINGYO, CARD_ID_ICEBEAR, CARD_ID_ICE_FUNAMUSHI, CARD_ID_INFINITE2_ECLIPSE,
     CARD_ID_JITTER_BUG, CARD_ID_LOOKIE, CARD_ID_MAGANNO_AMDARAIS, CARD_ID_MAYONAKANO_YUMEHIME,
-    CARD_ID_MUGENNO_ECLIPSE, CARD_ID_REGINLEIF, CARD_ID_VIRGO, CARD_SET_ID_ENCHANT_EXAM_ENCHANT_P_FEAR,
-    CARD_SET_ID_PRIDE_THANATOS_HORROR_EIYU, CARD_SET_ID_PRIDE_THANATOS_RESENT_EIYU
+    CARD_ID_MUGENNO_ECLIPSE, CARD_ID_REGINLEIF, CARD_ID_VIRGO, CARD_SET_ID_ENCHANT_EXAM_ENCHANT_P_FEAR
 } from "../equip/card.dat.js";
 import { CardNumSearch, CostumeNumSearch, EquipNumSearch, EquipNumSearchMIG } from "../chara/chara.js";
 import {
@@ -1174,15 +1173,6 @@ export function ApplyAdditionalResistElement() {
             n_tok[ITEM_SP_RESIST_ELM_HOLY] -= 30;
         }
     }
-
-    // 「傲慢なタナトスの怨望」カード + 「英雄の凱歌」エンチャントによる、肩の精錬値が1上がるたびに追加される効果
-	if (CardNumSearch(CARD_SET_ID_PRIDE_THANATOS_RESENT_EIYU) > 0) {
-		n_tok[ITEM_SP_RESIST_ELM_WATER] += 7 * n_A_SHOULDER_DEF_PLUS;
-	}
-    // 「傲慢なタナトスの恐怖」カード + 「英雄の凱歌」エンチャントによる、肩の精錬値が1上がるたびに追加される効果
-	if (CardNumSearch(CARD_SET_ID_PRIDE_THANATOS_HORROR_EIYU) > 0) {
-		n_tok[ITEM_SP_RESIST_ELM_POISON] += 7 * n_A_SHOULDER_DEF_PLUS;
-	}
 
     //----------------------------------------------------------------
     // 「ブラックスミス　スキンテンパリング」の効果

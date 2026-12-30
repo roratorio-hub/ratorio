@@ -14,7 +14,10 @@ import { n_A_Arrow, n_A_BaseLV } from "../runtime/ro4-state.js";
 import { toSafeBigInt } from "../runtime/util.js";
 import { SplitBaseLvOverEx } from "../equip/item-sp-baselv-ex.js";
 import { ARROW_ID_ZOKUSE_ZIDO_YA_ATK30, ArrowOBJNew } from "../equip/arrow.dat.js";
-import { CardObjNew } from "../equip/card.dat.js";
+import {
+    CardObjNew, CARD_SET_ID_THANATOS_KOKAI_EIYU, CARD_SET_ID_THANATOS_FUNNU_EIYU,
+    CARD_SET_ID_PRIDE_THANATOS_HORROR_EIYU, CARD_SET_ID_PRIDE_THANATOS_RESENT_EIYU
+} from "../equip/card.dat.js";
 import {
     CARD_REGION_ID_ACCESSORY_1, CARD_REGION_ID_ACCESSORY_2, CARD_REGION_ID_ARMS_LEFT_1, CARD_REGION_ID_ARMS_LEFT_2,
     CARD_REGION_ID_ARMS_LEFT_3, CARD_REGION_ID_ARMS_LEFT_4, CARD_REGION_ID_ARMS_RIGHT_1, CARD_REGION_ID_ARMS_RIGHT_2,
@@ -802,7 +805,18 @@ export function GetEquippedSPSubSPCardAndElse(spid, invalidCardIdArray, bListUp)
 				break;
 				
 			default:
-				eqpRefined = 0;
+				// セットの仮想カードには装着部位がない。英雄の凱歌との下記セットは
+				// エンチャントの位置にかかわらず、元のカードを挿した肩の精錬値を参照する。
+				switch (cardId) {
+					case CARD_SET_ID_THANATOS_KOKAI_EIYU:
+					case CARD_SET_ID_THANATOS_FUNNU_EIYU:
+					case CARD_SET_ID_PRIDE_THANATOS_RESENT_EIYU:
+					case CARD_SET_ID_PRIDE_THANATOS_HORROR_EIYU:
+						eqpRefined = n_A_SHOULDER_DEF_PLUS;
+						break;
+					default:
+						eqpRefined = 0;
+				}
 				eqpTranscendence = 0;
 		}
 
