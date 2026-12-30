@@ -42,7 +42,6 @@ import {
          GetBaseLevelMin,
          GetJobLevelMax,
          GetStatusMax,
-         IsMatchJobRestrict,
          IsSameJobClass
 } from "../data/mig.job.h.js";
 import "../runtime/common.js";
@@ -57,7 +56,7 @@ import {
 import {
          ResetConfDataAllMIG, g_confDataCustomSkillMIG,
          g_confDataCustomSpecStatusMIG, g_confDataCustomStatusMIG, g_confDataSpecMIG,
-         g_timeItemConf
+         g_constDataManager, g_timeItemConf
 } from "../runtime/global.js";
 import { CalcStatusPoint } from "../chara/hmjob.js";
 import { CAttackMethodConf } from "../battle/CAttackMethodConf.js";
@@ -70,7 +69,7 @@ import { CBattleQuickControlAreaComponentManager } from "../battle/CBattleQuickC
 import { CItemInfoManager } from "../equip/CItemInfoManager.js";
 import { SetActiveIndexMobConfInput, SetMobConfInput } from "../monster/CMobConfInput.js";
 import { CTimeItemAreaComponentManager } from "../equip/CTimeItemAreaComponentManager.js";
-import { OnChangeArmsTypeLeft, OnChangeArmsTypeRight, changeJobSettings } from "../equip/equip.js";
+import { CanEquipForCurrentJob, IsSuperNoviceSoulActive, OnChangeArmsTypeLeft, OnChangeArmsTypeRight, changeJobSettings } from "../equip/equip.js";
 import { CollectCardSlotChoices, NormalizeCardSelection } from "../equip/card-slot-choices.js";
 import { GetEquipRegionIdByObjIdPrefix, SetSlotCardId, SetSlotCategoryId } from "../equip/equip-slot-state.js";
 import { ItemObjNew } from "../equip/item.dat.js";
@@ -123,6 +122,7 @@ import {
     EQUIP_REGION_ID_HEAD_TOP, EQUIP_REGION_ID_HEAD_UNDER,
     EQUIP_REGION_ID_SHIELD, EQUIP_REGION_ID_SHOES, EQUIP_REGION_ID_SHOULDER,
 } from "../const/EnumEquipRegionId.js";
+import { CONST_DATA_KIND_JOB } from "../const/EnumConstDataKind.js";
 import { ITEM_DATA_INDEX_KIND } from "../const/EnumItemDataIndex.js";
 import { JOB_ID_SUPERNOVICE, JOB_ID_SUPERNOVICE_PLUS } from "../const/EnumJobId.js";
 import {
@@ -947,11 +947,14 @@ export class CSaveDataManager {
 
 		// スパノビ　全武器チェック
 		if (IsSameJobClass(JOB_ID_SUPERNOVICE) || IsSameJobClass(JOB_ID_SUPERNOVICE_PLUS)) {
-			// getProp() は BigInt を返す（CSaveDataUnitBase.setProp が toSafeBigInt() を通すため）。
-			// `true && bigint` は BigInt をそのまま返してしまい、呼び出し先の `===` 比較
-			// （stallcalc.js の g_bSuperNoviceFullWeapon === bFull）が常に不一致になっていた。
-			// 明示的に Boolean へ変換する。
-			const bIgnore = Boolean(saveDataUnit.getProp(CSaveDataConst.propNameSubIgnoreEquipRestrict));
+			// 旧セーブでは限界突破・ハイパーノービスの制限解除フラグが魂と一致しないことがある。
+			// 職固有自己支援があれば、装備の復元前に実際の魂の値を確認する。
+			const self = this.#saveDataUnitArray.find(unit => unit.constructor.type === SAVE_DATA_UNIT_TYPE_SKILL_BUFF_SELF);
+			let bIgnore = Boolean(saveDataUnit.getProp(CSaveDataConst.propNameSubIgnoreEquipRestrict));
+			if (self) {
+				const passiveSkillIds = g_constDataManager.GetDataObject(CONST_DATA_KIND_JOB, n_A_JOB).GetPassiveSkillIdArray();
+				bIgnore = IsSuperNoviceSoulActive(passiveSkillIds, self.getProp(CSaveDataConst.propNameBuffLv));
+			}
 			RefreshSuperNoviceFullWeapon(bIgnore);
 		}
 	}
@@ -1091,7 +1094,8 @@ export class CSaveDataManager {
 			}
 			const saveDataUnitItemDef = this.#saveDataUnitArray[idxItemDef];
 			const itemID = floorBigInt32(saveDataUnitItemDef.getProp(CSaveDataConst.propNameItemID));
-			if (!IsMatchJobRestrict(itemID, n_A_JOB)){
+			const eqpRgnID = eqpRgnIDMapMap.get(equipRegionKind)?.get(propName);
+			if (eqpRgnID === undefined || !CanEquipForCurrentJob(itemID, eqpRgnID)) {
 				// 装備不可能なアイテムが指定されている場合はスキップする
 				continue;
 			}
@@ -1158,14 +1162,6 @@ export class CSaveDataManager {
 			}
 
 			// スロット欄の更新（旧処理の移植）
-			const eqpRgnIDMap = eqpRgnIDMapMap.get(equipRegionKind);
-			if (eqpRgnIDMap === undefined) {
-				continue;
-			}
-			const eqpRgnID = eqpRgnIDMap.get(propName);
-			if (eqpRgnID === undefined) {
-				continue;
-			}
 			RebuildSlotDisplay(eqpRgnID, itemID);
 
 			// カードデータの読み込み
