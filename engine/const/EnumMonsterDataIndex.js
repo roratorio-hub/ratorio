@@ -54,6 +54,8 @@ export const MONSTER_DATA_EXTRA_INDEX_MATK_MAX       = 38;
 export const MONSTER_DATA_INDEX_DEF_DIV_IGNORE_BUFF  = 39;
 export const MONSTER_DATA_INDEX_MDEF_DIV_IGNORE_BUFF = 40;
 export const MONSTER_DATA_EXTRA_INDEX_100CRI         = 41;
+export const MONSTER_DATA_EXTRA_INDEX_TOTAL_DEF      = 42;
+export const MONSTER_DATA_EXTRA_INDEX_TOTAL_MDEF     = 43;
 
 /** 列挙型コンテナ（Count / For / GetDefinedName / GetDefinedValue）。 */
 export const EnumMonsterDataIndex = createEnum('EnumMonsterDataIndex', {
@@ -98,5 +100,7 @@ export const EnumMonsterDataIndex = createEnum('EnumMonsterDataIndex', {
     MONSTER_DATA_INDEX_DEF_DIV_IGNORE_BUFF,
     MONSTER_DATA_INDEX_MDEF_DIV_IGNORE_BUFF,
     MONSTER_DATA_EXTRA_INDEX_100CRI,
+    MONSTER_DATA_EXTRA_INDEX_TOTAL_DEF,
+    MONSTER_DATA_EXTRA_INDEX_TOTAL_MDEF,
 }, {
 });
