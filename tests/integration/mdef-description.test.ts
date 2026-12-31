@@ -34,11 +34,14 @@ it('MDEF無視の説明が一般・ボスに対する現行の計算範囲と一
                         const m = structuredClone(initial);
                         m.card[CARD_REGION_ID_HEAD_TOP] = card;
                         m.card[CARD_REGION_ID_ENCHANT_HEAD_TOP_1] = enchant;
-                        const target = reg.calcFromModel(m).mobData;
-                        return { hard: target[hard], soft: target[soft] };
+                        Object.assign(m.status, { baseLv: 150, int: 99 });
+                        m.attackMethod = { skillId: 51, skillLv: 1, sourceType: 0, optionValueArray: [] };
+                        const result = reg.calcFromModel(m);
+                        const target = result.mobData;
+                        return { hard: target[hard], soft: target[soft], hit: result.GetActiveResult(0).dmgUnitArray[0][1] };
                     };
                     return {
-                        base: sample(0), enchant: sample(0, 3116), mvp: sample(424), sealed: sample(4366),
+                        base: sample(0), enchant: sample(0, 3116), mvp: sample(424), both: sample(424, 3116), sealed: sample(4366),
                         enchantText: info(3116), mvpText: info(424), sealedText: info(4366),
                     };
                 });
@@ -50,12 +53,17 @@ it('MDEF無視の説明が一般・ボスに対する現行の計算範囲と一
         for (const c of cases) {
             expect(c.base.hard).toBeGreaterThan(0);
             expect(c.base.soft).toBeGreaterThan(0);
-            expect(c.enchant).toEqual({ hard: 0, soft: c.base.soft });
+            expect(c.enchant).toMatchObject({ hard: 0, soft: c.base.soft });
             expect(c.enchantText).toContain('除算MDEF');
             expect(c.enchantText).not.toContain('減算MDEF');
         }
         expect(normal.mvpText).toContain('一般モンスターの除算MDEFと減算MDEF');
-        expect(normal.mvp).toEqual({ hard: 0, soft: 0 });
+        expect(normal.mvp).toEqual({ hard: 0, soft: 0, hit: 164 });
+        // 一般相手に実機で比較する場合の判別点。両方の効果が重なっても重複して引かない。
+        expect(normal.enchant.hit).toBe(120);
+        expect(normal.mvp.hit - normal.enchant.hit).toBe(normal.base.soft);
+        expect(normal.both).toEqual(normal.mvp);
+        expect(boss.both).toEqual(boss.enchant);
         expect(normal.sealedText).toContain('一般モンスターの除算MDEF');
         expect(normal.sealed.hard).toBeLessThan(normal.base.hard);
         expect(normal.sealed.soft).toBe(normal.base.soft);
