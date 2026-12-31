@@ -7,9 +7,9 @@ let manager: any;
 let collect: (enchListId: number, before: any[]) => any[][];
 
 beforeAll(async () => {
-    const g = (await import('/workspace/ratorio/engine/runtime/global.js')).g_constDataManager as any;
-    await import('/workspace/ratorio/engine/data/mig.enchlist.dat.js');
-    collect = (await import('/workspace/ratorio/engine/equip/hmcard.js')).RebuildCardSelectSubCollectEnchListData;
+    const g = (await import('@engine/runtime/global.js')).g_constDataManager as any;
+    await import('@engine/data/mig.enchlist.dat.js');
+    collect = (await import('@engine/equip/hmcard.js')).RebuildCardSelectSubCollectEnchListData;
     manager = g.GetDataManger(CONST_DATA_KIND_ENCHANT_LIST);
 });
 

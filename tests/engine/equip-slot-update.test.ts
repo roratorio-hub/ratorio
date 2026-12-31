@@ -14,10 +14,10 @@ let mod: typeof import('@engine/equip/equip.js');
 let choicesMod: typeof import('@engine/equip/card-slot-choices.js');
 
 beforeAll(async () => {
-    g_constDataManager = (await import('/workspace/ratorio/engine/runtime/global.js')).g_constDataManager;
-    await import('/workspace/ratorio/engine/data/mig.enchlist.dat.js');
-    choicesMod = await import('/workspace/ratorio/engine/equip/card-slot-choices.js');
-    mod = await import('/workspace/ratorio/engine/equip/equip.js');
+    g_constDataManager = (await import('@engine/runtime/global.js')).g_constDataManager;
+    await import('@engine/data/mig.enchlist.dat.js');
+    choicesMod = await import('@engine/equip/card-slot-choices.js');
+    mod = await import('@engine/equip/equip.js');
 });
 
 beforeEach(() => {

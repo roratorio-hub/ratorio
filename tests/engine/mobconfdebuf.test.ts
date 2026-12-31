@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import '/workspace/ratorio/engine/ui/CConfBase.js';
+import '@engine/ui/CConfBase.js';
 import {
     MOB_CONF_DEBUF_ID_PROVOKE,
     MOB_CONF_DEBUF_ID_STUN,
