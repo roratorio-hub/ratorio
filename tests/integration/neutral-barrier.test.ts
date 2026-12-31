@@ -31,6 +31,31 @@ it('ニュートラルバリアーの装備防御補正を反映し、旧URLと�
             [3, 321, 332, 1559743],
             [0, 0, 266, 2602610],
         ]);
+        // プレイヤー側だけに掛けた場合、支援無視のMdef・減算防御・対象の防御は変えない。
+        const player = await page.evaluate(async () => {
+            const load = new Function('id', 'return import(id)');
+            const { CCharaConfSanzi } = await load('/engine/chara/CCharaConfSanzi.js');
+            const id = CCharaConfSanzi.CONF_ID_NEUTRAL_BARRIER;
+            const reg = (globalThis as any)._ratorioReg;
+            const model = reg.extractModelFromDom();
+            const rows = [model.confSanzi[id], 1, 2, 3, 0].map(lv => {
+                model.confSanzi[id] = lv;
+                const r = reg.calcFromModel(model);
+                return [lv, ...r.charaData.slice(7, 11), r.charaData[22], r.mobData[13]];
+            });
+            return { id, rows };
+        });
+        expect(player.rows).toEqual([
+            [0, 776, 244, 15, 290, 15, 0],
+            [1, 892, 244, 17, 290, 15, 0],
+            [2, 931, 244, 18, 290, 15, 0],
+            [3, 970, 244, 18, 290, 15, 0],
+            [0, 776, 244, 15, 290, 15, 0],
+        ]);
+        const support = page.locator('#OBJID_TD_CHARA_CONF_SANZI');
+        const select = support.locator('select[id$="_ID_' + player.id + '"]');
+        await support.locator('input[type=checkbox]').first().check();
+        await select.selectOption('3');
         const toggle = page.locator('#OBJID_INPUT_MOB_CONF_BUF_SWITCH');
         await toggle.check();
         const originalDivisor = await page.inputValue('#OBJID_SELECT_MOB_CONF_BUF_12');
@@ -45,6 +70,8 @@ it('ニュートラルバリアーの装備防御補正を反映し、旧URLと�
         await gotoCalcx(page, url + saved);
         await toggle.check();
         expect(await page.inputValue('#OBJID_SELECT_MOB_CONF_BUF_14')).toBe('2');
+        await support.locator('input[type=checkbox]').first().check();
+        expect(await select.inputValue()).toBe('3');
         expect(await page.inputValue('#OBJID_SELECT_MOB_CONF_BUF_12')).toBe(originalDivisor);
     } finally {
         await browser.close();

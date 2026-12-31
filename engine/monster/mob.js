@@ -1,3 +1,4 @@
+import { neutralBarrierBonus } from "../skill/neutral-barrier.js";
 // === AUTO-GENERATED IMPORTS ===
 import "../runtime/common.js";
 import "../equip/item.h.js";
@@ -814,7 +815,7 @@ export function GetMobDataParameters(monsterId, mobData){
 	//----------------------------------------------------------------
 	// #1558 装備Def無視100%でも被ダメージが減るとの報告から、同じ段階で加算して試算する。
 	// 装備Mdefも同じ順序と仮定。減算Def・減算Mdefには適用しない。
-	const barrierBonus = [0, 15, 20, 25][n_B_KYOUKA[MOB_CONF_BUF_ID_NEUTRAL_BARRIER]] ?? 0;
+	const barrierBonus = neutralBarrierBonus(n_B_KYOUKA[MOB_CONF_BUF_ID_NEUTRAL_BARRIER]);
 	wDEF += barrierBonus;
 
 	//----------------------------------------------------------------
