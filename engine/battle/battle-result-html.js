@@ -11,6 +11,7 @@ import {
 } from "../runtime/util.js";
 import { g_extraInfoDataBridge } from "../ui/CExtraInfoDataBridge.js";
 import { getTargetFactors } from "./specialize-monster.js";
+import { appendAttackFactors } from "./attack-factors.js";
 import {
     CHARA_DATA_INDEX_ASPD, CHARA_DATA_INDEX_CAST_PARAM
 } from "../const/EnumCharaDataIndex.js";
@@ -1076,6 +1077,7 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 	}
 
 	// 内訳が必要なときだけ、対象モンスターに対する特化計算をたどる。
+	appendAttackFactors(objGridDmg, partIdStr, battleCalcResult);
 	const factors = HtmlCreateElement("details", objGridDmg);
 	factors.style.gridColumn = "1 / -1";
 	factors.classList.add("BTLRSLT_TAB_DAMAGE", partIdStr);

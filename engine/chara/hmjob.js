@@ -1248,7 +1248,7 @@ export function GetMobMres(mobData) {
 /**
  * 導出特性ステータス P.Atk による物理ダメージ増幅効果の適用.
  */
-export function ApplyPAtkAmplify(dmg) {
+export function ApplyPAtkAmplify(dmg, trace) {
 
 	var patk = 0;
 	var amped = 0;
@@ -1256,6 +1256,7 @@ export function ApplyPAtkAmplify(dmg) {
 
 	// 最終 P.Atk を取得する
 	patk = GetPAtk();
+	trace?.push({ label: "P.Atk", percent: 100 + patk });
 
 	// 増幅後のダメージを計算
 	amped = (dmg * (100 + patk)) / 100;
@@ -1267,13 +1268,14 @@ export function ApplyPAtkAmplify(dmg) {
 /**
  * 導出特性ステータス S.Matk による魔法ダメージ増幅効果の適用.
  */
-export function ApplySMatkAmplify(dmg) {
+export function ApplySMatkAmplify(dmg, trace) {
 
 	var smatk = 0;
 	var amped = 0;
 
 	// 最終 S.Matk を取得する
 	smatk = GetSMatk();
+	trace?.push({ label: "S.Matk", percent: 100 + smatk });
 
 	// 増幅後のダメージを計算
 	amped = (dmg * (100 + smatk)) / 100;
@@ -1307,7 +1309,7 @@ export function ApplyCRateAmplify(criDmgRate) {
 /**
  * 導出特性ステータス Res によるダメージ減衰効果の適用.
  */
-export function ApplyResResist(mobData, dmg) {
+export function ApplyResResist(mobData, dmg, trace) {
 	var res = 0;
 	var resistedRatio = 0;
 	var resisted = 0;
@@ -1321,6 +1323,7 @@ export function ApplyResResist(mobData, dmg) {
 
 	// 減衰ダメージを計算
 	resisted = Math.floor(dmg * resistedRatio);
+	trace?.push({ label: "RES", percent: 100 * (1 - resistedRatio) });
 
 	return (dmg - resisted);
 }
@@ -1328,7 +1331,7 @@ export function ApplyResResist(mobData, dmg) {
 /**
  * 導出特性ステータス Mres によるダメージ減衰効果の適用.
  */
-export function ApplyMresResist(mobData, dmg) {
+export function ApplyMresResist(mobData, dmg, trace) {
 
 	var mres = 0;
 	var resistedRatio = 0;
@@ -1346,6 +1349,7 @@ export function ApplyMresResist(mobData, dmg) {
 
 	// 減衰ダメージを計算
 	resisted = Math.floor(dmg * resistedRatio);
+	trace?.push({ label: "MRES", percent: 100 * (1 - resistedRatio) });
 
 
 	return (dmg - resisted);

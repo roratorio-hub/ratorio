@@ -1114,6 +1114,8 @@ export function BattleCalc999Body(battleCalcInfo, charaData, specData, mobData, 
 	//
 	//----------------------------------------------------------------
 	battleCalcResult = new CBattleCalcResult();
+	// 主撃の平均ダメージ経路だけを記録し、追撃・左右・クリティカルを混在させない。
+	const factors = !bLeft && !battleCalcInfo.bAutoSpell && mobData[0] !== MONSTER_ID_PLAYER ? [[], []] : null;
 	battleCalcResult.skillId = battleCalcInfo.skillId;
 	battleCalcResult.skillLv = battleCalcInfo.skillLv;
 	battleCalcResult.actRate = battleCalcInfo.actRate;
@@ -1147,7 +1149,7 @@ export function BattleCalc999Body(battleCalcInfo, charaData, specData, mobData, 
 	//----------------------------------------------------------------
 	for (idxUnit = 0; idxUnit < dmgUnitArray.length; idxUnit++) {
 		for (idx = 0; idx < dmgUnitArray[idxUnit].length; idx++) {
-			dmgUnitArray[idxUnit][idx] = ApplyPhysicalSpecializeMonster(charaData, specData, mobData, dmgUnitArray[idxUnit][idx]);
+			dmgUnitArray[idxUnit][idx] = ApplyPhysicalSpecializeMonster(charaData, specData, mobData, dmgUnitArray[idxUnit][idx], idx === 1 ? factors?.[idxUnit] : undefined);
 		}
 	}
 
@@ -1161,6 +1163,7 @@ export function BattleCalc999Body(battleCalcInfo, charaData, specData, mobData, 
 		if (wBaiA != 0) {
 			for (idxUnit = 0; idxUnit < dmgUnitArray.length; idxUnit++) {
 				for (idx = 0; idx < dmgUnitArray[idxUnit].length; idx++) {
+					if (idx === 1) factors?.[idxUnit].push({ label: "蜘蛛糸", percent: 100 + wBaiA });
 					dmgUnitArray[idxUnit][idx] = Math.floor(dmgUnitArray[idxUnit][idx] * (100 + wBaiA) / 100);
 				}
 			}
@@ -1205,7 +1208,7 @@ export function BattleCalc999Body(battleCalcInfo, charaData, specData, mobData, 
 		default:
 			for (idxUnit = 0; idxUnit < dmgUnitArray.length; idxUnit++) {
 				for (idx = 0; idx < dmgUnitArray[idxUnit].length; idx++) {
-					dmgUnitArray[idxUnit][idx] = ApplyElementRatio(mobData, dmgUnitArray[idxUnit][idx], n_A_Weapon_zokusei);
+					dmgUnitArray[idxUnit][idx] = ApplyElementRatio(mobData, dmgUnitArray[idxUnit][idx], n_A_Weapon_zokusei, idx === 1 ? factors?.[idxUnit] : undefined);
 				}
 			}
 			break;
@@ -1242,6 +1245,7 @@ export function BattleCalc999Body(battleCalcInfo, charaData, specData, mobData, 
 	//----------------------------------------------------------------
 	for (idxUnit = 0; idxUnit < dmgUnitArray.length; idxUnit++) {
 		for (idx = 0; idx < dmgUnitArray[idxUnit].length; idx++) {
+			if (idx === 1) factors?.[idxUnit].push({ label: "素手ATK", statusStart: true, flat: Math.floor(battleCalcInfo.statusAtk) });
 			dmgUnitArray[idxUnit][idx] += Math.floor(battleCalcInfo.statusAtk / (bLeft ? 2 : 1));
 		}
 	}
@@ -1254,7 +1258,7 @@ export function BattleCalc999Body(battleCalcInfo, charaData, specData, mobData, 
 	//----------------------------------------------------------------
 	for (idxUnit = 0; idxUnit < dmgUnitArray.length; idxUnit++) {
 		for (idx = 0; idx < dmgUnitArray[idxUnit].length; idx++) {
-			dmgUnitArray[idxUnit][idx] = ApplyPAtkAmplify(dmgUnitArray[idxUnit][idx]);
+			dmgUnitArray[idxUnit][idx] = ApplyPAtkAmplify(dmgUnitArray[idxUnit][idx], idx === 1 ? factors?.[idxUnit] : undefined);
 		}
 	}
 
@@ -1265,6 +1269,7 @@ export function BattleCalc999Body(battleCalcInfo, charaData, specData, mobData, 
 	//----------------------------------------------------------------
 	for (idxUnit = 0; idxUnit < dmgUnitArray.length; idxUnit++) {
 		for (idx = 0; idx < dmgUnitArray[idxUnit].length; idx++) {
+			if (idx === 1 && battleCalcInfo.masteryAtk) factors?.[idxUnit].push({ label: "修練", flat: battleCalcInfo.masteryAtk });
 			dmgUnitArray[idxUnit][idx] += battleCalcInfo.masteryAtk;
 		}
 	}
@@ -1279,6 +1284,7 @@ export function BattleCalc999Body(battleCalcInfo, charaData, specData, mobData, 
 
 	for (idxUnit = 0; idxUnit < dmgUnitArray.length; idxUnit++) {
 		for (idx = 0; idx < dmgUnitArray[idxUnit].length; idx++) {
+			if (idx === 1 && pow !== 100) factors?.[idxUnit].push({ label: "怒り", percent: pow });
 			dmgUnitArray[idxUnit][idx] = Math.floor(dmgUnitArray[idxUnit][idx] * pow / 100);
 		}
 	}
@@ -1325,7 +1331,7 @@ export function BattleCalc999Body(battleCalcInfo, charaData, specData, mobData, 
 		// ダメージ計算
 		dmgUnitArray[idxUnit] = BattleCalc999Core(
 			battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, dmgUnitArray[idxUnit],
-			(idxUnit == 1), bLeft,
+			(idxUnit == 1), bLeft, factors?.[idxUnit],
 		);
 
 		// 下記の中でディレイ等を取得するため
@@ -1385,6 +1391,7 @@ export function BattleCalc999Body(battleCalcInfo, charaData, specData, mobData, 
 	//
 	//----------------------------------------------------------------
 	battleCalcResult.dmgUnitArray = JSON.parse(JSON.stringify(dmgUnitArray));
+	if (factors) battleCalcResult.factorTrace = factors;
 	return battleCalcResult;
 }
 
@@ -1401,7 +1408,7 @@ export function BattleCalc999Body(battleCalcInfo, charaData, specData, mobData, 
  * @param {*} bLeft 
  * @returns 
  */
-export function BattleCalc999Core(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, dmgUnit, bCri, bLeft) {
+export function BattleCalc999Core(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, dmgUnit, bCri, bLeft, trace) {
 	// ret / hitCountArray / bMatchCond / ampWork / w_MATK は Phase 3b で
 	// head-skill-formula-*.js へ切り出したブロック内でのみ使われていたため、
 	// 各ブロックのローカル宣言に移した（このプロローグでは使われなくなった）。
@@ -1454,13 +1461,13 @@ export function BattleCalc999Core(battleCalcInfo, charaData, specData, mobData, 
 	//================================================================================================================================
 	if (g_skillManager.HasPhysicalFormula(n_A_ActiveSkill)
 		|| (g_skillManager.IsGenericFormula(n_A_ActiveSkill) && (g_skillManager.GetSkillType(n_A_ActiveSkill) & CSkillData.TYPE_PHYSICAL) === CSkillData.TYPE_PHYSICAL)) {
-		return ApplyPhysicalSkillFormula(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, dmgUnit, bCri, bLeft);
+		return ApplyPhysicalSkillFormula(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, dmgUnit, bCri, bLeft, trace);
 	}
 	if (g_skillManager.HasSpecialFormula(n_A_ActiveSkill)) {
 		g_skillManager.ApplySpecialFormula(n_A_ActiveSkill, CreateSkillFormulaEnv(), battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, dmgUnit, bCri, bLeft);
 		return w_DMG;
 	}
-	return ApplyMagicalSkillFormula(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, dmgUnit, bCri, bLeft);
+	return ApplyMagicalSkillFormula(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, dmgUnit, bCri, bLeft, trace);
 }
 
 /**
@@ -1478,7 +1485,7 @@ export function BattleCalc999Core(battleCalcInfo, charaData, specData, mobData, 
  * @param {*} bLeft
  * @returns
  */
-export function BattleCalcSubDamagePhysicalCommon(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, skillId, dmgUnit, dmgAmp, dividedHitCount, bCri, bLeft) {
+export function BattleCalcSubDamagePhysicalCommon(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, skillId, dmgUnit, dmgAmp, dividedHitCount, bCri, bLeft, trace) {
 	var idx = 0;
 	var dmgUnitResult = null;
 	var dmgPerfect = 0;
@@ -1500,16 +1507,19 @@ export function BattleCalcSubDamagePhysicalCommon(battleCalcInfo, charaData, spe
 	// 各ダメージ（最小、平均、最大）を計算
 	for (idx = 0; idx < dmgUnit.length; idx++) {
 		// ダメージの初期値に攻撃力を設定
+		const steps = idx === 1 ? trace : undefined;
 		dmgUnitResult[idx] = dmgUnit[idx];
 		// 物理判定攻撃のダメージ増幅を適用（距離特化、クリティカル）
 		if (!bLeft) {
-			dmgUnitResult[idx] = ApplyPhysicalDamageRatio(battleCalcInfo, charaData, specData, mobData, dmgUnitResult[idx], bCri);
+			dmgUnitResult[idx] = ApplyPhysicalDamageRatio(battleCalcInfo, charaData, specData, mobData, dmgUnitResult[idx], bCri, steps);
 		}
 		// スキルダメージ倍率を適用
+		steps?.push({ label: "物理スキル", percent: dmgAmp, skill: true });
 		dmgUnitResult[idx] = Math.floor(dmgUnitResult[idx] * dmgAmp / 100);
 		// モンスターの防御力を適用
 		// TODO: なぜか二刀流の片手修練がここで適用されている
-		dmgUnitResult[idx] = ApplyMonsterDefence(mobData, dmgUnitResult[idx], bLeft);
+		dmgUnitResult[idx] = ApplyMonsterDefence(mobData, dmgUnitResult[idx], bLeft, steps);
+		const afterDef = dmgUnitResult[idx];
 		// 固定追加ＡＴＫ効果の追加（オーラブレイド、エンチャントブレイド等）
 		if (!bLeft) {
 			dmgUnitResult[idx] += GetFixedAppendAtk(battleCalcInfo.skillId, charaData, specData, mobData, dmgUnitResult[idx], idx, -1);
@@ -1523,9 +1533,10 @@ export function BattleCalcSubDamagePhysicalCommon(battleCalcInfo, charaData, spe
 			dmgUnitResult[idx] = ApplyPAtkLeftHandPenalty(charaData, specData, mobData, dmgUnitResult[idx]);
 		}
 		// 判定属性による属性倍率の適用
-		dmgUnitResult[idx] = ApplyHitJudgeElementRatio(skillId, dmgUnitResult[idx], mobData);
+		if (steps && dmgUnitResult[idx] !== afterDef) steps.push({ label: "固定加算", flat: dmgUnitResult[idx] - afterDef });
+		dmgUnitResult[idx] = ApplyHitJudgeElementRatio(skillId, dmgUnitResult[idx], mobData, steps);
 		// スキルダメージ増幅効果、その他ダメージ計算の適用
-		dmgUnitResult[idx] = ApplyPhysicalSkillDamageRatioChange(battleCalcInfo, charaData, specData, mobData, dmgUnitResult[idx], idx, bCri, bLeft);
+		dmgUnitResult[idx] = ApplyPhysicalSkillDamageRatioChange(battleCalcInfo, charaData, specData, mobData, dmgUnitResult[idx], idx, bCri, bLeft, steps);
 		// 分割ヒットスキルの場合、端数の丸め処理を適用
 		if (dividedHitCount > 1) {
 			dmgUnitResult[idx] = Math.floor(dmgUnitResult[idx] / dividedHitCount) * dividedHitCount;
@@ -3787,7 +3798,7 @@ g_appliedAppendDamage = (appendDamageRate > 0);
  * @param {*} dmg ダメージ
  * @returns 適用後のダメージ
  */
-export function _SUB_ApplyMonsterDefence(mobData, dmg){
+export function _SUB_ApplyMonsterDefence(mobData, dmg, trace){
 
 	var bPenetrate = false;
 
@@ -3841,6 +3852,10 @@ export function _SUB_ApplyMonsterDefence(mobData, dmg){
 		bPenetrate = true;
 	}
 
+	if (trace && !bPenetrate) {
+		const def = mobData[13];
+		trace.push({ label: "除算DEF", percent: 100 * (4000 + def) / (4000 + def * 10) });
+	}
 	// 除算DEFの適用
 	if (!bPenetrate) {
 		dmg = Math.floor(dmg * (4000 + mobData[13]) / (4000 + mobData[13] * 10));
@@ -3848,10 +3863,11 @@ export function _SUB_ApplyMonsterDefence(mobData, dmg){
 
 	// 特性ステータス対応
 	// RES減衰の適用
-	dmg = ApplyResResist(mobData, dmg);
+	dmg = ApplyResResist(mobData, dmg, trace);
 
 	// 減算DEFの適用
 	if (!bPenetrate) {
+		trace?.push({ label: "減算DEF", flat: -n_B_DEF2[0] });
 		dmg -= n_B_DEF2[0];
 	}
 
@@ -3865,9 +3881,9 @@ export function _SUB_ApplyMonsterDefence(mobData, dmg){
  * @param {*} lefthand 二刀左手フラグ（0以外:二刀左手、0:その他）
  * @returns 適用後のダメージ
  */
-export function ApplyMonsterDefence(mobData, dmg, lefthand) {
+export function ApplyMonsterDefence(mobData, dmg, lefthand, trace) {
 	// モンスターの防御力を適用
-	dmg = _SUB_ApplyMonsterDefence(mobData, dmg);
+	dmg = _SUB_ApplyMonsterDefence(mobData, dmg, trace);
 	if(dmg < 1) dmg = 0;
 	// 二刀左手の場合、修練効果を適用し、終了
 	if (lefthand != 0 && n_A_ActiveSkill == SKILL_ID_TUZYO_KOGEKI_CALC_LEFT) {
@@ -3889,11 +3905,13 @@ export function ApplyMonsterDefence(mobData, dmg, lefthand) {
 			// 影狼／朧の場合
 			if (IsSameJobClass(JOB_ID_KAGERO) || IsSameJobClass(JOB_ID_OBORO)) {
 				const migite_tanren_lv = Math.max(LearnedSkillSearch(SKILL_ID_MIGITE_TANREN), UsedSkillSearch(SKILL_ID_MIGITE_TANREN));
+				trace?.push({ label: "右手鍛錬", percent: 70 + migite_tanren_lv * 10 });
 				dmg = Math.floor(dmg * (70 + migite_tanren_lv * 10) /100);
 			}
 			// それ以外（アサシン系）の場合
 			else {
 				const migite_shuren_lv = Math.max(LearnedSkillSearch(SKILL_ID_MIGITE_SHUREN), UsedSkillSearch(SKILL_ID_MIGITE_SHUREN));
+				trace?.push({ label: "右手修練", percent: 50 + migite_shuren_lv * 10 });
 				dmg = Math.floor(dmg * (50 + migite_shuren_lv * 10) /100);
 			}
 		}
@@ -4471,7 +4489,7 @@ export function SET_ZOKUSEI(mobData, attackMethodConfArray) {
  * @param {*} elmId 属性ＩＤ
  * @returns 
  */
-export function ApplyElementRatio(mobData, wpnAtk, elmId){
+export function ApplyElementRatio(mobData, wpnAtk, elmId, trace){
 
 	var elmRatio = zokusei[mobData[18]][elmId];
 
@@ -4499,6 +4517,7 @@ export function ApplyElementRatio(mobData, wpnAtk, elmId){
 		}
 	}
 
+	trace?.push({ label: "属性相性", percent: 100 + elmRatio });
 	var w = wpnAtk;
 	w += ROUNDDOWN(w * elmRatio / 100);
 
@@ -4713,7 +4732,7 @@ export function GetPerfectHitDamage(charaData, specData, mobData, attackMethodCo
  * @param mobData 相手データ
  * @return 適用後のダメージ
  */
-export function ApplyHitJudgeElementRatio(skillId, dam, mobData) {
+export function ApplyHitJudgeElementRatio(skillId, dam, mobData, trace) {
 
 	switch (skillId) {
 
@@ -4724,15 +4743,15 @@ export function ApplyHitJudgeElementRatio(skillId, dam, mobData) {
 	case SKILL_ID_RASETSU_HAOGEKI_MAX:
 	case SKILL_ID_RASETSU_HAOGEKI:
 	case SKILL_ID_SHINSE_BAKUHATSU:
-		return ApplyElementRatio(mobData, dam, ELM_ID_VANITY);
+		return ApplyElementRatio(mobData, dam, ELM_ID_VANITY, trace);
 
 	// 水属性
 	case SKILL_ID_ICEBOUND_TRAP:
-		return ApplyElementRatio(mobData, dam, ELM_ID_WATER);
+		return ApplyElementRatio(mobData, dam, ELM_ID_WATER, trace);
 
 	// 火属性
 	case SKILL_ID_FIRING_TRAP:
-		return ApplyElementRatio(mobData, dam, ELM_ID_FIRE);
+		return ApplyElementRatio(mobData, dam, ELM_ID_FIRE, trace);
 
 	}
 
@@ -4744,7 +4763,7 @@ export function ApplyHitJudgeElementRatio(skillId, dam, mobData) {
 /**
  * 命中物理攻撃で与えるダメージ＋◯％
  */
-export function ApplyPhysicalDamageUpExcludingCritical(dmg) {
+export function ApplyPhysicalDamageUpExcludingCritical(dmg, trace) {
 	// 除外スキル
 	const excludeSkillList = [
 		SKILL_ID_SHIELD_BOOMERANG,
@@ -4763,6 +4782,7 @@ export function ApplyPhysicalDamageUpExcludingCritical(dmg) {
 	if (excludeSkillList.includes(n_A_ActiveSkill)) {
 		return dmg;
 	}
+	trace?.push({ label: "命中物理", percent: 100 + n_tok[ITEM_SP_DAMAGE_UP_EXCLUDING_CRITICAL] });
 	return Math.floor(dmg * (100 + n_tok[ITEM_SP_DAMAGE_UP_EXCLUDING_CRITICAL]) / 100);
 }
 
@@ -4817,7 +4837,7 @@ export function GetElementFieldDamageRatio() {
  * @param {*} bCri true: クリティカルである / false: クリティカルではない
  * @returns 適用後のダメージ
  */
-export function ApplyPhysicalDamageRatio(battleCalcInfo, charaData, specData, mobData, dmg, bCri) {
+export function ApplyPhysicalDamageRatio(battleCalcInfo, charaData, specData, mobData, dmg, bCri, trace) {
 	var criDmgUp = 0;
 	// TODO : 謎判定　ウォーグ系スキル
 	if (n_A_ActiveSkill==511 || n_A_ActiveSkill==513 || n_A_ActiveSkill==516) {
@@ -4847,20 +4867,24 @@ export function ApplyPhysicalDamageRatio(battleCalcInfo, charaData, specData, mo
 		// 近接物理攻撃の場合
 		rangeUp = n_tok[ITEM_SP_SHORTRANGE_DAMAGE_UP];
 	}
+	trace?.push({ label: "射程", percent: 100 + rangeUp });
 	dmg = Math.floor(dmg * (100 + rangeUp) / 100);
 	if (bCri) {
 		// クリティカルダメージ補正
 		// 一部のスキルにおいて効果に修正が入る
 		criDmgUp = g_skillManager.CriDamageRate(battleCalcInfo.skillId, battleCalcInfo.skillLv, charaData, specData, mobData);
+		trace?.push({ label: "クリティカル強化", percent: 100 + criDmgUp });
 		dmg = Math.floor(dmg * (100 + criDmgUp) / 100);
 	}
 	if (Math.max(LearnedSkillSearch(SKILL_ID_FIGHT), UsedSkillSearch(SKILL_ID_FIGHT)) > 0) {
 		// ファイトによる、ダメージ強化
 		let w = 60 * Math.max(LearnedSkillSearch(SKILL_ID_FIGHT), UsedSkillSearch(SKILL_ID_FIGHT));
+		trace?.push({ label: "ファイト", percent: 100 + w });
 		dmg = Math.floor(dmg * (100 + w) /100);
 	}
 	if(n_B_KYOUKA[8]) {
 		// 非対人戦における、アンチマジックによる、物理ダメージ増加効果
+		trace?.push({ label: "アンチマジック", percent: 100 + 20 * n_B_KYOUKA[8] });
 		dmg = Math.floor(dmg * (100 + 20 * n_B_KYOUKA[8]) / 100);
 	}
 	// 対プレイヤー一般耐性を適用
@@ -4880,7 +4904,7 @@ export function ApplyPhysicalDamageRatio(battleCalcInfo, charaData, specData, mo
  * @param {*} bLeft 
  * @returns 適用後のダメージ
  */
-export function ApplyPhysicalSkillDamageRatioChange(battleCalcInfo, charaData, specData, mobData, dmg, dmgType, bCri, bLeft) {
+export function ApplyPhysicalSkillDamageRatioChange(battleCalcInfo, charaData, specData, mobData, dmg, dmgType, bCri, bLeft, trace) {
 	var w1 = 0;
 	var bEffective = false;
 	var powWork = 0;
@@ -4889,6 +4913,7 @@ export function ApplyPhysicalSkillDamageRatioChange(battleCalcInfo, charaData, s
 	// バックスタブ、かつ、弓装備時の、ダメージ半減効果
 	if (n_A_ActiveSkill == SKILL_ID_BACK_STAB) {
 		if (n_A_WeaponType == ITEM_KIND_BOW) {
+			trace?.push({ label: "弓補正", percent: 50 });
 			dmg = Math.floor(dmg / 2);
 		}
 	}
@@ -4897,16 +4922,18 @@ export function ApplyPhysicalSkillDamageRatioChange(battleCalcInfo, charaData, s
 
 	// ポイズンリアクト
 	if(n_A_ActiveSkill==86 && (50 <= mobData[18] && mobData[18] <60)) {
+		trace?.push({ label: "毒属性補正", percent: 100 + 30 * n_A_ActiveSkillLV });
 		dmg = Math.floor(dmg * (100 + 30 * n_A_ActiveSkillLV) /100);
 	}
 
-	dmg = ApplyLexAeterna(mobData, dmg);
+	dmg = ApplyLexAeterna(mobData, dmg, trace);
 	dmg = ApplyRegistPVPEnergyCoat(mobData, dmg);
 
 	// 物理ダメージ倍率強化を取得
 	w1 = GetPhysicalSkillDamageRatioChange(battleCalcInfo, charaData, specData, mobData);
 
 	// dmg に対して、ここまでで求めた強化値、装備自体の当該スキル強化値、カード自体の当該スキル強化値を適用する
+	trace?.push({ label: "スキル強化", percent: 100 + w1 });
 	dmg = ROUNDDOWN(dmg * (100 + w1) / 100);
 
 	// ジャイアントグロースの効果補正
@@ -4919,6 +4946,7 @@ export function ApplyPhysicalSkillDamageRatioChange(battleCalcInfo, charaData, s
 			&& (mobData[21] <= 4 || mobData[21] >= 10)) {
 			switch (dmgType) {
 				case 1:
+					trace?.push({ label: "ジャイアントグロース", percent: 145 });
 					dmg = ROUNDDOWN(dmg * 145 / 100);
 					break;
 				case 2:
@@ -4944,15 +4972,21 @@ export function ApplyPhysicalSkillDamageRatioChange(battleCalcInfo, charaData, s
 			break;
 		default:
 			// 武器種類による補正の適用
-			if(n_A_WeaponType == 6 || n_A_WeaponType == 7 || n_A_WeaponType == 8) dmg = Math.floor(dmg * 1.5);
-			if(n_A_WeaponType == 1 || n_A_WeaponType == 2 || n_A_WeaponType == 3 || n_A_WeaponType == 10) dmg -= Math.floor(dmg / 2);
+			if(n_A_WeaponType == 6 || n_A_WeaponType == 7 || n_A_WeaponType == 8) {
+				trace?.push({ label: "冷凍", percent: 150 });
+				dmg = Math.floor(dmg * 1.5);
+			}
+			if(n_A_WeaponType == 1 || n_A_WeaponType == 2 || n_A_WeaponType == 3 || n_A_WeaponType == 10) {
+				trace?.push({ label: "冷凍", percent: 50 });
+				dmg -= Math.floor(dmg / 2);
+			}
 		}
 	}
 
 	// TODO : 謎補正。シールドプレスの何か
 	if(n_A_ActiveSkill==572){
 		dmg += Math.max(0, n_A_VIT * n_A_SHIELD_DEF_PLUS);
-		dmg = ApplyElementRatio(mobData, dmg,0);
+		dmg = ApplyElementRatio(mobData, dmg, 0, trace);
 	}
 
 	if (bCri) {
@@ -4960,11 +4994,12 @@ export function ApplyPhysicalSkillDamageRatioChange(battleCalcInfo, charaData, s
 		if (!bLeft) {
 			// 特性ステータス対応
 			var criDmgRate = ApplyCRateAmplify(140);
+			trace?.push({ label: "クリティカル", percent: criDmgRate });
 			dmg = Math.floor(dmg * criDmgRate /100);
 		}
 	} else {
 		// 命中物理攻撃で与えるダメージ+◯%
-		dmg = ApplyPhysicalDamageUpExcludingCritical(dmg);
+		dmg = ApplyPhysicalDamageUpExcludingCritical(dmg, trace);
 	}
 
 	// ダメージカット効果の適用
@@ -5056,7 +5091,7 @@ export function ApplyPhysicalSkillDamageRatioChangeSubArcanaCard(cardid) {
  * @param {*} dmg ダメージ
  * @returns 適用後のダメージ
  */
-export function ApplyLexAeterna(mobData, dmg) {
+export function ApplyLexAeterna(mobData, dmg, trace) {
 
 	// TODO : 謎判定
 	if(!CS.n_AS_MODE){
@@ -5065,7 +5100,10 @@ export function ApplyLexAeterna(mobData, dmg) {
 		if(n_B_IJYOU[MOB_CONF_DEBUF_ID_LEX_AETERNA] && !CS.wLAch){
 
 			// チェーンライトニング、テトラボルテックス以外の場合（多段判定以外の場合）
-			if(n_A_ActiveSkill != 530 && n_A_ActiveSkill != 532) return (dmg * 2);
+			if(n_A_ActiveSkill != 530 && n_A_ActiveSkill != 532) {
+				trace?.push({ label: "レックスエーテルナ", percent: 200 });
+				return (dmg * 2);
+			}
 
 		}
 	}
@@ -5078,6 +5116,7 @@ export function ApplyLexAeterna(mobData, dmg) {
 		if(mobData[20] == 1) w_num = 10;
 		else w_num = 20;
 	}
+	if (w_num) trace?.push({ label: "被ダメージ増加", percent: 100 + w_num });
 	dmg = ROUNDDOWN(dmg * (100 + w_num) / 100);
 
 	return dmg;

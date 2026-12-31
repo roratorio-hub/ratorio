@@ -1307,7 +1307,7 @@ export function GetMagicalSkillDamageRatioChange(battleCalcInfo, charaData, spec
  * @param wBMC ダメージ
  * @return 適用後のダメージ
  */
-export function ApplyMagicalSkillDamageRatioChange(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, wBMC) {
+export function ApplyMagicalSkillDamageRatioChange(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, wBMC, trace) {
 
 	var w_MDEF = mobData[14];
 	var w_MDEF2 = n_B_MDEF2;
@@ -1318,13 +1318,16 @@ export function ApplyMagicalSkillDamageRatioChange(battleCalcInfo, charaData, sp
 	wBMC2 = ROUNDDOWN(wBMC2 * (100 + wX) / 100);
 	// 特性ステータス対応
 	// MRES減衰の適用
-	wBMC2 = ApplyMresResist(mobData, wBMC2);
+	wBMC2 = ApplyMresResist(mobData, wBMC2, trace);
 	// モンスターのＭＤＥＦを適用
 	if(CS.directSubtractionMdef) {
+		trace?.push({ label: "合計MDEF", flat: -CS.B_Total_MDEF });
 		wBMC2 = Math.floor(wBMC2 - CS.B_Total_MDEF);
 	}
 	else{
 		var w = w_MDEF * 4;
+		trace?.push({ label: "除算MDEF", percent: 100 * (4000 + w) / (4000 + w * 10) });
+		trace?.push({ label: "減算MDEF", flat: -w_MDEF2 });
 		wBMC2 = Math.floor(wBMC2 * (4000 + w) / (4000 + w * 10) - w_MDEF2);
 	}
 	if(wBMC2 < 1) wBMC2 = 1;
@@ -1343,6 +1346,7 @@ export function ApplyMagicalSkillDamageRatioChange(battleCalcInfo, charaData, sp
 
 	// ソウルストライク、かつ、不死属性の場合、ダメージ増加を適用
 	if(90 <= mobData[18] && n_A_ActiveSkill == 47) {
+		trace?.push({ label: "不死属性補正", percent: 100 + 5 * n_A_ActiveSkillLV });
 		wBMC2 = Math.floor(wBMC2 * (1 + 0.05 * n_A_ActiveSkillLV));
 	}
 
@@ -1355,7 +1359,7 @@ export function ApplyMagicalSkillDamageRatioChange(battleCalcInfo, charaData, sp
 		break;
 
 	default:
-		wBMC2 = ApplyLexAeterna(mobData, wBMC2);
+		wBMC2 = ApplyLexAeterna(mobData, wBMC2, trace);
 		break;
 	}
 
@@ -1365,6 +1369,7 @@ export function ApplyMagicalSkillDamageRatioChange(battleCalcInfo, charaData, sp
 
 	// 魔法ダメージ倍率強化を取得
 	wX = GetMagicalSkillDamageRatioChange(battleCalcInfo, charaData, specData, mobData);
+	trace?.push({ label: "スキル強化", percent: 100 + wX });
 
 
 	wBMC2 = ROUNDDOWN(wBMC2 * (100 + wX) / 100);
@@ -1372,7 +1377,10 @@ export function ApplyMagicalSkillDamageRatioChange(battleCalcInfo, charaData, sp
 
 	// 冷凍状態での、風属性魔法ダメージ増加の適用
 	if(n_B_IJYOU[MOB_CONF_DEBUF_ID_REITO] == 1){
-		if(n_A_Weapon_zokusei == 4) wBMC2 = Math.floor(wBMC2 * 1.5);
+		if(n_A_Weapon_zokusei == 4) {
+			trace?.push({ label: "冷凍", percent: 150 });
+			wBMC2 = Math.floor(wBMC2 * 1.5);
+		}
 	}
 
 	// テレキネシスインテンス状態での、特定スキルのダメージ増加の適用
@@ -1383,7 +1391,9 @@ export function ApplyMagicalSkillDamageRatioChange(battleCalcInfo, charaData, sp
 		case SKILL_ID_NAPALM_VULKAN: // ナパームバルカン
 		case SKILL_ID_SOUL_EXPANSION: // ソウルエクスパンション
 		case SKILL_ID_SOUL_VULKUN_STRIKE: // ソウルバルカンストライク
-			wBMC2 = ROUNDDOWN(wBMC2 * (100 + 40 * UsedSkillSearch(SKILL_ID_TELECHINESIS_INSTENCE)) / 100);
+			const percent = 100 + 40 * UsedSkillSearch(SKILL_ID_TELECHINESIS_INSTENCE);
+			trace?.push({ label: "テレキネシスインテンス", percent });
+			wBMC2 = ROUNDDOWN(wBMC2 * percent / 100);
 			break;
 		}
 	}
@@ -1391,12 +1401,15 @@ export function ApplyMagicalSkillDamageRatioChange(battleCalcInfo, charaData, sp
 	// ホワイトインプリズン状態での、ソウルエクスパンションのダメージ増加の適用
 	if(n_A_ActiveSkill == 518){
 		var subnumvalue = attackMethodConfArray[0].GetOptionValue(0);
-		if(mobData[20] == 0 && subnumvalue >= 1) wBMC2 = ROUNDDOWN(wBMC2 * 2);
+		if(mobData[20] == 0 && subnumvalue >= 1) {
+			trace?.push({ label: "ホワイトインプリズン", percent: 200 });
+			wBMC2 = ROUNDDOWN(wBMC2 * 2);
+		}
 	}
 
 
 	// 属性倍率を適用
-	wBMC2 = ApplyElementRatio(mobData, wBMC2,n_A_Weapon_zokusei);
+	wBMC2 = ApplyElementRatio(mobData, wBMC2, n_A_Weapon_zokusei, trace);
 	wBMC2 = Math.floor(wBMC2);
 
 
@@ -1415,6 +1428,7 @@ export function ApplyMagicalSkillDamageRatioChange(battleCalcInfo, charaData, sp
 
 	// ストーンスキンによる、魔法ダメージ増加効果の適用
 	if(n_B_KYOUKA[7] && n_Enekyori == 2) {
+		trace?.push({ label: "ストーンスキン", percent: 100 + 20 * n_B_KYOUKA[7] });
 		wBMC2 += Math.floor(wBMC2 * (20 * n_B_KYOUKA[7]) / 100);
 	}
 
