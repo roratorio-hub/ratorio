@@ -4,7 +4,7 @@ import { EQUIP_REGION_ID_COUNT } from '@engine/const/EnumMigItemParamId.js';
 let CheckAndApplyItemSetEquipping: any;
 
 beforeAll(async () => {
-	const mod = await import('/workspace/ratorio/engine/equip/itemset.h.js');
+	const mod = await import('@engine/equip/itemset.h.js');
 	CheckAndApplyItemSetEquipping = mod.CheckAndApplyItemSetEquipping;
 });
 
