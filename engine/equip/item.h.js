@@ -1881,19 +1881,19 @@ export function GetItemExplainText(spId, spValue) {
 			break;
 
 		case ITEM_SP_IGNORE_MDEF_ALL:
-			textInfoArray.push(["", "モンスターのMDEFを " + sign + spValue + "% 無視"]);
+			textInfoArray.push(["", "モンスターの除算MDEFを " + sign + spValue + "% 無視"]);
 			break;
 
 		case ITEM_SP_IGNORE_MDEF_NOTBOSS:
-			textInfoArray.push(["", "一般モンスターのMDEFを " + sign + spValue + "% 無視"]);
+			textInfoArray.push(["", "一般モンスターの除算MDEFを " + sign + spValue + "% 無視"]);
 			break;
 
 		case ITEM_SP_IGNORE_MDEF_BOSS:
-			textInfoArray.push(["", "ボスモンスターのMDEFを " + sign + spValue + "% 無視"]);
+			textInfoArray.push(["", "ボスモンスターの除算MDEFを " + sign + spValue + "% 無視"]);
 			break;
 
 		case ITEM_SP_IGNORE_MDEF_RACE_ALL:
-			textInfoArray.push(["", "全ての種族のMDEFを " + sign + spValue + "% 無視"]);
+			textInfoArray.push(["", "全ての種族の除算MDEFを " + sign + spValue + "% 無視"]);
 			break;
 
 		case ITEM_SP_IGNORE_MRES_RACE_ALL:
@@ -1923,7 +1923,7 @@ export function GetItemExplainText(spId, spValue) {
 		case ITEM_SP_IGNORE_MDEF_RACE_HUMAN:
 		case ITEM_SP_IGNORE_MDEF_RACE_ANGEL:
 		case ITEM_SP_IGNORE_MDEF_RACE_DRAGON:
-			textInfoArray.push(["", GetRaceText(spId - ITEM_SP_IGNORE_MDEF_RACE_SOLID) + "形のMDEFを " + spValue + "% 無視"]);
+			textInfoArray.push(["", GetRaceText(spId - ITEM_SP_IGNORE_MDEF_RACE_SOLID) + "形の除算MDEFを " + spValue + "% 無視"]);
 			break;
 
 		case ITEM_SP_IGNORE_RES_RACE_SOLID:
