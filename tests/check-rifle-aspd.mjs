@@ -57,7 +57,7 @@ try {
             const job = g_constDataManager.GetDataObject(CONST_DATA_KIND_JOB, p.n_A_JOB);
             if (p.n_A_WeaponType !== ITEM_KIND_RIFLE) throw new Error('not a rifle');
             const data = [];
-            for (let agi = 72; agi <= 82; agi++) {
+            for (let agi = 1; agi <= 82; agi++) {
                 const model = structuredClone(initial);
                 model.status.agi = agi;
                 reg.calcFromModel(model);
@@ -85,9 +85,16 @@ try {
     const rows = cases[0].map(d => ({
         agi: d.agi, observed: observations.get(d.agi) ?? null, raw: d.raw, ...compare(d),
     }));
-    console.table(rows);
-    console.table(Object.keys(compare(cases[0][0])).map(method => ({
+    // 上限以外の境界でも2仮説の大小が逆になる。実測済みの条件とは区別する。
+    const methods = Object.keys(compare(cases[0][0]));
+    const candidates = methods.filter(key =>
+        rows.every(row => row.observed === null || row[key] === row.observed));
+    console.log('全報告に一致する比較候補', candidates);
+    console.table(rows.filter(row => row.observed !== null ||
+        new Set(candidates.map(key => row[key])).size > 1));
+    console.table(methods.map(method => ({
         method,
+        first192: rows.find(row => row[method] >= 192)?.agi ?? null,
         first193: rows.find(row => row[method] === 193)?.agi ?? null,
         matches: rows.filter(row => row.observed === row[method]).length,
         samples: observations.size,
