@@ -2,6 +2,7 @@
 import "../runtime/common.js";
 import "../equip/item.h.js";
 import { g_constDataManager, g_skillManager } from "../runtime/global.js";
+import { createComboButton } from "./skill-combo.js";
 import { calc } from "../bridge/battlecalc-bridge.js";
 import { notifyChanged, CalcInput } from "../runtime/calc-invalidation.js";
 import { CanonOBJ, KunaiOBJ, SyurikenOBJ } from "./attackmethod.dat.js";
@@ -4485,6 +4486,7 @@ CAttackMethodAreaComponentManager.CreateNoticeBlock = function () {
 
 
 	// 文字サイズの調整
+	if (!objSpan) objSpan = createComboButton(attackMethodConf.GetSkillId());
 	if (objSpan) {
 		objSpan.setAttribute("style", "font-size : smaller");
 	}
