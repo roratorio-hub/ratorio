@@ -2,7 +2,7 @@
 import "../runtime/common.js";
 import "../equip/item.h.js";
 import { g_constDataManager, g_skillManager } from "../runtime/global.js";
-import { openInquisitorCombo } from "./inquisitor-combo.js";
+import { createComboButton } from "./skill-combo.js";
 import { calc } from "../bridge/battlecalc-bridge.js";
 import { notifyChanged, CalcInput } from "../runtime/calc-invalidation.js";
 import { CanonOBJ, KunaiOBJ, SyurikenOBJ } from "./attackmethod.dat.js";
@@ -45,7 +45,6 @@ import {
          SKILL_ID_COMBO_GIGANTSET_JOINT_BEAT, SKILL_ID_COMBO_GIGANTSET_SPIRAL_PIERCE,
          SKILL_ID_COMBO_SANDAN_CHAMP, SKILL_ID_COMBO_SANDAN_MONK,
          SKILL_ID_COMBO_SORYUKYAKU, SKILL_ID_COMMET, SKILL_ID_CRAZY_WEED,
-         SKILL_ID_DAIICHIGEKI_RAKUIN,
          SKILL_ID_CRESSIVE_VOLT, SKILL_ID_CROSS_IMPACT, SKILL_ID_CROSS_RIPPER_SLASHER,
          SKILL_ID_DAITENHOSUI, SKILL_ID_DARK_ILLUSION, SKILL_ID_DEATHPERAD,
          SKILL_ID_DEER_BREEZE, SKILL_ID_DEER_CANON, SKILL_ID_DIAMOND_DUST,
@@ -4433,13 +4432,6 @@ CAttackMethodAreaComponentManager.CreateNoticeBlock = function () {
 	switch (attackMethodConf.GetSkillId()) {
 
 
-	case SKILL_ID_DAIICHIGEKI_RAKUIN:
-		objSpan = document.createElement("button");
-		objSpan.type = "button";
-		objSpan.textContent = "烙印からのコンボを比較";
-		objSpan.addEventListener("click", openInquisitorCombo);
-		break;
-
 	//----------------------------------------------------------------
 	// ルーンナイト：イグニッションブレイク
 	//----------------------------------------------------------------
@@ -4494,6 +4486,7 @@ CAttackMethodAreaComponentManager.CreateNoticeBlock = function () {
 
 
 	// 文字サイズの調整
+	if (!objSpan) objSpan = createComboButton(attackMethodConf.GetSkillId());
 	if (objSpan) {
 		objSpan.setAttribute("style", "font-size : smaller");
 	}
