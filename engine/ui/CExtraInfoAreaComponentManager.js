@@ -1187,7 +1187,7 @@ export function CExtraInfoAreaComponentManager () {
 		//--------------------------------
 		var capacityUpLv = HtmlGetObjectValueByIdAsInteger("OBJID_SELECT_EXTRA_INFO_CAPACITY_UP_LV_" + this.managerInstanceId, 0);
 		var capacityUpRLv = HtmlGetObjectValueByIdAsInteger("OBJID_SELECT_EXTRA_INFO_CAPACITY_UP_R_LV_" + this.managerInstanceId, 0);
-		const { value, weightEquiped, knowledgeLv, withKnowledge } = CalcCapacity(capacityUpLv, capacityUpRLv);
+		const { value, weightEquiped, knowledgeLv, withKnowledge, breakdown } = CalcCapacity(capacityUpLv, capacityUpRLv);
 		//--------------------------------
 		// HTML組み立て
 		//--------------------------------
@@ -1211,6 +1211,13 @@ export function CExtraInfoAreaComponentManager () {
 				HtmlCreateTextSpan(text, objTd, CExtraInfoAreaComponentManager.fontSizeClassName);
 			}
 		}
+		const details = HtmlCreateElement("details", objRoot);
+		HtmlCreateElement("summary", details).textContent = "所持限界量の内訳";
+		for (const [name, amount] of Object.entries(breakdown)) {
+			if (!amount && name !== "職業補正") continue;
+			HtmlCreateElement("div", details).textContent = name + "　" + amount;
+		}
+
 	};
 
 

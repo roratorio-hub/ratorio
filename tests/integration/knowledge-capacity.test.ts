@@ -31,7 +31,10 @@ it('拳聖系の所持限界量を通常時と「太陽と月と星の知識」�
                 return [1, 10, 0].map(lv => {
                     n_A_LearnedSkill[index] = lv;
                     panel.RefreshDispAreaCapacity();
-                    return Array.from(root.querySelectorAll('tr'), tr => Array.from(tr.cells, td => td.textContent));
+                    return {
+                        rows: Array.from(root.querySelectorAll('tr'), tr => Array.from(tr.cells, td => td.textContent)),
+                        parts: Array.from(root.querySelectorAll('details div'), div => div.textContent),
+                    };
                 });
             });
         });
@@ -39,7 +42,10 @@ it('拳聖系の所持限界量を通常時と「太陽と月と星の知識」�
             const base = i === 0 ? 2830 : 2030;
             const normal = ['所持限界量', String(base)];
             const equip = ['装備品重量合計', '0'];
-            expect(values).toEqual([
+            for (const entry of values) {
+                expect(entry.parts).toEqual(['基本値　2000', '職業補正　' + (base - 2030), '素STR　30']);
+            }
+            expect(values.map(entry => entry.rows)).toEqual([
                 [normal, ['太陽と月と星の知識 Lv1 発動時', String(base * 11 / 10)], equip],
                 [normal, ['太陽と月と星の知識 Lv10 発動時', String(base * 2)], equip],
                 [normal, equip],
