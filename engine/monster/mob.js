@@ -1,3 +1,4 @@
+import { neutralBarrierBonus } from "../skill/neutral-barrier.js";
 // === AUTO-GENERATED IMPORTS ===
 import "../runtime/common.js";
 import "../equip/item.h.js";
@@ -7,7 +8,7 @@ import { MONSTER_ID_MONSTER_TENYURYOKU, MONSTER_ID_PLAYER, MonsterObjNew } from 
 import { GetMonseterElmBasicType } from "./monster.h.js";
 import {
     n_B_KYOUKA,
-    MOB_CONF_BUF_ID_ASSUMPTIO, MOB_CONF_BUF_ID_KEEPING, MOB_CONF_BUF_ID_MAXIMIZE_POWER,
+    MOB_CONF_BUF_ID_ASSUMPTIO, MOB_CONF_BUF_ID_KEEPING, MOB_CONF_BUF_ID_MAXIMIZE_POWER, MOB_CONF_BUF_ID_NEUTRAL_BARRIER,
     MOB_CONF_BUF_ID_REBIRTH, MOB_CONF_BUF_ID_RUSH_ATTACK, MOB_CONF_BUF_ID_SOKUDO_KYOKA,
     MOB_CONF_BUF_ID_SOKUDO_ZOKA, MOB_CONF_BUF_ID_ZOKUSEI_HENKA
 } from "./mobconfbuf.js";
@@ -812,6 +813,12 @@ export function GetMobDataParameters(monsterId, mobData){
 	}
 
 	//----------------------------------------------------------------
+	// #1558 装備Def無視100%でも被ダメージが減るとの報告から、同じ段階で加算して試算する。
+	// 装備Mdefも同じ順序と仮定。減算Def・減算Mdefには適用しない。
+	const barrierBonus = neutralBarrierBonus(n_B_KYOUKA[MOB_CONF_BUF_ID_NEUTRAL_BARRIER]);
+	wDEF += barrierBonus;
+
+	//----------------------------------------------------------------
 	// アイテム特性のＤＥＦ無視効果の適用
 	// TODO : ここ、加算でいいのか？
 	//----------------------------------------------------------------
@@ -1012,6 +1019,7 @@ export function GetMobDataParameters(monsterId, mobData){
 	wMDEF = 0;
 
 	// 全てのモンスターのＭＤＥＦ無視
+	wMDEF += barrierBonus;
 	wMDEF -= n_tok[ITEM_SP_IGNORE_MDEF_ALL];
 
 	// 一般／ＢＯＳＳのＭＤＥＦ無視

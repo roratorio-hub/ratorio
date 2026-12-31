@@ -504,6 +504,19 @@ export function CCharaConfSanzi(confArray) {
 		this.confDataObj[confId] = confData;
 		confId++;
 
+		// 既存セーブの添字を維持するため、定義は末尾に追加する。
+		CCharaConfSanzi.CONF_ID_NEUTRAL_BARRIER = confId;
+		this.confDataObj[confId] = [
+			confId,
+			CConfBase.ConfText("△ニュートラルバリアー"),
+			CConfBase.ConfControlType(CONTROL_TYPE_SELECTBOX_NUMBER),
+			CConfBase.ConfDefaultValue(0),
+			CConfBase.ConfMinValue(0),
+			CConfBase.ConfMaxValue(3),
+			"装備Def・装備Mdefのみを試算します。遠距離物理攻撃の命中・無効化は反映しません。",
+		];
+		confId++;
+
 		//----------------------------------------------------------------
 		// データ定義数チェック
 		//----------------------------------------------------------------
@@ -563,6 +576,7 @@ export function CCharaConfSanzi(confArray) {
 			CCharaConfSanzi.CONF_ID_DANCE_WITH_WUG,
 			CCharaConfSanzi.CONF_ID_UNLIMITED_HUMMING_VOICE,
 			CCharaConfSanzi.CONF_ID_LESSON,
+			CCharaConfSanzi.CONF_ID_NEUTRAL_BARRIER,
 		];
 		this.confDataObj = displayOrder.map(id => this.confDataObj[id]);
 	}

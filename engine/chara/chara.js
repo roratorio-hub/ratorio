@@ -1,3 +1,4 @@
+import { neutralBarrierBonus } from "../skill/neutral-barrier.js";
 import { n_A_Equip, n_A_card } from "../runtime/roro-state.js";
 // === AUTO-GENERATED IMPORTS ===
 import "../equip/item.h.js";
@@ -9677,6 +9678,9 @@ export function GetStatusModifyDefDivUp() {
 	}
 
 	//----------------------------------------------------------------
+	// 三次職支援設定「ニュートラルバリアー」の装備Def補正
+	val += neutralBarrierBonus(g_confDataSanzi[CCharaConfSanzi.CONF_ID_NEUTRAL_BARRIER]);
+
 	// 三次職支援設定「エコーの歌」の 装備Def + ◯% 効果
 	//----------------------------------------------------------------
 	if ((bufLv = g_confDataSanzi[CCharaConfSanzi.CONF_ID_ECHOSONG]) > 0) {
@@ -10557,6 +10561,8 @@ export function GetStatusModifyMdefDivUp(bIgnoreBuff) {
 				val += 100;
 			}
 		}
+
+		val += neutralBarrierBonus(g_confDataSanzi[CCharaConfSanzi.CONF_ID_NEUTRAL_BARRIER]);
 
 		/** 三次職支援設定「恋人たちのためのシンフォニー」の効果 */
 		if ((bufLv = g_confDataSanzi[CCharaConfSanzi.CONF_ID_SYMPHONY_OF_LOVER]) > 0) {
