@@ -1172,10 +1172,6 @@ export function CExtraInfoAreaComponentManager () {
 	 * 拡張情報の表示欄を更新する（所持限界量）.
 	 */
 	this.RefreshDispAreaCapacity = function () {
-		var idx = 0;
-		var lv = 0;
-		var value = 0;
-		var weightEquiped = 0;
 		var objRoot = null;
 		var objTable = null;
 		var objTbody = null;
@@ -1191,9 +1187,7 @@ export function CExtraInfoAreaComponentManager () {
 		//--------------------------------
 		var capacityUpLv = HtmlGetObjectValueByIdAsInteger("OBJID_SELECT_EXTRA_INFO_CAPACITY_UP_LV_" + this.managerInstanceId, 0);
 		var capacityUpRLv = HtmlGetObjectValueByIdAsInteger("OBJID_SELECT_EXTRA_INFO_CAPACITY_UP_R_LV_" + this.managerInstanceId, 0);
-		var capacityCalc = CalcCapacity(capacityUpLv, capacityUpRLv);
-		value = capacityCalc.value;
-		weightEquiped = capacityCalc.weightEquiped;
+		const { value, weightEquiped, knowledgeLv, withKnowledge, breakdown } = CalcCapacity(capacityUpLv, capacityUpRLv);
 		//--------------------------------
 		// HTML組み立て
 		//--------------------------------
@@ -1204,22 +1198,26 @@ export function CExtraInfoAreaComponentManager () {
 		objTable.setAttribute("class", "CSSCLS_EXTRA_INFO_DISP_TABLE");
 		objTable.setAttribute("style", "width : 100%;");
 		objTbody = HtmlCreateElement("tbody", objTable);
-		// 所持限界量
-		objTr = HtmlCreateElement("tr", objTbody);
-		objTd = HtmlCreateElement("td", objTr);
-		objTd.setAttribute("class", "CSSCLS_EXTRA_INFO_DISP_TABLE");
-		HtmlCreateTextSpan("所持限界量", objTd, CExtraInfoAreaComponentManager.fontSizeClassName);
-		objTd = HtmlCreateElement("td", objTr);
-		objTd.setAttribute("class", "CSSCLS_EXTRA_INFO_DISP_TABLE");
-		HtmlCreateTextSpan(value, objTd, CExtraInfoAreaComponentManager.fontSizeClassName);
-		// 装備品重量合計
-		objTr = HtmlCreateElement("tr", objTbody);
-		objTd = HtmlCreateElement("td", objTr);
-		objTd.setAttribute("class", "CSSCLS_EXTRA_INFO_DISP_TABLE");
-		HtmlCreateTextSpan("装備品重量合計", objTd, CExtraInfoAreaComponentManager.fontSizeClassName);
-		objTd = HtmlCreateElement("td", objTr);
-		objTd.setAttribute("class", "CSSCLS_EXTRA_INFO_DISP_TABLE");
-		HtmlCreateTextSpan(weightEquiped, objTd, CExtraInfoAreaComponentManager.fontSizeClassName);
+		const rows = [["所持限界量", value]];
+		if (knowledgeLv > 0) {
+			rows.push(["太陽と月と星の知識 Lv" + knowledgeLv + " 発動時", withKnowledge]);
+		}
+		rows.push(["装備品重量合計", weightEquiped]);
+		for (const row of rows) {
+			objTr = HtmlCreateElement("tr", objTbody);
+			for (const text of row) {
+				objTd = HtmlCreateElement("td", objTr);
+				objTd.setAttribute("class", "CSSCLS_EXTRA_INFO_DISP_TABLE");
+				HtmlCreateTextSpan(text, objTd, CExtraInfoAreaComponentManager.fontSizeClassName);
+			}
+		}
+		const details = HtmlCreateElement("details", objRoot);
+		HtmlCreateElement("summary", details).textContent = "所持限界量の内訳";
+		for (const [name, amount] of Object.entries(breakdown)) {
+			if (!amount && name !== "職業補正") continue;
+			HtmlCreateElement("div", details).textContent = name + "　" + amount;
+		}
+
 	};
 
 

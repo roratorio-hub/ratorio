@@ -26,6 +26,7 @@ import {
 } from "../battle/battlecalc.js";
 import {
     SKILL_ID_DRAGON_TRAINING, SKILL_ID_KIHE_SHUREN, SKILL_ID_MADOGEAR, SKILL_ID_MEDITATIO,
+    SKILL_ID_TAIYOTO_TSUKITO_HOSHINO_CHISHIKI,
 } from "../skill/skill.dat.js";
 import { g_constDataManager } from "../runtime/global.js";
 import { GetBaseExpTable, GetBaseLevelMax, GetJobExpTable, GetJobLevelMax } from "../data/mig.job.h.js";
@@ -154,36 +155,38 @@ export function CalcRecovery(hprUpLv, ibukiLv, sprUpLv, charaData) {
  * 拡張情報「所持限界量」欄の所持限界量・装備品重量合計を計算する.
  * @param {number} capacityUpLv 所持限界量増加Lv
  * @param {number} capacityUpRLv 所持限界量増加RLv
- * @returns {{value: number, weightEquiped: number}}
+ * @returns {{value: number, weightEquiped: number, knowledgeLv: number, withKnowledge: number, breakdown: Record<string, number>}}
  */
 export function CalcCapacity(capacityUpLv, capacityUpRLv) {
-    let value = 2000;
+    let mount = 0;
     // 職業によるボーナス
     const jobData = g_constDataManager.GetDataObject(CONST_DATA_KIND_JOB, n_A_JOB);
-    value += jobData.GetWeightBonus();
-    // 素ＳＴＲによるボーナス
-    value += 30 * SU_STR;
 
     if (UsedSkillSearch(SKILL_ID_KIHE_SHUREN) > 0) {
         // ペコ・グリフォンに搭乗時
-        value += 1000;
+        mount += 1000;
     } else if (UsedSkillSearch(SKILL_ID_DRAGON_TRAINING) > 0) {
         // ドラゴンに搭乗時
         // ドラゴントレーニング習得Lv補正. UsedSkillSearch の方は'Lv0'の前に'未騎乗'が挿入されているのでオフセットを合わせている
         const dragon_training_lv = Math.max(LearnedSkillSearch(SKILL_ID_DRAGON_TRAINING), UsedSkillSearch(SKILL_ID_DRAGON_TRAINING) - 1);
         if (dragon_training_lv > 0) {
-            value += 500 + 200 * dragon_training_lv;
+            mount += 500 + 200 * dragon_training_lv;
         }
     }
     if (UsedSkillSearch(SKILL_ID_MADOGEAR) > 0) {
         // 魔導ギアに搭乗中
-        value += 1500;
+        mount += 1500;
     }
 
-    // 所持限界量増加
-    value += 200 * capacityUpLv;
-    // 所持限界量増加Ｒ
-    value += 200 * capacityUpRLv;
+    const breakdown = {
+        "基本値": 2000,
+        "職業補正": jobData.GetWeightBonus(),
+        "素STR": 30 * SU_STR,
+        "騎乗・魔導ギア": mount,
+        "所持限界量増加": 200 * capacityUpLv,
+        "所持限界量増加R": 200 * capacityUpRLv,
+    };
+    const value = Object.values(breakdown).reduce((sum, n) => sum + n, 0);
 
     // 装備品重量合計計算
     let weightEquiped = 0;
@@ -191,7 +194,11 @@ export function CalcCapacity(capacityUpLv, capacityUpRLv) {
         weightEquiped += ItemObjNew[n_A_Equip[idx]][ITEM_DATA_INDEX_WEIGHT];
     }
 
-    return { value, weightEquiped };
+    // 指定した場所で開始したときだけ有効。通常の所持限界量は変えず、発動時を併記する。
+    // https://rotool.gungho.jp/skill/SG_KNOWLEDGE
+    const knowledgeLv = LearnedSkillSearch(SKILL_ID_TAIYOTO_TSUKITO_HOSHINO_CHISHIKI);
+    const withKnowledge = Math.floor(value * (100 + 10 * knowledgeLv) / 100);
+    return { value, weightEquiped, knowledgeLv, withKnowledge, breakdown };
 }
 
 /**
