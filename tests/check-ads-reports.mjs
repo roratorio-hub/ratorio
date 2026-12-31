@@ -83,3 +83,25 @@ const bounds = groups.map(group => {
 console.table(bounds);
 console.log('単一の係数で両立可能な範囲あり',
     Math.max(...bounds.map(r => r.low)) < Math.min(...bounds.map(r => r.high)));
+
+// YE末尾3行は攻撃側と鎧属性が同じ。DEFと遠距離耐性は行ごとに異なる。
+// それらが既に当時の計算値に正しく反映されているという仮定の下で、
+// 「追加の無耐性補正 × (1 - 人耐性 × 一定係数)」を併用行で検証する。
+// 人耐性30%の行には遠距離耐性20%もあるので、人耐性単独の実測とは扱わない。
+const ye = reports.filter(r => r.area === 'YE' && (r.human || r.neutral));
+const [neutral, human, both] = ye;
+assert.deepEqual(ye.map(r => [r.neutral, r.human, r.ranged]), [[20, 0, 0], [0, 30, 20], [20, 49, 30]]);
+function extraRatio(row) {
+    const [c0, c1] = beforeArea(row, 'calc');
+    const [o0, o1] = beforeArea(row, 'observed');
+    return [(o0 - 1) / c1, (o1 + 1) / c0];
+}
+const factorN = extraRatio(neutral);
+const factorH = extraRatio(human).map(f => 1 - (1 - f) * both.human / human.human);
+const mixed = beforeArea(both, 'calc');
+const expected = mixed.map((d, i) => {
+    // 各補正段の丸め誤差を両方向に許容した外側の範囲。
+    const error = i ? 1 : -1;
+    return Math.floor(((d * factorN[i] + error) * factorH[i] + error) / 20);
+});
+console.log('YE併用時の独立補正仮説', { expected, observed: both.observed });
