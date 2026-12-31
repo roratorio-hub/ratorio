@@ -1077,10 +1077,11 @@ export function BuildBattleResultHtmlMIG(charaData, specData, mobData, attackMet
 	}
 
 	// 内訳が必要なときだけ、対象モンスターに対する特化計算をたどる。
-	appendAttackFactors(objGridDmg, partIdStr, battleCalcResult);
-	const factors = HtmlCreateElement("details", objGridDmg);
-	factors.style.gridColumn = "1 / -1";
-	factors.classList.add("BTLRSLT_TAB_DAMAGE", partIdStr);
+	// 履歴やセーブ復元時の比較に使う数値グリッドとは分けて表示する。
+	const factorPanel = document.getElementById("BATTLE_RESULT_FACTORS");
+	factorPanel.replaceChildren();
+	appendAttackFactors(factorPanel, battleCalcResult);
+	const factors = HtmlCreateElement("details", factorPanel);
 	HtmlCreateElement("summary", factors).textContent = "対象モンスターへの特化倍率";
 	factors.addEventListener("toggle", () => {
 		if (!factors.open || !factors.isConnected || factors.childElementCount > 1) return;

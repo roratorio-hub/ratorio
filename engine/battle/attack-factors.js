@@ -13,12 +13,10 @@ export function summarizeFactors(steps) {
 	return { product, statusProduct };
 }
 
-export function appendAttackFactors(root, part, result) {
+export function appendAttackFactors(root, result) {
 	const paths = result.factorTrace?.map(summarizeFactors);
 	if (!paths?.some(Boolean)) return;
 	const panel = document.createElement("details");
-	panel.style.gridColumn = "1 / -1";
-	panel.classList.add("BTLRSLT_TAB_DAMAGE", part);
 	const summary = document.createElement("summary");
 	summary.textContent = "主撃の倍率と計算順";
 	panel.appendChild(summary);

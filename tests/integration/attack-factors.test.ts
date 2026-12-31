@@ -49,7 +49,7 @@ it('主撃の通常・クリティカルと魔法で適用順を記録し、加�
         await page.locator('#OBJID_TD_ATTACK_METHOD_ROOT select').first().selectOption('51');
         await page.click('#OBJID_BUTTON_CALC');
         await waitForCalcxIdle(page);
-        const panel = page.locator('#BATTLE_RESULT_DAMAGE details').filter({ hasText: '主撃の倍率' });
+        const panel = page.locator('#BATTLE_RESULT_FACTORS details').filter({ hasText: '主撃の倍率' });
         await panel.locator('summary').click();
         await panel.locator('strong').first().waitFor();
         expect(await panel.textContent()).toContain('MATK');

@@ -54,7 +54,12 @@ it('対象別の乗算係数と端数処理を分け、物理と魔法の加算�
         expect(values.normal.m).toBe(27);
         expect(percents(values.bossData.physical)).toEqual([120, 110]);
         expect(percents(values.bossData.magical)).toEqual([110, 120]);
-        const panel = page.locator('#BATTLE_RESULT_DAMAGE details').filter({ hasText: '対象モンスターへの特化倍率' });
+        const panel = page.locator('#BATTLE_RESULT_FACTORS details').filter({ hasText: '対象モンスターへの特化倍率' });
+        expect(await page.locator('#BATTLE_RESULT_DAMAGE details').count()).toBe(0);
+        await page.uncheck('#BTLRSLT_PART_ATKDMG');
+        expect(await panel.isVisible()).toBe(false);
+        await page.check('#BTLRSLT_PART_ATKDMG');
+        expect(await panel.isVisible()).toBe(true);
         await panel.locator('summary').click({ timeout: 4000 });
         await panel.locator('strong').first().waitFor({ timeout: 4000 });
         expect(await panel.locator('strong').allTextContents()).toEqual(['物理 168%', '魔法 171.6%']);
