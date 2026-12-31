@@ -2582,6 +2582,12 @@ export function GetUnconfirmedHPSPArray() {
 			[196,198],
 			[196,198]
 		];
+		// #1351 仮テーブルを使用中。疎な配列の長さで未確認表示が変わらないよう明示する。
+		for (const jobId of [MIG_JOB_ID_DRUID, MIG_JOB_ID_ALITEA]) {
+			const first = GetBaseLevelMin(jobId);
+			const levels = Array.from({ length: GetBaseLevelMax(jobId) - first + 1 }, (_, i) => first + i);
+			g_unconfirmedHPSPArray[jobId] = [levels, levels.slice()];
+		}
 		g_unconfirmedHPSPArray[MIG_JOB_ID_KARNOS] = [
 			[],[]
 		];
