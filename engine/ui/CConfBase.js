@@ -388,6 +388,9 @@ export function CConfBase(confArray) {
 
 		}
 
+		// 他の設定欄への案内は保存対象の設定項目と分ける
+		this.AppendNavigation?.(objTbody);
+
 		// 変数の値をもとに、設定欄の各コントロールを同期
 		this.SyncronizeSettingsVarToCtrl();
 

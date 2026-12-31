@@ -1,4 +1,8 @@
 import { CConfBase } from "../ui/CConfBase.js";
+import { g_constDataManager } from "../runtime/global.js";
+import { n_A_JOB } from "../runtime/roro-state.js";
+import { CONST_DATA_KIND_JOB } from "../const/EnumConstDataKind.js";
+import { SKILL_ID_SANREI_ITTAI } from "../skill/skill.dat.js";
 // === AUTO-GENERATED IMPORTS ===
 import "../ui/CConfBase.js";
 import { HtmlCreateElementOption } from "../runtime/util.js";
@@ -17,6 +21,25 @@ export function CCharaConfYozi(confArray) {
 	this.itemInRow = 2;
 	// 設定欄のラベル
 	this.confLabel = "四次職支援設定";
+
+	// 自己支援専用の三霊一体は、職固有欄にある既存の設定を使う。
+	this.AppendNavigation = function (tbody) {
+		const job = g_constDataManager.GetDataObject(CONST_DATA_KIND_JOB, n_A_JOB);
+		const index = job.GetPassiveSkillIdArray().indexOf(SKILL_ID_SANREI_ITTAI);
+		if (index < 0) return;
+
+		const cell = tbody.insertRow().insertCell();
+		cell.colSpan = this.itemInRow * 2;
+		const button = document.createElement("button");
+		button.type = "button";
+		button.textContent = "三霊一体（職固有自己支援）を開く";
+		button.addEventListener("click", () => {
+			const toggle = document.calcForm.A1_SKILLSW;
+			if (!toggle.checked) toggle.click();
+			document.getElementById("A_skill" + index)?.focus();
+		});
+		cell.appendChild(button);
+	};
 
 	/**
 	 * 設定データを初期化（セットアップ）する.
