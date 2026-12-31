@@ -47,6 +47,27 @@ it('基本6ステータスの集中力向上とMaxHP/SP直接加算を独立に�
                 ItemObjNew[armor] = original;
             }
         });
+        // ダークハンドは装備Vit+10の直接加算例。合計Vit/Intを揃え、HP/SPの差だけを見る。
+        // https://siarodiary.blog.fc2.com/blog-entry-412.html
+        const gear = await page.evaluate(async () => {
+            const load = new Function('id', 'return import(id)');
+            const { EQUIP_REGION_ID_BODY, EQUIP_REGION_ID_HEAD_TOP } = await load('/engine/const/EnumEquipRegionId.js');
+            const { CHARA_DATA_INDEX_MAXHP, CHARA_DATA_INDEX_MAXSP } = await load('/engine/const/EnumCharaDataIndex.js');
+            const state = await load('/engine/runtime/roro-state.js');
+            const reg = (globalThis as any)._ratorioReg;
+            const initial = reg.extractModelFromDom();
+            return [[0, 0], [2877, 10], [4705, 20], [5377, 20]].map(([id, bonus]) => {
+                const model = structuredClone(initial);
+                Object.assign(model.status, { baseLv: 100, vit: 21 - bonus, int: 21 - bonus });
+                model.equip[id === 2877 ? EQUIP_REGION_ID_HEAD_TOP : EQUIP_REGION_ID_BODY] = id;
+                const c = reg.calcFromModel(model).charaData;
+                return [state.n_A_VIT, state.n_A_INT, c[CHARA_DATA_INDEX_MAXHP], c[CHARA_DATA_INDEX_MAXSP]];
+            });
+        });
+        // シャツ2種については現行設定の確認であり、実測による確定ではない。
+        const [, , hp, sp] = gear[0];
+        expect(gear).toEqual([0, 10, 20, 20].map(n => [21, 21, hp + n, sp + n]));
+
         for (const { normal, set, basic } of cases) {
             expect(basic).toEqual({ ...normal, hp: normal.hp - 20, sp: normal.sp - 20 });
             expect(basic.hp).toBe(set.hp);
