@@ -134,6 +134,24 @@ describe('オートスペル発動時のダメージが、手動選択時と一�
             expect(results[1].spells).not.toContain(530);
             expect(results[1].spells).toContain(1103); // フロムジアビスの判定は変更しない
             expect(results[2]).toEqual(results[0]);
+
+            // 比較用に武器・カードを外す。通常0、クリティカル1なら装備ASの機会は1.7%だけ。
+            const rates = await page.evaluate(() => {
+                const reg = (globalThis as any)._ratorioReg;
+                const model = reg.extractModelFromDom();
+                model.equip[0] = 0;
+                model.card.fill(0);
+                model.status.str = 1;
+                model.mobConfKyouka[12] = 9;
+                const all = reg.calcFromModel(model);
+                const right = all.GetPassiveResult(0);
+                const spell = (id: number) => all.appendResultArray.find((x: any) => x.skillId === id).actRate;
+                return { damage: right.dmgUnitArray, crit: right.criRate, chain: spell(530), abyss: spell(1103) };
+            });
+            expect(rates.damage).toEqual([[0, 0, 0], [1, 1, 1]]);
+            expect(rates.crit).toBeCloseTo(1.7);
+            expect(rates.chain).toBeCloseTo(25 * 0.017);
+            expect(rates.abyss).toBe(40);
         } finally {
             await context.close();
         }
