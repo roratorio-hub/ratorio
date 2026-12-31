@@ -43,7 +43,7 @@ describe('dat の ID 検査の読み取り', () => {
             const loaded = loadedTable(modules[path], name);
             if (!loaded || NOT_ID_ROWS.has(name)) continue;
             // 同じ添字への代入は、後の行が残る
-            const read = new Map(table.keys.map((key: number, i: number) => [key, table.ids[i]]));
+            const read = new Map(table.keys.map((key, i) => [key, table.ids[i]] as const));
             expect([...read].sort((a, b) => a[0] - b[0]), `${file}: ${name}`).toEqual(rowIds(loaded));
             checked.push(name);
         }
