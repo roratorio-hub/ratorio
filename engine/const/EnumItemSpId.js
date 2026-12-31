@@ -416,6 +416,8 @@ export const ITEM_SP_IGNORE_MRES_RACE_DEMON                = 399;
 export const ITEM_SP_IGNORE_MRES_RACE_HUMAN                = 400;
 export const ITEM_SP_IGNORE_MRES_RACE_ANGEL                = 401;
 export const ITEM_SP_IGNORE_MRES_RACE_DRAGON               = 402;
+// 基本6ステータスのみ。通常装備の無条件効果は集中力向上の対象。MaxHP/SPへの直接加算なし。
+export const ITEM_SP_ALLSTATUS_PLUS_NO_FLAT_HP_SP          = 403;
 
 // ---- 疑似定数（旧 DefinePseudoEnum） ----
 export const ITEM_SP_DMY                                      = -1;
@@ -990,6 +992,7 @@ export const EnumItemSpId = createEnum('EnumItemSpId', {
     ITEM_SP_IGNORE_MRES_RACE_HUMAN,
     ITEM_SP_IGNORE_MRES_RACE_ANGEL,
     ITEM_SP_IGNORE_MRES_RACE_DRAGON,
+    ITEM_SP_ALLSTATUS_PLUS_NO_FLAT_HP_SP,
 }, {
     ITEM_SP_DMY,
     ITEM_SP_END,
