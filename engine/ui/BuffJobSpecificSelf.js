@@ -60,6 +60,7 @@ import {
          SKILL_ID_SERE_SUPPORT_SKILL, SKILL_ID_SHIELD_SPELL_ATK_PLUS,
          SKILL_ID_SHIELD_SPELL_DEF_PLUS, SKILL_ID_SHIELD_SPELL_REFLECT,
          SKILL_ID_SHIHO_FU_ZYOTAI, SKILL_ID_SHUCHURYOKU_KOZYO, SKILL_ID_SHUKUFUKU,
+         SKILL_ID_DEFENDER, SKILL_ID_SKILL_LV_DEFENDER_FOR_PRESTAGE, SKILL_ID_SHADOW_SENSE,
          SKILL_ID_SUPER_NOVICENO_TAMASHI, SKILL_ID_TAIYOTO_TSUKITO_HOSHINO_HI,
          SKILL_ID_TELECHINESIS_INSTENCE, SKILL_ID_TRUE_SIGHT, SKILL_ID_UNKONO_ZYOTAI,
          SKILL_ID_UNLIMIT
@@ -84,6 +85,49 @@ import { SKILL_DATA_INDEX_MAXLV, SKILL_DATA_INDEX_NAME } from "../const/EnumSkil
 /**
  * 「職固有自己支援」のバフウィンドウ構築関数群
 */ 
+
+// #805 旧欄と習得欄の高い方を参照する項目のみ対象。装備効果にも影響するため、自動では移行しない。
+function linkLearnedLevel(passiveIds, oldId, learnedId, name) {
+	const oldIndex = passiveIds.indexOf(oldId);
+	if (oldIndex < 0) return;
+	const job = g_constDataManager.GetDataObject(CONST_DATA_KIND_JOB, n_A_JOB);
+	const learnedIndex = job.GetLearnSkillIdArray().indexOf(learnedId);
+	if (learnedIndex < 0) return;
+
+	// 旧セーブの添字とDOMからの読み出しを維持する。
+	const legacy = document.getElementById("A_skill" + oldIndex);
+	const label = document.getElementById("P_Skill" + oldIndex);
+	const button = document.createElement("button");
+	button.type = "button";
+	const note = document.createElement("small");
+	note.textContent = "移行後は高い方のLvが装備効果にも適用されます。";
+	legacy.after(button, note);
+	function refreshLink() {
+		const hasOldLevel = Number(legacy.value) > 0;
+		legacy.hidden = !hasOldLevel;
+		note.hidden = !hasOldLevel;
+		label.textContent = hasOldLevel ? name + "習得Lv（旧設定）" : name;
+		button.textContent = hasOldLevel ? "習得欄へ移す" : "習得欄で設定";
+		button.title = hasOldLevel ? "高い方のLvを習得欄に移し、旧設定を0にします。装備効果にも反映されます。" : name + "の習得Lvを設定します";
+	}
+	legacy.addEventListener("change", refreshLink);
+	refreshLink();
+	button.addEventListener("click", () => {
+		const toggle = document.getElementById("OBJID_SKILL_COLUMN_EXTRACT_CHECKBOX");
+		if (!toggle.checked) toggle.click();
+		const learned = document.getElementById("OBJID_SELECT_LEARNED_SKILL_LEVEL_" + learnedIndex);
+		if (!learned) return;
+		if (Number(legacy.value) > 0) {
+			learned.value = String(Math.max(Number(legacy.value), Number(learned.value)));
+			legacy.value = "0";
+			n_A_PassSkill[oldIndex] = 0;
+			refreshLink();
+			Click_A1();
+			learned.dispatchEvent(new Event("change"));
+		}
+		learned.focus();
+	});
+}
 
 /** 職固有自己支援 ウィンドウ可視状態 */
 export let n_Skill1SW = false;
@@ -585,6 +629,10 @@ export function Click_PassSkillSW(){
 		myInnerHtml("ID_PASS_SKILL",str,0);
 		document.querySelector('[name="A1_SKILLSW"]')?.addEventListener('click', Click_PassSkillSW);
 		document.calcForm.A1_SKILLSW.checked = false;
+	}
+	if (n_Skill1SW) {
+		linkLearnedLevel(passiveSkillIdArray, SKILL_ID_SKILL_LV_DEFENDER_FOR_PRESTAGE, SKILL_ID_DEFENDER, "プレスティージ用ディフェンダー");
+		linkLearnedLevel(passiveSkillIdArray, SKILL_ID_SHADOW_SENSE, SKILL_ID_SHADOW_SENSE, "シャドウセンス");
 	}
 	Click_A1(false);
 }
