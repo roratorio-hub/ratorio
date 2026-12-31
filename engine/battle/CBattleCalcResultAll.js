@@ -1052,10 +1052,10 @@ export function CBattleCalcResultAll () {
 		if (dmg <= 0) {
 			return "（計測不能）";
 		}
-		if (this.GetHitInterval == 0) {
+		const intvl = this.GetHitInterval();
+		if (intvl === 0) {
 			return Math.ceil(this.mobData[MONSTER_DATA_INDEX_HP] / dmg) * this.GetAttackInterval();
 		} else {
-			var intvl = 0;
 			var atkcnt = 0;
 			var skillcnt = 0;
 			var casttime = 0;
@@ -1068,7 +1068,6 @@ export function CBattleCalcResultAll () {
 			var ret = 0;
 			var bJust = false;
 
-			intvl = this.GetHitInterval();//HITごとのインターバル時間
 			atkcnt = Math.ceil(this.mobData[MONSTER_DATA_INDEX_HP] / dmg);//必要攻撃回数
 			skillcnt = this.GetSkillCount(atkcnt);//スキルを何回発動するか。１スキル分全てHITしない分の回数も含む。
 			casttime = this.GetCastTime();//固定詠唱＋変動詠唱にかかる時間
@@ -1130,10 +1129,10 @@ export function CBattleCalcResultAll () {
 		if (dmg <= 0) {
 			return "（計測不能）";
 		}
-		if (this.GetHitInterval == 0) {
+		const intvl = this.GetHitInterval();
+		if (intvl === 0) {
 			return Math.ceil(this.mobData[MONSTER_DATA_INDEX_HP] / dmg) * this.GetAttackInterval();
 		} else {
-			var intvl = 0;
 			var atkcnt = 0;
 			var skillcnt = 0;
 			var casttime = 0;
@@ -1146,7 +1145,6 @@ export function CBattleCalcResultAll () {
 			var ret = 0;
 			var bJust = false;
 
-			intvl = this.GetHitInterval();
 			atkcnt = Math.ceil(this.mobData[MONSTER_DATA_INDEX_HP] / dmg);//必要攻撃回数
 			skillcnt = this.GetSkillCount(atkcnt);//スキルを何回発動するか。１スキル分全てHITしない分の回数も含む。
 			casttime = this.GetCastTime();
@@ -1208,10 +1206,10 @@ export function CBattleCalcResultAll () {
 		if (dmg <= 0) {
 			return "（計測不能）";
 		}
-		if (this.GetHitInterval == 0) {
+		const intvl = this.GetHitInterval();
+		if (intvl === 0) {
 			return Math.ceil(this.mobData[MONSTER_DATA_INDEX_HP] / dmg) * this.GetAttackInterval();
 		} else {
-			var intvl = 0;
 			var atkcnt = 0;
 			var skillcnt = 0;
 			var casttime = 0;
@@ -1224,7 +1222,6 @@ export function CBattleCalcResultAll () {
 			var ret = 0;
 			var bJust = false;
 
-			intvl = this.GetHitInterval();
 			atkcnt = Math.ceil(this.mobData[MONSTER_DATA_INDEX_HP] / dmg);//必要攻撃回数
 			skillcnt = this.GetSkillCount(atkcnt);//スキルを何回発動するか。１スキル分全てHITしない分の回数も含む。
 			casttime = this.GetCastTime();
