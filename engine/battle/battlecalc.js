@@ -3780,26 +3780,6 @@ g_appliedAppendDamage = (appendDamageRate > 0);
 	return wpnAtkArray;
 }
 
-/** 錐の追加ATKと除算DEFの適用で同じスキル・武器条件を使う。 */
-export function skillIgnoresDef(skillId, weaponType) {
-	switch (skillId) {
-		case SKILL_ID_COUNTER_SLASH:	// カウンタースラッシュ
-		case SKILL_ID_PIERCING_SHOT: 	// ピアーシングショット
-		case SKILL_ID_SHADOW_STAB:		// シャドウスタブ
-		case SKILL_ID_SPARK_BLASTER: 	// スパークブラスター
-		case SKILL_ID_DRAGONIC_BREATH:	// ドラゴニックブレス
-		case SKILL_ID_ENERGY_CANNONADE: // エナジーキャノネード
-		case SKILL_ID_MIDNIGHT_FALLEN: // ミッドナイトフォーリン
-			return true;
-		case SKILL_ID_ONLY_ONE_BULLET:
-			return weaponType === ITEM_KIND_HANDGUN;
-		case SKILL_ID_VIGILANT_AT_NIGHT:
-			return weaponType === ITEM_KIND_GATLINGGUN;
-		default:
-			return false;
-	}
-}
-
 /**
  * モンスターの防御力を適用する
  * @param {*} mobData
@@ -3853,6 +3833,26 @@ export function _SUB_ApplyMonsterDefence(mobData, dmg){
 	}
 
 	return dmg;
+}
+
+/** 錐の追加ATKと除算DEFの適用で同じスキル・武器条件を使う。 */
+export function skillIgnoresDef(skillId, weaponType) {
+	switch (skillId) {
+		case SKILL_ID_COUNTER_SLASH:	// カウンタースラッシュ
+		case SKILL_ID_PIERCING_SHOT: 	// ピアーシングショット
+		case SKILL_ID_SHADOW_STAB:		// シャドウスタブ
+		case SKILL_ID_SPARK_BLASTER: 	// スパークブラスター
+		case SKILL_ID_DRAGONIC_BREATH:	// ドラゴニックブレス
+		case SKILL_ID_ENERGY_CANNONADE: // エナジーキャノネード
+		case SKILL_ID_MIDNIGHT_FALLEN: // ミッドナイトフォーリン
+			return true;
+		case SKILL_ID_ONLY_ONE_BULLET:
+			return weaponType === ITEM_KIND_HANDGUN;
+		case SKILL_ID_VIGILANT_AT_NIGHT:
+			return weaponType === ITEM_KIND_GATLINGGUN;
+		default:
+			return false;
+	}
 }
 
 /**
