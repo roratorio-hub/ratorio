@@ -1,3 +1,4 @@
+import { druidBaseHp, druidBaseSp } from "./druid-base.js";
 // === AUTO-GENERATED IMPORTS ===
 import { createArithmeticSequence } from "../runtime/util.js";
 import { g_constDataManager } from "../runtime/global.js";
@@ -1046,10 +1047,9 @@ g_constDataManager.jobDataManager.sourceArray = [
 			[   // Job Bonus
 				[1,0],[2,0],[10,3],[11,3],[21,4],[22,2],[23,0],[29,4],[30,3],[31,2],[32,1],[40,0],[41,3],[42,4],[43,5],[50,0],[51,3],[52,4],[53,2],[59,0],[60,3],[61,4],[62,4],[63,5],[64,1],
 			],
-			    // HP 15だと大きい 14だと小さい 等差数列ではなさそう
-				createArithmeticSequence(112, 14, 99),
-			    // SP 3だと大きい 2だと小さい 等差数列ではなさそう
-				createArithmeticSequence(37, 2, 99),
+			// 報告値を優先し、空白区間を補間した暫定値（#1351）
+			druidBaseHp,
+			druidBaseSp,
 			[   // 習得スキル
 				846,1,2,	// 基本スキル, 応急手当, 死んだふり
 				SKILL_ID_WEREWOLF,
