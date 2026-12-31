@@ -70,7 +70,10 @@ it('ドルイド・カルノスの報告値と支援の有無をブラウザのH
         await gotoCalcx(page, baseUrl + '/ro4/m/calcx.html');
         const results = await page.evaluate(async ({ druid, karnos }) => {
             const load = new Function('id', 'return import(id)');
-            const { MIG_JOB_ID_DRUID, MIG_JOB_ID_KARNOS } = await load('/engine/data/mig.job.dat.js');
+            const { MIG_JOB_ID_DRUID, MIG_JOB_ID_KARNOS, MIG_JOB_ID_NINJA } = await load('/engine/data/mig.job.dat.js');
+            const { g_constDataManager } = await load('/engine/runtime/global.js');
+            const { CONST_DATA_KIND_JOB } = await load('/engine/const/EnumConstDataKind.js');
+            const ninja = g_constDataManager.GetDataObject(CONST_DATA_KIND_JOB, MIG_JOB_ID_NINJA);
             const { set_n_A_JOB, set_n_A_VIT, set_n_A_INT } = await load('/engine/runtime/roro-state.js');
             const { set_n_A_BaseLV } = await load('/engine/runtime/ro4-state.js');
             const { n_A_PassSkill8 } = await load('/engine/skill/skillstate.js');
@@ -99,6 +102,7 @@ it('ドルイド・カルノスの報告値と支援の有無をブラウザのH
             return {
                 diffs, kDiffs, vit4: calc(MIG_JOB_ID_DRUID, 89, 4, 85),
                 withBuff: [177, 178].map(lv => calc(MIG_JOB_ID_KARNOS, lv, 7, 9, true)),
+                ninja: Array.from({ length: 99 }, (_, i) => [ninja.GetHPBase(i + 1), ninja.GetSPBase(i + 1)]),
                 growth: Array.from({ length: 99 }, (_, i) => calc(MIG_JOB_ID_DRUID, i + 1, 0, 0)),
             };
         }, { druid, karnos });
@@ -112,6 +116,26 @@ it('ドルイド・カルノスの報告値と支援の有無をブラウザのH
         expect(results.withBuff).toEqual([[24614, 1574], [24861, 1586]]);
         for (const [i, row] of results.growth.entries()) {
             expect(row.every((v, j) => Number.isInteger(v) && v > (results.growth[i - 1]?.[j] ?? 0))).toBe(true);
+        }
+        // 忍者の基礎値に対し、HPは切り捨て、SPは切り上げで報告値に合う係数を求める。
+        // 測定値を拘束条件とし、未報告のレベルだけに区間の中点を使う。新たな報告で要再検討。
+        for (const column of [0, 1]) {
+            const levels = new Set<number>(druid.map(row => row[0]));
+            if (column === 0) levels.delete(89);
+            const bounds = Array.from(levels, lv => {
+                const value = results.growth[lv - 1][column];
+                const reference = results.ninja[lv - 1][column];
+                return [(value - column) / reference, (value + 1 - column) / reference];
+            });
+            const lower = Math.max(...bounds.map(b => b[0]));
+            const upper = Math.min(...bounds.map(b => b[1]));
+            expect(lower).toBeLessThan(upper);
+            const round = column === 0 ? Math.floor : Math.ceil;
+            for (const [i, row] of results.ninja.entries()) {
+                if (levels.has(i + 1)) continue;
+                const estimate = round(row[column] * ((lower + upper) / 2));
+                expect(results.growth[i][column], 'Lv' + (i + 1)).toBe(estimate);
+            }
         }
     } finally {
         await browser.close();
