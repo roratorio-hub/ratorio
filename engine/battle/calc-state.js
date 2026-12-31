@@ -54,9 +54,9 @@ export function createBattleScratchTemplate() {
         option_count: 0,
         /** ダメージ配列. デスバウンド用 */
         n_DEATH_BOUND: [0,0,0,0],
-        /** 対象の除算DEF */
+        /** 特殊式用の補正済み合計DEF */
         B_Total_DEF: 0,
-        /** 対象の除算MDEF */
+        /** 特殊式用の補正済み合計MDEF */
         B_Total_MDEF: 0,
         /** ダメージ配列 */
         n_A_DMG: [0,0,0],

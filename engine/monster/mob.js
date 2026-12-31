@@ -55,10 +55,6 @@ import {
          ROUNDDOWN,
 } from "../bridge/stallcalc-bridge.js";
 
-// C-6: 旧 battlecalc.js の window 経由共有スクラッチ変数（宣言忘れ関数の var-leak 対応・ファイルローカル化）
-let B_Total_DEF = 0;
-let B_Total_MDEF = 0;
-
 // C-6: ro4 側共有 state（旧 battlecalc.js window 変数）
 import {
          n_SiegeMode, n_A_ActiveSkill, n_tok,
@@ -90,6 +86,7 @@ import {
     MONSTER_DATA_INDEX_LEVEL, MONSTER_DATA_INDEX_LUK, MONSTER_DATA_INDEX_MATK, MONSTER_DATA_INDEX_MDEF_DIV, MONSTER_DATA_INDEX_MDEF_DIV_IGNORE_BUFF, MONSTER_DATA_INDEX_MRES,
     MONSTER_DATA_INDEX_NAME, MONSTER_DATA_INDEX_QUALIFIED, MONSTER_DATA_INDEX_RACE, MONSTER_DATA_INDEX_RANGE, MONSTER_DATA_INDEX_RES, MONSTER_DATA_INDEX_SIZE,
     MONSTER_DATA_INDEX_STR, MONSTER_DATA_INDEX_VIT,
+    MONSTER_DATA_EXTRA_INDEX_TOTAL_DEF, MONSTER_DATA_EXTRA_INDEX_TOTAL_MDEF,
 } from "../const/EnumMonsterDataIndex.js";
 import { MONSTER_ELM_EARTH_1, MONSTER_ELM_WATER_1 } from "../const/EnumMonsterElement.js";
 import { SIZE_ID_MEDIUM, SIZE_ID_SMALL } from "../const/EnumSizeId.js";
@@ -642,7 +639,7 @@ export function GetMobDataParameters(monsterId, mobData){
 		mobData[MONSTER_DATA_EXTRA_INDEX_100HIT] = mobData[MONSTER_DATA_EXTRA_INDEX_FLEE] + 100;
 	}
 
-	// TODO: これどうしよう
+	// ADSなどの特殊式では、除算と減算の合計に対して補正を適用する。
 	B_Original_DEF = mobData[MONSTER_DATA_INDEX_DEF_DIV];
 	B_Total_DEF = mobData[MONSTER_DATA_INDEX_DEF_DIV] + mobData[MONSTER_DATA_EXTRA_INDEX_DEF_MINUS_MIN];
 	B_Total_MDEF = mobData[MONSTER_DATA_INDEX_MDEF_DIV] + mobData[MONSTER_DATA_EXTRA_INDEX_MDEF_MINUS];
@@ -1458,6 +1455,8 @@ export function GetMobDataParameters(monsterId, mobData){
 		mobData[MONSTER_DATA_INDEX_JOB_EXP] = Math.floor(mobData[MONSTER_DATA_INDEX_JOB_EXP] * ratio / 100);
 	}
 
+	mobData[MONSTER_DATA_EXTRA_INDEX_TOTAL_DEF] = B_Total_DEF;
+	mobData[MONSTER_DATA_EXTRA_INDEX_TOTAL_MDEF] = B_Total_MDEF;
 
 	return mobData;
 }
