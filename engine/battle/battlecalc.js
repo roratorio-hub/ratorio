@@ -1041,6 +1041,21 @@ export function BattleCalc999(battleCalcInfo, charaData, specData, mobData, atta
 	// 別の場所（通常の呼び出しフロー直前）で、特定処理実施済み（AS_Calc()）
 	// グローバル変数 n_AS_SKILL に、多次元配列データが入っているので、ここから計算処理を呼び出す
 	//----------------------------------------------------------------
+	// #1393 装備ASはダメージを与えた場合のみ。左手・DA等がある場合は
+	// 全攻撃が0の場合に限定し、幅に0を含むときの確率は推定しない。
+	let equipmentTriggerRate = 1;
+	if (battleCalcInfo.skillId == SKILL_ID_TUZYO_KOGEKI && n_AS_SKILL.some(as => as.fromEquipment)) {
+		if (battleCalcResultAll.GetDamageSummaryMaxPerAtk() === 0) {
+			equipmentTriggerRate = 0;
+		} else if (battleCalcResultAll.GetPassiveResultCount() === 1) {
+			const right = battleCalcResultAll.GetPassiveResult(0);
+			if (right.actRate === 100 && right.childResultArray.length === 0
+					&& right.dmgUnitArray[0][2] === 0 && right.dmgUnitArray[1][0] > 0) {
+				// 通常時は必ず0、クリティカルなら必ず1以上のときだけ確率が確定する。
+				equipmentTriggerRate = Math.min(100, right.criRate) / 100;
+			}
+		}
+	}
 	if (n_AS_SKILL.length > 0) {
 		// オートスペルフラグ ON
 		CS.n_AS_MODE = true;
@@ -1058,6 +1073,9 @@ export function BattleCalc999(battleCalcInfo, charaData, specData, mobData, atta
 	BK_AS_ActiveSkill = battleCalcInfo.skillId;
 	BK_AS_ActiveSkillLV = battleCalcInfo.skillLv;
 	for (idxAS = 0; idxAS < n_AS_SKILL.length; idxAS++) {
+		if (equipmentTriggerRate === 0 && n_AS_SKILL[idxAS].fromEquipment) {
+			continue;
+		}
 		// 発動率不明は除外
 		if (n_AS_SKILL[idxAS][2] <= 0) {
 			continue;
@@ -1067,6 +1085,7 @@ export function BattleCalc999(battleCalcInfo, charaData, specData, mobData, atta
 		cloned.skillId = n_AS_SKILL[idxAS][0];
 		cloned.skillLv = n_AS_SKILL[idxAS][1];
 		cloned.actRate = n_AS_SKILL[idxAS][2] / 10;		// 千分率単位から百分率単位へ
+		if (n_AS_SKILL[idxAS].fromEquipment) cloned.actRate *= equipmentTriggerRate;
 		// 直前のオートスペルが書き換えた武器属性を戻す（発動順でダメージが変わらないようにする）
 		set_n_A_Weapon_zokusei(BK_AS_Weapon_zokusei);
 		// 確率追撃配列に追加する

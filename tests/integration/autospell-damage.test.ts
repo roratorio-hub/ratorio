@@ -112,6 +112,51 @@ describe('オートスペル発動時のダメージが、手動選択時と一�
     }
     const query = entries[0].query;
 
+    it('通常攻撃の最大ダメージが0のときだけ装備オートスペルを除外する（#1393）', async () => {
+        // #1393 のラスガンドの幻影。報告時の減衰1/1000と、比較用の1/10000。
+        const { context, page } = await gotoFixture('dxKLUv_WCUAPUIALZROiAQsx68mTd3ZmA1f0UMRP079sw9ohHYcsvxJlAAAAAA8DIAMQAvABtpVtyrerFFxWc775bfUYwgreqMKnMuP99tWZBOe3uYD5GhbF7-CO55_z4SRJkGsxEoFYva9Con3IjYcv0-eUJq-tSa7BJOlprqlptWLldcuqGWAua8W5Kf9wTXBRkxmJNwBhn06v3mbPLa5fRTUVqsUlaaU6QuJZcPOJzvpmkZnnTgXnDT7q8GPKHFB6cszR6voa7bVASRl8HwR4DIo1_vs9sjX7vvQ4f8P3zC2Pivc-DN4nTZk0wVuuKliWndmcIHHCjgRCg90JQeqAawdGRxu2QTHdhFNwYJf5sEfTH62WnaRWy9DBkVTBeWXlfhRWWr8wQ');
+        try {
+            const results = await page.evaluate(() => {
+                const reg = (globalThis as any)._ratorioReg;
+                return [9, 10, 9].map(divisorIndex => {
+                    const model = reg.extractModelFromDom();
+                    model.mobConfKyouka[12] = divisorIndex;
+                    const all = reg.calcFromModel(model);
+                    return {
+                        max: all.GetPassiveResult(0).GetDamageSummaryMaxPerAtk(true)[0],
+                        spells: Array.from({ length: all.GetAppendResultCount() }, (_, i) => all.GetAppendResult(i).skillId),
+                    };
+                });
+            });
+            expect(results[0].max).toBe(6);
+            expect(results[0].spells).toContain(530); // 装備のチェーンライトニング
+            expect(results[1].max).toBe(0);
+            expect(results[1].spells).not.toContain(530);
+            expect(results[1].spells).toContain(1103); // フロムジアビスの判定は変更しない
+            expect(results[2]).toEqual(results[0]);
+
+            // 比較用に武器・カードを外す。通常0、クリティカル1なら装備ASの機会は1.7%だけ。
+            const rates = await page.evaluate(() => {
+                const reg = (globalThis as any)._ratorioReg;
+                const model = reg.extractModelFromDom();
+                model.equip[0] = 0;
+                model.card.fill(0);
+                model.status.str = 1;
+                model.mobConfKyouka[12] = 9;
+                const all = reg.calcFromModel(model);
+                const right = all.GetPassiveResult(0);
+                const spell = (id: number) => all.appendResultArray.find((x: any) => x.skillId === id).actRate;
+                return { damage: right.dmgUnitArray, crit: right.criRate, chain: spell(530), abyss: spell(1103) };
+            });
+            expect(rates.damage).toEqual([[0, 0, 0], [1, 1, 1]]);
+            expect(rates.crit).toBeCloseTo(1.7);
+            expect(rates.chain).toBeCloseTo(25 * 0.017);
+            expect(rates.abyss).toBe(40);
+        } finally {
+            await context.close();
+        }
+    });
+
     it('エイムドボルト: オートスペル(習得Lv10)発動時のダメージが、攻撃手段で直接選んだ場合と一致する', async () => {
         // SKILL_ID_TUZYO_KOGEKI = 0（通常攻撃）。装備オートスペルは主撃が通常攻撃/スペルフィストの
         // 場合のみ発動する（calcautospell.js）。
