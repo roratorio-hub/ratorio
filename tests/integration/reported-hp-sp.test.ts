@@ -29,7 +29,7 @@ const measurements: Record<string, [number, number, number | null, number, numbe
     ],
     BIOLO: [
         [252, 91, 82, 72070, 4914],
-        [253, 91, 82, 72476, null], // 報告SP 4298、計算4928。再測定待ちのためHPのみ。
+        [253, 91, 82, 72476, 4298], // 原文のまま残す。末尾で既知の差と前後の傾きを検証。
         [254, 91, 82, 72881, 4944],
         [255, 91, 82, 73288, 4961],
         [256, 91, 82, 73693, 4977],
@@ -110,7 +110,7 @@ const measurements: Record<string, [number, number, number | null, number, numbe
     ],
 };
 
-it('転生補正とVIT・INTを含めた裸の最大HP・SPが7職の報告値に一致する', async () => {
+it('転生補正とVIT・INTを含む7職の最大HP・SPを原報告と照合する', async () => {
     const { server, baseUrl } = await startStaticServer(fileURLToPath(new URL('../../', import.meta.url)));
     const browser = await launchBrowser();
     try {
@@ -142,7 +142,21 @@ it('転生補正とVIT・INTを含めた裸の最大HP・SPが7職の報告値�
             }
             return differences;
         }, measurements);
-        expect(mismatches).toEqual([]);
+        // 原報告の前後2点から基礎SPを逆算する。隣接Lvが等差なら中央は2167。
+        // 原文4298は4928の隣接2桁を入れ替えた値。実測が訂正されるまでは一致件数に含めない。
+        const baseSp = (sp: number) => {
+            const base = Math.ceil(Math.ceil(sp * 100 / 182) * 100 / 125);
+            expect(Math.floor(Math.floor(base * 125 / 100) * 182 / 100)).toBe(sp);
+            return base;
+        };
+        const [prev, , next] = measurements.BIOLO;
+        const middle = (baseSp(prev[4]!) + baseSp(next[4]!)) / 2;
+        expect(middle).toBe(2167);
+        const projected = Math.floor(Math.floor(middle * 125 / 100) * 182 / 100);
+        expect(mismatches).toEqual([{
+            job: 'BIOLO', lv: 253, vit: 91, int: 82, hp: 72476, sp: 4298,
+            actualHP: 72476, actualSP: projected,
+        }]);
     } finally {
         await browser.close();
         await closeServer(server);
