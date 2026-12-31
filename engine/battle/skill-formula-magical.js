@@ -83,7 +83,9 @@ function ApplyGenericMagicalFormula(battleCalcInfo, charaData, specData, mobData
 	n_Delay[3] = g_skillManager.GetDelayTimeSkillTiming(n_A_ActiveSkill, n_A_ActiveSkillLV, charaData);
 }
 
-export function ApplyMagicalSkillFormula(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, dmgUnit, bCri, bLeft) {
+export function ApplyMagicalSkillFormula(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, dmgUnit, bCri, bLeft, trace) {
+	// 物理側の事前計算はMATKを元にした魔法ダメージには含めない。
+	if (trace) trace.length = 0;
     let w_MATK = [0,0,0];
 
 		CS.n_PerfectHIT_DMG = 0;
@@ -113,7 +115,7 @@ export function ApplyMagicalSkillFormula(battleCalcInfo, charaData, specData, mo
 			// 各ＭＡＴＫを取得
 			w_MATK[i] = n_A_MATK[i];
 			// モンスター特化を適用
-			w_MATK[i] = ApplyMagicalSpecializeMonster(charaData, specData, mobData, w_MATK[i]);
+			w_MATK[i] = ApplyMagicalSpecializeMonster(charaData, specData, mobData, w_MATK[i], i === 1 ? trace : undefined);
 			// 属性耐性を適用
 			w_MATK[i] = ApplyResistElement(mobData, w_MATK[i]);
 			// 対プレイヤー一般耐性を適用
@@ -127,8 +129,9 @@ export function ApplyMagicalSkillFormula(battleCalcInfo, charaData, specData, mo
 		CS.wbairitu += GetBattlerMatkPercentUp(mobData);
 		// 単発スキルの場合
 		if(CS.n_bunkatuHIT == 0){
+			trace?.push({ label: "魔法スキル", percent: CS.wbairitu, skill: true });
 			for(var b = 0; b <= 2; b++){
-				w_DMG[b] = ApplyMagicalSkillDamageRatioChange(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, w_MATK[b] * CS.wbairitu / 100);
+				w_DMG[b] = ApplyMagicalSkillDamageRatioChange(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, w_MATK[b] * CS.wbairitu / 100, b === 1 ? trace : undefined);
 				// 分割ヒットスキルの場合、端数の丸め処理を適用
 				if (CS.wActiveHitNum > 1) {
 					w_DMG[b] = Math.floor(w_DMG[b] / CS.wActiveHitNum) * CS.wActiveHitNum;
@@ -153,7 +156,9 @@ export function ApplyMagicalSkillFormula(battleCalcInfo, charaData, specData, mo
 				for(var b=0;b<=2;b++){
 					// TODO: 2020年スキル修正に伴う変更（元からこの計算式だったかは不明）
 					// w_DMG[b] = Math.floor(ApplyMagicalSkillDamageRatioChange(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, w_MATK[b] * wbairitu / 100) / wHITsuu);
-					w_DMG[b] = Math.floor(ApplyMagicalSkillDamageRatioChange(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, w_MATK[b] * Math.floor(CS.wbairitu / CS.wHITsuu) * CS.wHITsuu / 100) / CS.wHITsuu);
+					const percent = Math.floor(CS.wbairitu / CS.wHITsuu) * CS.wHITsuu;
+					if (b === 1) trace?.push({ label: "魔法スキル（分割前）", percent, skill: true });
+					w_DMG[b] = Math.floor(ApplyMagicalSkillDamageRatioChange(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, w_MATK[b] * percent / 100, b === 1 ? trace : undefined) / CS.wHITsuu);
 					CS.Last_DMG_A[b] = CS.Last_DMG_B[b] = w_DMG[b] * CS.wHITsuu;
 					// TODO: 四次データ形式変更対応
 					// w_DMG[b] *= wHITsuu;

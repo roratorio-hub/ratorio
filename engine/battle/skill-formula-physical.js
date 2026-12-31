@@ -70,7 +70,7 @@ function ApplyGenericPhysicalFormula(battleCalcInfo, charaData, specData, mobDat
 	return hitCountArray;
 }
 
-export function ApplyPhysicalSkillFormula(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, dmgUnit, bCri, bLeft) {
+export function ApplyPhysicalSkillFormula(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, dmgUnit, bCri, bLeft, trace) {
     let ret = null;
     let hitCountArray = null;
 
@@ -113,7 +113,7 @@ export function ApplyPhysicalSkillFormula(battleCalcInfo, charaData, specData, m
 		// ダメージ計算本体
 		//--------------------------------
 		// 通常ダメージ計算
-		ret = BattleCalcSubDamagePhysicalCommon(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, n_A_ActiveSkill, dmgUnit, CS.wbairitu, CS.wActiveHitNum, bCri, bLeft);
+		ret = BattleCalcSubDamagePhysicalCommon(battleCalcInfo, charaData, specData, mobData, attackMethodConfArray, n_A_ActiveSkill, dmgUnit, CS.wbairitu, CS.wActiveHitNum, bCri, bLeft, trace);
 		// 暫定互換性対応
 		set_w_DMG(ret[0].slice());
 		CS.n_PerfectHIT_DMG = ret[1];

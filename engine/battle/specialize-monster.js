@@ -4,7 +4,7 @@
  * ApplyMagicalSpecializeMonster 系（battlecalc.js 前半）と ApplyPhysicalSpecializeMonster
  * （battlecalc.js 後半、両者は battlecalc.js 内で大きく離れた位置にあった）を1ファイルへまとめた。
  * ApplyMagicalSpecializeMonster と ApplyPhysicalSpecializeMonster20211014（コメントアウト
- * 済みの死んだコード）の間にある死んだコードブロックも含め、本文はバイト単位で不変。
+ * 済みの死んだコード）の間にある旧検証用コードは残している。
  */
 import { CCharaConfCustomAtk } from "../chara/CCharaConfCustomAtk.js";
 import { CSkillData } from "../skill/CSkillManager.js";
@@ -101,11 +101,11 @@ import { GetSpiderWebDamageRatio } from "../bridge/battlecalc-bridge.js";
  * @param dmg ダメージ
  * @return 適用後のダメージ
  */
-export function ApplyMagicalSpecializeMonster(charaData, specData, mobData, dmg) {
+export function ApplyMagicalSpecializeMonster(charaData, specData, mobData, dmg, trace) {
 	// 2021/11/17 に特定した順序で計算する
-	dmg = ApplyMagicalSpecializeMonster20211117(charaData, specData, mobData, dmg);
+	dmg = ApplyMagicalSpecializeMonster20211117(charaData, specData, mobData, dmg, trace, true);
 	// 特性ステータス対応
-	return ApplySMatkAmplify(dmg);
+	return ApplySMatkAmplify(dmg, trace);
 }
 
 /**
@@ -228,7 +228,7 @@ function ApplyMagicalSpecializeMonsterMod20211014(charaData, specData, mobData, 
  * @param dmg ダメージ
  * @return 適用後のダメージ
  */
-export function ApplyMagicalSpecializeMonster20211117(charaData, specData, mobData, dmg) {
+export function ApplyMagicalSpecializeMonster20211117(charaData, specData, mobData, dmg, trace, includeAttack = false) {
 	var idxChar = 0;
 	var dmgResult = 0;
 	var patternStr = "";
@@ -239,35 +239,35 @@ export function ApplyMagicalSpecializeMonster20211117(charaData, specData, mobDa
 		switch (patternStr.charAt(idxChar)) {
 			case "0":
 				// 魔法攻撃で与えるダメージ＋○○％
-				dmgResult = ApplyMagicalSpecializeMonsterMod20211014SubMagicalDamageUp(charaData, specData, mobData, dmgResult);
+				dmgResult = ApplyMagicalSpecializeMonsterMod20211014SubMagicalDamageUp(charaData, specData, mobData, dmgResult, trace);
 				break;
 			case "1":
 				// スパイダーウェブ状態系のダメージ強化倍率の適用
-				dmgResult = ApplyMagicalSpecializeMonsterMod20211014SubSpiderWebModify(charaData, specData, mobData, dmgResult);
+				dmgResult = ApplyMagicalSpecializeMonsterMod20211014SubSpiderWebModify(charaData, specData, mobData, dmgResult, includeAttack ? trace : undefined);
 				break;
 			case "2":
 				// 地域特化
-				dmgResult = ApplyMagicalSpecializeMonsterMod20211014SubSpecializeMap(charaData, specData, mobData, dmgResult);
+				dmgResult = ApplyMagicalSpecializeMonsterMod20211014SubSpecializeMap(charaData, specData, mobData, dmgResult, trace);
 				break;
 			case "3":
 				// 種族特化
-				dmgResult = ApplyMagicalSpecializeMonsterMod20211014SubSpecializeRace(charaData, specData, mobData, dmgResult);
+				dmgResult = ApplyMagicalSpecializeMonsterMod20211014SubSpecializeRace(charaData, specData, mobData, dmgResult, trace);
 				break;
 			case "4":
 				// サイズ特化
-				dmgResult = ApplyMagicalSpecializeMonsterMod20211014SubSpecializeSize(charaData, specData, mobData, dmgResult);
+				dmgResult = ApplyMagicalSpecializeMonsterMod20211014SubSpecializeSize(charaData, specData, mobData, dmgResult, trace);
 				break;
 			case "5":
 				// 属性特化
-				dmgResult = ApplyMagicalSpecializeMonsterMod20211014SubSpecializeMonsterElement(charaData, specData, mobData, dmgResult);
+				dmgResult = ApplyMagicalSpecializeMonsterMod20211014SubSpecializeMonsterElement(charaData, specData, mobData, dmgResult, trace);
 				break;
 			case "6":
 				// 属性魔法特化
-				dmgResult = ApplyMagicalSpecializeMonsterMod20211014SubSpecializeMagicElement(charaData, specData, mobData, dmgResult);
+				dmgResult = ApplyMagicalSpecializeMonsterMod20211014SubSpecializeMagicElement(charaData, specData, mobData, dmgResult, includeAttack ? trace : undefined);
 				break;
 			case "7":
 				// ボス／一般特化
-				dmgResult = ApplyMagicalSpecializeMonsterMod20211014SubSpecializeBossType(charaData, specData, mobData, dmgResult);
+				dmgResult = ApplyMagicalSpecializeMonsterMod20211014SubSpecializeBossType(charaData, specData, mobData, dmgResult, trace);
 				break;
 		}
 	}
@@ -282,9 +282,9 @@ export function ApplyMagicalSpecializeMonster20211117(charaData, specData, mobDa
  * @param {*} dmg 
  * @returns 
  */
-export function ApplyMagicalSpecializeMonsterMod20211014SubMagicalDamageUp(charaData, specData, mobData, dmg) {
+export function ApplyMagicalSpecializeMonsterMod20211014SubMagicalDamageUp(charaData, specData, mobData, dmg, trace) {
 	if (n_tok[ITEM_SP_MAGICAL_DAMAGE_UP]) {
-		dmg = Math.floor(dmg * (100 + n_tok[ITEM_SP_MAGICAL_DAMAGE_UP]) / 100);
+		dmg = applyTargetFactor(dmg, 100 + n_tok[ITEM_SP_MAGICAL_DAMAGE_UP], trace, "魔法");
 	}
 	return dmg;
 }
@@ -297,10 +297,10 @@ export function ApplyMagicalSpecializeMonsterMod20211014SubMagicalDamageUp(chara
  * @param {*} dmg 
  * @returns 
  */
-export function ApplyMagicalSpecializeMonsterMod20211014SubSpiderWebModify(charaData, specData, mobData, dmg) {
+export function ApplyMagicalSpecializeMonsterMod20211014SubSpiderWebModify(charaData, specData, mobData, dmg, trace) {
 	var wX = GetSpiderWebDamageRatio();
 	if (wX != 0) {
-		dmg = Math.floor(dmg * (100 + wX) / 100);
+		dmg = applyTargetFactor(dmg, 100 + wX, trace, "蜘蛛糸");
 	}
 	return dmg;
 }
@@ -314,7 +314,7 @@ export function ApplyMagicalSpecializeMonsterMod20211014SubSpiderWebModify(chara
  * @param {*} dmg 
  * @returns 
  */
-export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeMap(charaData, specData, mobData, dmg) {
+export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeMap(charaData, specData, mobData, dmg, trace) {
 	var cardCount = 0, confval = 0;
 	/** モンスターグループの合成配列 */
 	let candidate = [];
@@ -1000,7 +1000,7 @@ candidate = MonsterGroupObj[MONSTER_GROUP_ID_JOR_RAISE1].concat(MonsterGroupObj[
 		}
 	}
 	if(wX != 0) {
-		dmg = Math.floor(dmg * (100 + wX) / 100);
+		dmg = applyTargetFactor(dmg, 100 + wX, trace, "地域・個別");
 	}
 	return dmg;
 }
@@ -1013,7 +1013,7 @@ candidate = MonsterGroupObj[MONSTER_GROUP_ID_JOR_RAISE1].concat(MonsterGroupObj[
  * @param {*} dmg 
  * @returns 
  */
-export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeRace(charaData, specData, mobData, dmg) {
+export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeRace(charaData, specData, mobData, dmg, trace) {
 	var wX = 0;
 	// 対プレイヤーでない場合
 	if (mobData[MONSTER_DATA_INDEX_ID] != MONSTER_ID_PLAYER) {
@@ -1042,7 +1042,7 @@ export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeRace(charaD
 		}
 	}
 	if(wX != 0) {
-		dmg = Math.floor(dmg * (100 + wX) / 100);
+		dmg = applyTargetFactor(dmg, 100 + wX, trace, "種族");
 	}
 	return dmg;
 }
@@ -1055,7 +1055,7 @@ export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeRace(charaD
  * @param {*} dmg 
  * @returns 
  */
-export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeSize(charaData, specData, mobData, dmg) {
+export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeSize(charaData, specData, mobData, dmg, trace) {
 	var wX = 0;
 	// 対プレイヤーでない場合
 	if (mobData[MONSTER_DATA_INDEX_ID] != MONSTER_ID_PLAYER) {
@@ -1077,7 +1077,7 @@ export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeSize(charaD
 		}
 	}
 	if(wX != 0) {
-		dmg = Math.floor(dmg * (100 + wX) / 100);
+		dmg = applyTargetFactor(dmg, 100 + wX, trace, "サイズ");
 	}
 	return dmg;
 }
@@ -1090,11 +1090,11 @@ export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeSize(charaD
  * @param {*} dmg 
  * @returns 
  */
-export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeMonsterElement(charaData, specData, mobData, dmg) {
+export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeMonsterElement(charaData, specData, mobData, dmg, trace) {
 	var wX = 0;
 	wX = n_tok[ITEM_SP_MAGICAL_DAMAGE_UP_MONSTER_ELM_VANITY + Math.floor(mobData[MONSTER_DATA_INDEX_ELEMENT] / 10)];
 	if(wX != 0) {
-		dmg = Math.floor(dmg * (100 + wX) / 100);
+		dmg = applyTargetFactor(dmg, 100 + wX, trace, "敵属性");
 	}
 	return dmg;
 }
@@ -1107,14 +1107,14 @@ export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeMonsterElem
  * @param {*} dmg 
  * @returns 
  */
-export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeMagicElement(charaData, specData, mobData, dmg) {
+export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeMagicElement(charaData, specData, mobData, dmg, trace) {
 	var wX = 0;
 	// 魔法スキルの場合、処理の途中で武器属性がスキルによって上書きされる
 	if(n_A_Weapon_zokusei >= 0){
 		wX = n_tok[ITEM_SP_MAGICAL_DAMAGE_UP_ELM_VANITY + n_A_Weapon_zokusei];
 	}
 	if(wX != 0) {
-		dmg = Math.floor(dmg * (100 + wX) / 100);
+		dmg = applyTargetFactor(dmg, 100 + wX, trace, "使用魔法属性");
 	}
 	return dmg;
 }
@@ -1127,7 +1127,7 @@ export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeMagicElemen
  * @param {*} dmg 
  * @returns 
  */
-export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeBossType(charaData, specData, mobData, dmg) {
+export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeBossType(charaData, specData, mobData, dmg, trace) {
 	var wX = 0;
 	// ボス特化
 	if(mobData[MONSTER_DATA_INDEX_BOSS_TYPE] == 1){
@@ -1144,7 +1144,7 @@ export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeBossType(ch
 		wX = n_tok[ITEM_SP_MAGICAL_DAMAGE_UP_NOTBOSS];
 	}
 	if(wX != 0) {
-		dmg = Math.floor(dmg * (100 + wX) / 100);
+		dmg = applyTargetFactor(dmg, 100 + wX, trace, "一般・ボス");
 	}
 	return dmg;
 }
@@ -1157,7 +1157,7 @@ export function ApplyMagicalSpecializeMonsterMod20211014SubSpecializeBossType(ch
  * @param {*} dmg 適用する前のダメージ
  * @returns 適用後のダメージ
  */
-export function ApplyPhysicalSpecializeMonster(charaData, specData, mobData, dmg) {
+export function ApplyPhysicalSpecializeMonster(charaData, specData, mobData, dmg, trace, includeAttack = true) {
 	var cardCount = 0, confval = 0;
 	/** モンスターグループの合成配列 */
 	let candidate = [];
@@ -1201,7 +1201,7 @@ export function ApplyPhysicalSpecializeMonster(charaData, specData, mobData, dmg
 		}
 	}
 
-	dmg = Math.floor(dmg * w / 100);
+	dmg = applyTargetFactor(dmg, w, trace, "種族");
 
 
 	//--------------------------------
@@ -1235,14 +1235,14 @@ export function ApplyPhysicalSpecializeMonster(charaData, specData, mobData, dmg
 		}
 	}
 
-	dmg = Math.floor(dmg * w / 100);
+	dmg = applyTargetFactor(dmg, w, trace, "サイズ");
 
 
 	//--------------------------------
 	// 属性特化
 	//--------------------------------
 	w = n_tok[40+Math.floor(mobData[18] / 10)];
-	dmg = Math.floor(dmg * (100+w) /100);
+	dmg = applyTargetFactor(dmg, 100 + w, trace, "敵属性");
 
 
 	var w = 100;
@@ -2028,7 +2028,7 @@ candidate = MonsterGroupObj[MONSTER_GROUP_ID_JOR_RAISE1].concat(MonsterGroupObj[
 			}
 		}
 	}
-	dmg = Math.floor(dmg * w /100);
+	dmg = applyTargetFactor(dmg, w, trace, "地域・個別");
 
 	// ボス／一般特化
 	w = 0;
@@ -2041,7 +2041,7 @@ candidate = MonsterGroupObj[MONSTER_GROUP_ID_JOR_RAISE1].concat(MonsterGroupObj[
 
 	// 物理ダメージUP
 	w += n_tok[ITEM_SP_PHYSICAL_DAMAGE_UP];
-	dmg = Math.floor(dmg * (100+w) /100);
+	dmg = applyTargetFactor(dmg, 100 + w, trace, "一般・ボス＋物理");
 
 	//--------------------------------
 	// ＥＤＰ補正
@@ -2065,12 +2065,29 @@ candidate = MonsterGroupObj[MONSTER_GROUP_ID_JOR_RAISE1].concat(MonsterGroupObj[
 		// 効果が適用されるもの
 		default:
 			if ((g_skillManager.GetSkillType(n_A_ActiveSkill) & CSkillData.TYPE_PHYSICAL) == CSkillData.TYPE_PHYSICAL) {
-				dmg = Math.floor(dmg * (150 + 50 * UsedSkillSearch(SKILL_ID_ENCHANT_DEADLY_POISON)) / 100);
+				const percent = 150 + 50 * UsedSkillSearch(SKILL_ID_ENCHANT_DEADLY_POISON);
+				if (includeAttack) trace?.push({ label: "EDP", percent });
+				dmg = Math.floor(dmg * percent / 100);
 			}
 			break;
 		}
 	}
 
 	return Math.floor(dmg);
+}
+
+function applyTargetFactor(dmg, percent, trace, label) {
+	if (trace && percent !== 100) trace.push({ label, percent });
+	return Math.floor(dmg * percent / 100);
+}
+
+// ダメージの比から逆算せず、各乗算の直前に使った係数だけを取り出す。
+// 属性魔法強化・蜘蛛糸・EDPなど、攻撃方法に依存する段は対象外。
+export function getTargetFactors(charaData, specData, mobData) {
+	const physical = [];
+	const magical = [];
+	ApplyPhysicalSpecializeMonster(charaData, specData, mobData, 0, physical, false);
+	ApplyMagicalSpecializeMonster20211117(charaData, specData, mobData, 0, magical);
+	return { physical, magical };
 }
 

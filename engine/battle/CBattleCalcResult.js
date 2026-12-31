@@ -932,6 +932,7 @@ export function CBattleCalcResult () {
 
 		// データ複製
 		result.skillId = this.skillId;
+		if (this.factorTrace) result.factorTrace = this.factorTrace.map(steps => steps.map(step => ({ ...step })));
 		result.skillLv = this.skillLv;
 		result.castVary = this.castVary;
 		result.castFixed = this.castFixed;
