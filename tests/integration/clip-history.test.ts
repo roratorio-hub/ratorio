@@ -166,6 +166,47 @@ describe('clip履歴パネル', () => {
     // を呼ぶ独立したコードパス（セーブデータにチャートデータが同梱されている場合の復元時、
     // #restoreChartDisplay 経由）。dedup 後も両方が動くことを、実際に
     // clip → URL出力 → 別ページでURL読み込み → 復元 の往復で検証する。
+    it('個別圧縮せずに出力した履歴と旧dxのクリップが混在しても、各点を復元できる', async () => {
+        const page = await browser.newPage();
+        try {
+            await gotoCalcx(page, baseUrl + '/ro4/m/calcx.html');
+            page.on('dialog', dialog => dialog.accept());
+            await page.check('#OBJID_SWITCH_SAVE_CTRL_MIG');
+            const expected: string[] = [];
+            for (const pot of ['0', '1']) {
+                await page.selectOption('#OBJID_SPEED_POT', pot);
+                await page.click('#history_clip');
+                await waitForCalcxIdle(page);
+                expected.push(await page.evaluate<string>(`import('/engine/savedata/CSaveController.js')
+                    .then(({ CSaveController }) => CSaveController.encodeToURL())`));
+            }
+            expect(expected[0]).not.toBe(expected[1]);
+            // 以前のクリップが残っている状況を再現する。
+            await page.evaluate(`import('/engine/ui/calchistory.js').then(({ g_Chart }) => {
+                const entries = g_Chart.data.datasets[0].metadata;
+                if (entries.some(entry => entry.url.startsWith('dx'))) throw Error('各点が個別に圧縮されています');
+                entries[0].url = ${JSON.stringify(expected[0])};
+            })`);
+            await page.click('#OBJID_BUTTON_URL_OUT_MIG');
+            const url = await page.inputValue('#OBJID_INPUT_URL_OUT_MIG');
+            await gotoCalcx(page, url);
+            const restored = await page.evaluate<string[]>(`import('/engine/ui/calchistory.js')
+                .then(({ g_Chart }) => g_Chart.data.datasets[0].metadata.map(entry => entry.url))`);
+            expect(restored).toHaveLength(2);
+            expect(restored[0]).toBe(expected[0]);
+            for (let i = 0; i < restored.length; i++) {
+                const actual = await page.evaluate<string>(`import('/engine/savedata/CSaveController.js')
+                    .then(({ CSaveController }) => {
+                        CSaveController.loadFromURL(${JSON.stringify(restored[i])});
+                        return CSaveController.encodeToURL();
+                    })`);
+                expect(actual).toBe(expected[i]);
+            }
+        } finally {
+            await page.close();
+        }
+    }, 90000);
+
     it('セーブURLにチャートデータを含めて復元すると、CSaveController.js 側のパネルも同様に動作する', async () => {
         const context = await browser.newContext();
         const clipPage = await context.newPage();

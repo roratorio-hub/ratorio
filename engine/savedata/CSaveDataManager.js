@@ -463,7 +463,7 @@ export class CSaveDataManager {
 		// 変換だったが、メンバ変数の配列を置き換える点は変わらないため、データ追記は
 		// これ以降に行う。B-33 B2-2で装備/シャドウ装備/プレイヤー状態異常も
 		// buildSaveDataUnitsFromState() 側に統合済み）。
-		this.#saveDataUnitArray = buildSaveDataUnitsFromState();
+		this.#saveDataUnitArray = buildSaveDataUnitsFromState({ omitEmpty: !funcModifyCharaUnit });
 
 		// CHARAユニットの差し替え（職業変更「維持ON」用。旧: SaveSystem()のfuncSaveDataModify
 		// 経由でSaveData[1]（職業ID）/[11]（自動レベル調整）を書き換えていた処理の置き換え）
@@ -1069,7 +1069,11 @@ export class CSaveDataManager {
 			return;
 		}
 		const objIDRefinedMap = objIDRefinedMapMap.get(equipRegionKind);
+		// 素手など装備定義のない部位には値が設定されない。復元前に前回の超越段階を消す。
 		const objIDTranscendenceMap = objIDTranscendenceMapMap.get(equipRegionKind);
+		if (objIDTranscendenceMap) {
+			for (const id of objIDTranscendenceMap.values()) HtmlSetObjectValueById(id, 0);
+		}
 
 		// 装備領域データユニットを取得
 		const saveDataUnitEqpRgn = this.#saveDataUnitArray[idxUnitEqpRgn];

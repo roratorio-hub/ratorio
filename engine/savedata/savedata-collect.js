@@ -51,6 +51,7 @@ import {
     SAVE_DATA_UNIT_TYPE_EQUIPABLE,
     SAVE_DATA_UNIT_TYPE_CHARA_DEBUFF,
 } from "./CSaveDataUnit.js";
+import { ITEM_ID_NOEQUIP_ACCESSORY, ITEM_ID_NOEQUIP_HEAD_MID, ITEM_ID_NOEQUIP_HEAD_UNDER } from "../equip/item.dat.js";
 import { createEmptySaveModel } from "./save-model.js";
 import { HtmlGetElementById, HtmlGetObjectCheckedById, HtmlGetObjectValueByIdAsInteger } from "../runtime/util.js";
 import { GetHigherJobSeriesID, JOB_SERIES_ID_SUPERNOVICE } from "../data/mig.job.h.js";
@@ -1023,6 +1024,41 @@ export function buildSaveDataUnits(model) {
  * `extractSaveModelFromState()` → `buildSaveDataUnits()` の薄いラッパ（従来のエントリポイント）。
  * @returns {Array} セーブデータユニットの配列
  */
-export function buildSaveDataUnitsFromState() {
-    return buildSaveDataUnits(extractSaveModelFromState());
+export function buildSaveDataUnitsFromState({ omitEmpty = false } = {}) {
+    const units = buildSaveDataUnits(extractSaveModelFromState());
+    // 職業変更の内部受け渡しや JSON 用には従来の全ユニットを使う。
+    return omitEmpty ? omitEmptyEquipment(units) : units;
+}
+
+/**
+ * URL 書き出し用の組み立て済みユニットから「装備なし」だけの定義と部位参照を取り除く。
+ * 旧版では定義がないと前の超越段階が残るため、精錬・超越欄のない4部位に限定する。
+ * シャドウの定義ID割り当て後に処理し、他部位の番号と矢の固定値は変えない。
+ */
+export function omitEmptyEquipment(units) {
+    const K = CSaveDataConst;
+    const regions = units.find(u => u.constructor.type === SAVE_DATA_UNIT_TYPE_EQUIP_REGIONS
+        && u.getProp(K.propNameDataKind) === BigInt(K.eqpRgnKindItem));
+    if (!regions) return units;
+
+    const emptySlots = new Map();
+    for (const [prop, itemId] of [
+        [K.propNameEqpRgnHeadMid, ITEM_ID_NOEQUIP_HEAD_MID],
+        [K.propNameEqpRgnHeadUnder, ITEM_ID_NOEQUIP_HEAD_UNDER],
+        [K.propNameEqpRgnAccessory1, ITEM_ID_NOEQUIP_ACCESSORY],
+        [K.propNameEqpRgnAccessory2, ITEM_ID_NOEQUIP_ACCESSORY],
+    ]) {
+        const id = regions.getProp(prop);
+        if (id) emptySlots.set(id, { prop, itemId });
+    }
+
+    return units.filter(unit => {
+        if (unit.constructor.type !== SAVE_DATA_UNIT_TYPE_EQUIPABLE) return true;
+        const slot = emptySlots.get(unit.getProp(K.propNameEquipItemDefID));
+        // 制御フラグの先頭ビットはアイテムID。カード・エンチャント・オプション等があれば保持。
+        if (!slot || unit.getProp(K.propNameItemID) !== BigInt(slot.itemId)
+            || unit.getProp(K.propNameOptCode) !== 0n || unit.getProp(K.propNameParseCtrlFlag) !== 1n) return true;
+        regions.setProp(slot.prop, 0);
+        return false;
+    });
 }

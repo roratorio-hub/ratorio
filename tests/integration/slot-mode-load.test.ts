@@ -398,3 +398,46 @@ describe('ランダムオプションの値は、モードを往復しても保�
         }
     }, 180000);
 });
+
+describe('短縮前のセーブデータとの互換性', () => {
+    const previous = loadSaveDataEntries(join(__dirname, 'fixtures/sample-savedata-previous-dx.md'), 'previous');
+    it('短縮前と短縮後のサンプル件数が一致する', () => {
+        expect(previous.length).toBeGreaterThan(0);
+        expect(previous).toHaveLength(entries.length);
+    });
+
+    previous.forEach(({ label, query }, i) => {
+        it(`${label} を復元して再保存すると短縮後の同じデータになる`, async () => {
+            const page = await openCalcx();
+            try {
+                await loadUrl(page, query);
+                expect(await outputQuery(page)).toBe(entries[i].query);
+            } finally {
+                await page.context().close();
+            }
+        });
+    });
+
+    it('超越武器から同職の素手に戻すと、直前の超越段階が再保存URLに残らない', async () => {
+        const page = await openCalcx();
+        try {
+            const unarmed = loadSaveDataEntries(join(__dirname, 'fixtures/generated-job-corpus.md'), 'job')[80];
+            await loadUrl(page, unarmed.query);
+            const initial = await outputQuery(page);
+            const job = await page.inputValue('#OBJID_SELECT_JOB');
+            expect(await page.inputValue('#OBJID_ARMS_RIGHT')).toBe('0');
+            await page.fill('#OBJID_INPUT_SAVE_NAME_MIG', '素手');
+            await page.click('#OBJID_BUTTON_SAVE_SAVE_DATA_MIG');
+
+            await loadUrl(page, entries[1].query);
+            expect(await page.inputValue('#OBJID_SELECT_JOB')).toBe(job);
+            expect(await page.inputValue('#OBJID_ARMS_RIGHT_TRANSCENDENCE')).toBe('1');
+            await page.click('#OBJID_BUTTON_LOAD_SAVE_DATA_MIG');
+            await waitForCalcxIdle(page);
+            expect(await page.inputValue('#OBJID_ARMS_RIGHT_TRANSCENDENCE')).toBe('0');
+            expect(await outputQuery(page)).toBe(initial);
+        } finally {
+            await page.context().close();
+        }
+    });
+});
