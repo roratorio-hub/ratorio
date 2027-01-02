@@ -3,9 +3,6 @@
  * engine/ トップレベル139ファイルをドメイン別サブディレクトリへ再配置する移行スクリプト
  * （残件台帳 B-19）。
  *
- * 計画: /home/vscode/.claude/plans/backlog-md-b-19-goofy-journal.md
- * 分類表（一次情報）: .claude/context/backlog.md B-19行
- *
  * tests/migrate-to-engine.mjs（B-14）を土台にしている。中心となる不変条件は同じ:
  * 全ての参照サイト r について、旧解決先 T_old に対し新しい参照の解決先 T_new が
  * 必ず map(T_old)（移動先マップ。対象外は恒等）と一致すること。

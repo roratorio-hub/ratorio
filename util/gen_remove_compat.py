@@ -516,7 +516,6 @@ def main():
     html_handlers = collect_html_handler_symbols()
     print(f'  HTML handlers ({len(html_handlers)}): {sorted(html_handlers)}')
 
-    print(f'  Combined keep-set: {len(html_handlers)} symbols')
     print()
 
     js_files = get_js_files()

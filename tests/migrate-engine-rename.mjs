@@ -425,7 +425,7 @@ function report() {
     console.log(`JS書き換え箇所: ${totalJsEdits + pagesJsEdits}`);
     console.log(`HTML書き換え箇所: ${totalHtmlEdits}`);
     console.log(`@engineエイリアス書き換え箇所: ${aliasEdits}`);
-    console.log(`tests相対/絶対指定子書き換え箇所: ${tsRelEdits}`);
+    console.log(`tests相対指定子書き換え箇所: ${tsRelEdits}`);
     console.log(`Category E: ${categoryETotal}件中${categoryEChanged}件変化`);
 }
 
@@ -550,7 +550,7 @@ function applyRewrites() {
     console.log(`JS書き換え適用: ${jsEdits}箇所`);
     console.log(`HTML書き換え適用: ${htmlEdits}箇所`);
     console.log(`@engineエイリアス書き換え適用: ${aliasEdits}箇所`);
-    console.log(`tests相対/絶対指定子書き換え適用: ${tsRelEdits}箇所`);
+    console.log(`tests相対指定子書き換え適用: ${tsRelEdits}箇所`);
     console.log(`Category E書き換え適用: ${categoryEApplied}箇所`);
 
     unlinkSync(CHECKPOINT_PATH);

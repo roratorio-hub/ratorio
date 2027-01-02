@@ -2,8 +2,6 @@
 /**
  * roro/ の解体 + ro4/ の非本質リソース整理（残件台帳 B-23）。
  *
- * 計画: /home/vscode/.claude/plans/lively-splashing-nygaard.md
- *
  * tests/migrate-to-engine.mjs（B-14）と同じ設計を踏襲する:
  *   - 不変条件: 全ての参照サイト r について、旧解決先 T_old に対し新しい参照の
  *     解決先 T_new が必ず map(T_old)（移動先マップ。対象外は恒等）と一致すること。

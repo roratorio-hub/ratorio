@@ -2,8 +2,6 @@
 /**
  * roro/m/js/ + ro4/m/js/ を engine/ へ統合する移行スクリプト（残件台帳 B-14）。
  *
- * 計画: /home/vscode/.claude/plans/lively-splashing-nygaard.md
- *
  * 中心となる不変条件: 全ての参照サイト r について、旧解決先 T_old に対し
  * 新しい参照の解決先 T_new が必ず map(T_old)（移動先マップ。対象外は恒等）と
  * 一致すること。import 指定子・HTML 属性のいずれもこの1つのアルゴリズムで扱う。

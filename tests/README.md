@@ -12,6 +12,14 @@ pnpm test:run                          # ユニットテスト（全件）
 pnpm test:integration                  # インテグレーションテスト（Playwright）
 ```
 
+## 変更前とのブラウザ比較
+
+変更を加える前に `tests` で `node make-baseline.mjs` を実行すると、以後の
+`pnpm test:integration` で変更前の画面項目と戦闘結果も比較できる。
+既定の保存先は `tests/node_modules/.cache/split-baseline`。既存のディレクトリは
+上書きしない。別の比較対象を使う場合は、環境変数 `SPLIT_BASELINE_DIR` に
+比較先リポジトリのルートの絶対パスを指定する。
+
 ## 環境セットアップ
 
 ### 通常の環境（Windows / macOS / Linux ネイティブ）
