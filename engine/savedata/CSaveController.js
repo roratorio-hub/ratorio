@@ -979,8 +979,10 @@ export class CSaveController {
 			if ((slots[index] ?? separator) !== this.#charaDataArray[index].join(separator)) {
 				return "";
 			}
-			while (slots.length < this.CHARA_DATA_COUNT) slots.push(separator);
+			while (slots.length <= index) slots.push(separator);
 			slots[index] = next.join(separator);
+			// 途中の空き枠は位置を維持する。全件削除時もバックアップ用に空の1枠を残す。
+			while (slots.length > 1 && slots.at(-1) === separator) slots.pop();
 			localStorage.setItem(key, slots.join(this.STORAGE_DATA_DELIMITER_UNIT));
 		} catch {
 			return "";

@@ -118,6 +118,28 @@ it('バグ報告用URLから元のクエリとフラグメントを外し、名�
     }
 });
 
+it('末尾の空き枠だけを省き、従来の500枠からの更新と全件削除にも対応する', async () => {
+    const page = await browser.newPage();
+    const records = () => page.evaluate(() => localStorage.getItem('RRTCD')!.split(';'));
+    try {
+        await openSlots(page);
+        await page.evaluate(() => localStorage.setItem('RRTCD', Array(500).fill(',').join(';')));
+        await save(page, 2, '三番目');
+        const short = await records();
+        expect(short).toEqual([',', ',', expect.stringContaining(',dx')]);
+        await save(page, 499, '末尾');
+        expect(await records()).toHaveLength(500);
+        await page.click('#OBJID_BUTTON_DELETE_SAVE_DATA_MIG');
+        expect(await records()).toEqual(short);
+        await openSlots(page);
+        expect(await load(page, 2)).toBe('三番目');
+        await page.click('#OBJID_BUTTON_DELETE_SAVE_DATA_MIG');
+        expect(await records()).toEqual([',']);
+    } finally {
+        await page.close();
+    }
+});
+
 async function importBackup(page: Page, text: string, accept: boolean) {
     const chooser = page.waitForEvent('filechooser');
     await page.click('#OBJID_BUTTON_IMPORT_ALL_DATA_MIG');
