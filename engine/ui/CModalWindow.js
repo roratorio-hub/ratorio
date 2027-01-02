@@ -35,8 +35,8 @@ export class ModalWindow {
 
             // メッセージ
             const modalMessage = document.createElement("div");
-            modalMessage.innerHTML = message.replace(/\n/g, "<br>");
-            //modalMessage.textContent = message;
+            modalMessage.textContent = message;
+            modalMessage.style.whiteSpace = "pre-wrap";
             modalMessage.style.marginBottom = "20px";
             modalMessage.style.fontSize = "1em";
             modalMessage.style.wordBreak = "break-word";

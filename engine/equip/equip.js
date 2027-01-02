@@ -413,7 +413,7 @@ export function OnChangeArmsTypeRight(itemKind){
 		}
 
 		// 装備を更新（選択セレクトボックスの先頭要素）
-		OnChangeEquip(EQUIP_REGION_ID_ARMS, parseInt(eval(_cf.OBJID_ARMS_RIGHT.value)));
+		OnChangeEquip(EQUIP_REGION_ID_ARMS, parseInt(_cf.OBJID_ARMS_RIGHT.value, 10));
 
 		// 使用可否の更新
 		if (GetSlotMode() == SLOTPAGER_MODE_CARD) {

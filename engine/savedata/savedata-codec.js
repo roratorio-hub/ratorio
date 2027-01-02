@@ -3249,12 +3249,12 @@ export function SaveCookieConf(){
 	var kirikae = 0;
 	var SaveData = new Array();
 
-	var wSaveNum = eval(document.calcForm.A_SaveSlot.value);
+	var wSaveNum = Number(document.calcForm.A_SaveSlot.value);
 
 	var wStr = "a";
 
 	// アクティブスキルの限界攻撃間隔を取得し、クッキー文字列に変換
-	wStr += NtoS2(eval(document.calcForm.Conf01.value), 2);
+	wStr += NtoS2(Number(document.calcForm.Conf01.value), 2);
 
 	// dewindow: ここにあった `if(n_CONFIG_SW){ ... }`（98行・拡張セーブデータ 20〜500番への移行処理）を除去した。
 	// n_CONFIG_SW は初期コミットから一度も定義されておらず、この行は常に ReferenceError を投げていたため、
