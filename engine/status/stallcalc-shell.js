@@ -83,6 +83,7 @@ import {
 } from "../runtime/roro-state.js";
 import {
     HtmlCreateElement, HtmlCreateElementOption, HtmlCreateTextNode, HtmlRemoveAllChild, SetStatefullData,
+    HtmlSetObjectValueById,
 } from "../runtime/util.js";
 import { CSaveController } from "../savedata/CSaveController.js";
 import { CSaveDataConst } from "../savedata/CSaveDataConst.js";
@@ -291,7 +292,7 @@ export function LoadSaveDataToCalculator () {
  * 計算機の初回ロード時、および職業変更時に呼び出される初期化関数
  * @param {*} jobId 
  */
-export function Init(jobId){
+export function Init(jobId, { restoring = false } = {}){
 	// 職業IDが引数で渡されなかった時用のコード
 	if (typeof jobId === "undefined" || jobId === null) {
 		jobId = document.getElementById("OBJID_SELECT_JOB").value;
@@ -381,9 +382,16 @@ export function Init(jobId){
 		//--------------------------------
 		// カードスロットの初期化
 		//--------------------------------
-		BreakSlotOfCardAll();
+		// ロード時はカード欄の枠組みと検索欄を再利用する。選択肢は下の ClearEquipAll と装備復元で更新する。
+		// 初回のURL読み込みではまだ欄がない。衣装の選択肢は職業依存なので従来どおり作り直す。
+		const reuseCards = restoring && document.getElementById("OBJID_ARMS_RIGHT_CARD_1");
+		if (!reuseCards) BreakSlotOfCardAll();
 		BreakSlotOfCostumeAll();
-		RebuildSlotAsCardAll();
+		if (!reuseCards) RebuildSlotAsCardAll();
+		else {
+			HtmlSetObjectValueById("OBJID_ARMS_RIGHT_CARD_SHORT", 0);
+			HtmlSetObjectValueById("OBJID_ARMS_LEFT_CARD_SHORT", 0);
+		}
 		RebuildSlotAsCostumeAll(jobId);
 		ClearCardSlotAll();
 		ClearCostumeSlotAll();

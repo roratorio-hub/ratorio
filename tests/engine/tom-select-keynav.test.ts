@@ -20,7 +20,7 @@ const LIB_DIR = join(__dirname, '../../lib/tom-select');
 
 interface CustomApi {
     LoadTomSelect(): void;
-    LoadTomSelectSpecify(select_id: string): void;
+    LoadTomSelectSpecify(select_id: string, restoring?: boolean): void;
     FindTomSelectFromEvent(target: EventTarget | null): any;
 }
 
@@ -303,6 +303,50 @@ describe('tom-select.custom.js ↑↓ で即座に確定する（#1496）', () =
         DispatchKey(ts.control, 40);
 
         expect(el.value).toBe('2');
+    });
+
+    it('ロード時は検索欄を再利用し、空の候補を増やさず並びと選択を復元する', () => {
+        const el = BuildSelect('test-reload', [['0', 'あ'], ['1', 'い'], ['2', 'う']]) as TSInstance;
+        api.LoadTomSelectSpecify('#test-reload');
+        const ts = el.tomselect;
+        const change = vi.fn();
+        el.addEventListener('change', change);
+        for (const value of ['2', '0', '1']) {
+            el.value = value;
+            api.LoadTomSelectSpecify('#test-reload', true);
+            expect(el.tomselect).toBe(ts);
+            expect(el.value).toBe(value);
+            expect(ts.getValue()).toBe(value);
+            expect(Array.from(el.options, o => o.value).sort()).toEqual(['0', '1', '2']);
+            expect(ts.control.textContent).toBe(el.selectedOptions[0].text);
+        }
+        expect(change).not.toHaveBeenCalled();
+        DispatchKey(ts.control, 40);
+        expect(el.value).toBe('2');
+        expect(change).toHaveBeenCalledTimes(1);
+    });
+
+    it('ロードで候補・使用可否が変わったら古い検索結果と復元用の候補も更新する', () => {
+        const el = BuildSelect('test-reload-set', [['0', '旧'], ['1', '前']]) as TSInstance;
+        api.LoadTomSelectSpecify('#test-reload-set');
+        const ts = el.tomselect;
+        ts.refreshOptions(false);
+        el.innerHTML = '<option value="3">新</option><option value="4">次</option>';
+        el.value = '4';
+        el.disabled = true;
+        api.LoadTomSelectSpecify('#test-reload-set', true);
+        expect(el.tomselect).toBe(ts);
+        expect(ts.isDisabled).toBe(true);
+        expect(ts.getValue()).toBe('4');
+        expect(Object.keys(ts.options).sort()).toEqual(['3', '4']);
+        el.disabled = false;
+        api.LoadTomSelectSpecify('#test-reload-set', true);
+        expect(ts.isDisabled).toBe(false);
+        DispatchKey(ts.control, 38);
+        expect(el.value).toBe('3');
+        api.LoadTomSelectSpecify('#test-reload-set');
+        expect(el.value).toBe('3');
+        expect(Object.keys(el.tomselect.options).sort()).toEqual(['3', '4']);
     });
 
     it('操作中（フォーカス中）の select は LoadTomSelect() で作り直されない', () => {

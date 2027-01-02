@@ -108,6 +108,40 @@ describe('ブラウザの保存枠からの復元', () => {
         }
     });
 
+    it('連続ロードで検索欄を再利用し、地域の先頭候補とカード欄の選択を保つ', async () => {
+        const page = await openCalcx();
+        const errors: string[] = [];
+        page.on('pageerror', error => errors.push(error.message));
+        try {
+            await loadUrl(page, entries[6].query);
+            const initial = await page.evaluateHandle(() => {
+                const select = (selector: string) => document.querySelector(selector) as HTMLSelectElement;
+                return { job: select('#OBJID_SELECT_JOB').nextElementSibling, card: select('#OBJID_ARMS_RIGHT_CARD_1') };
+            });
+            for (const i of [0, 1, 4, 6]) {
+                await loadUrl(page, entries[i].query);
+                const result = await page.evaluate(({ job, card }) => {
+                    type Searchable = HTMLSelectElement & { tomselect?: { getValue(): string } };
+                    const category = document.querySelector<HTMLSelectElement>('.OBJID_MONSTER_MAP_CATEGORY')!;
+                    const fields = Array.from(document.querySelectorAll<Searchable>('select.tomselected'));
+                    return {
+                        sameJob: !!job && job === document.querySelector('#OBJID_SELECT_JOB')?.nextElementSibling,
+                        sameCard: card === document.querySelector('#OBJID_ARMS_RIGHT_CARD_1'),
+                        first: category.options[0].value,
+                        mismatches: fields.filter(el => el.value !== el.tomselect?.getValue()).map(el => el.id),
+                    };
+                }, initial);
+                expect(result.sameJob && result.sameCard).toBe(true);
+                expect(result.first).toMatch(/^\d+$/);
+                expect(result.mismatches).toEqual([]);
+                expect(await outputQuery(page)).toBe(entries[i].query);
+            }
+            expect(errors).toEqual([]);
+        } finally {
+            await page.context().close();
+        }
+    }, 90000);
+
     it('全項目の自動再計算が有効でも、復元中にカードごとの変更通知を出さない', async () => {
         const page = await openCalcx();
         try {

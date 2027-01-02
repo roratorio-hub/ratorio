@@ -145,7 +145,7 @@ export function changeJobSettings(jobId, { restoring = false } = {}) {
 	InitJobInfo(jobId);
 
 	// 計算機の初期化
-	Init(jobId);
+	Init(jobId, { restoring });
 
 	// 武器属性付与手段の名称の設定
 	if (41 <= migId && migId <= 43) {

@@ -822,7 +822,7 @@ export class CSaveController {
 			calc();
 
 			// 検索可能ドロップダウンリストのロード
-			LoadTomSelect();
+			LoadTomSelect({ restoring: true });
 
 
 
@@ -878,7 +878,7 @@ export class CSaveController {
 			calc();
 
 			// 検索可能ドロップダウンリストのロード
-			LoadTomSelect();
+			LoadTomSelect({ restoring: true });
 		}
 	}
 
