@@ -2,8 +2,6 @@
 /**
  * roro/m/js/ + ro4/m/js/ を engine/ へ統合する移行スクリプト（残件台帳 B-14）。
  *
- * 計画: /home/vscode/.claude/plans/lively-splashing-nygaard.md
- *
  * 中心となる不変条件: 全ての参照サイト r について、旧解決先 T_old に対し
  * 新しい参照の解決先 T_new が必ず map(T_old)（移動先マップ。対象外は恒等）と
  * 一致すること。import 指定子・HTML 属性のいずれもこの1つのアルゴリズムで扱う。
@@ -11,8 +9,6 @@
  * JS の import/export specifier 抽出は ESLint の Linter API を AST 走査器として
  * 使う（tests/split-skill-by-job.mjs / split-cskillmanager.mjs と同じ手法。
  * 正規表現ではなくASTなので文字列リテラル中の偽陽性が起きない）。
- * .ts ファイルは espree が型注釈を解釈できないため、import 文の specifier 部分
- * だけを対象にした正規表現で扱う（型注釈自体を触らないため安全）。
  *
  * 使い方:
  *   node migrate-to-engine.mjs --report          何も書き込まず計画を報告する（既定）
@@ -165,39 +161,6 @@ function applyEdits(code, edits) {
     const sorted = [...edits].sort((a, b) => b.range[0] - a.range[0]);
     for (const e of sorted) {
         out = out.slice(0, e.range[0]) + JSON.stringify(e.newValue) + out.slice(e.range[1]);
-    }
-    return out;
-}
-
-// ─── Stage B2: .ts ファイル（正規表現。型注釈を espree が読めないため） ──
-
-const TS_SPEC_RE = /(\bfrom\s+|\bimport\s*\(\s*|vi\.mock\(\s*)(['"])((?:\.\.?\/)[^'"]*)\2/g;
-
-function planTsRewrite(absFilePath, fileMap) {
-    const code = readFileSync(absFilePath, 'utf8');
-    const edits = [];
-    let m;
-    TS_SPEC_RE.lastIndex = 0;
-    while ((m = TS_SPEC_RE.exec(code))) {
-        const value = m[3];
-        const quoteStart = m.index + m[1].length;
-        const valueStart = quoteStart + 1;
-        const valueEnd = valueStart + value.length;
-        const oldAbsTarget = resolve(dirname(absFilePath), value);
-        const newAbsTarget = mapAbs(fileMap, oldAbsTarget);
-        if (newAbsTarget === oldAbsTarget) continue;
-        let rel = toPosix(relative(dirname(absFilePath), newAbsTarget)); // .ts自体は移動しない
-        if (!rel.startsWith('.')) rel = './' + rel;
-        edits.push({ range: [valueStart, valueEnd], oldValue: value, newValue: rel, oldAbsTarget, newAbsTarget });
-    }
-    return { absFilePath, code, edits };
-}
-
-function applyRawEdits(code, edits) {
-    let out = code;
-    const sorted = [...edits].sort((a, b) => b.range[0] - a.range[0]);
-    for (const e of sorted) {
-        out = out.slice(0, e.range[0]) + e.newValue + out.slice(e.range[1]);
     }
     return out;
 }
@@ -429,28 +392,6 @@ function report() {
     }
     console.log(`合計: ${otherEdits}件`);
 
-    console.log('\n=== Stage B2: workspace/src/*.ts の書き換え計画 ===');
-    const wsSrcDir = join(ROOT, 'workspace/src');
-    let tsEdits = 0;
-    for (const f of existsSync(wsSrcDir) ? readdirSync(wsSrcDir) : []) {
-        const abs = join(wsSrcDir, f);
-        if (!abs.endsWith('.ts')) continue;
-        const plan = planTsRewrite(abs, fileMap);
-        if (plan.edits.length > 0) {
-            console.log(`  ${toPosix(relative(ROOT, abs))}: ${plan.edits.length}件 (${plan.edits.map((e) => `${e.oldValue} → ${e.newValue}`).join(', ')})`);
-            tsEdits += plan.edits.length;
-        }
-    }
-    const startupTest = join(ROOT, 'workspace/__tests__/src/startup.test.ts');
-    if (existsSync(startupTest)) {
-        const plan = planTsRewrite(startupTest, fileMap);
-        if (plan.edits.length > 0) {
-            console.log(`  ${toPosix(relative(ROOT, startupTest))}: ${plan.edits.length}件`);
-            tsEdits += plan.edits.length;
-        }
-    }
-    console.log(`合計: ${tsEdits}件`);
-
     console.log('\n=== Stage C: HTML の書き換え計画 ===');
     const htmlTargets = [
         { path: join(ROOT, 'ro4/m/calcx.html') },
@@ -516,11 +457,6 @@ function report() {
         const abs = join(otherJsDir, f);
         if (abs.endsWith('.js') && planJsRewrite(abs, fileMap).edits.length > 0) handled.add(toPosix(relative(ROOT, abs)));
     }
-    for (const f of existsSync(wsSrcDir) ? readdirSync(wsSrcDir) : []) {
-        const abs = join(wsSrcDir, f);
-        if (abs.endsWith('.ts') && planTsRewrite(abs, fileMap).edits.length > 0) handled.add(toPosix(relative(ROOT, abs)));
-    }
-    if (existsSync(startupTest) && planTsRewrite(startupTest, fileMap).edits.length > 0) handled.add(toPosix(relative(ROOT, startupTest)));
     for (const { path: p, baseOverrideAbs: bo } of htmlTargets) {
         if (existsSync(p) && planHtmlRewrite(p, fileMap, { baseOverrideAbs: bo }).edits.some((e) => e.newValue !== null)) {
             handled.add(toPosix(relative(ROOT, p)));
@@ -537,7 +473,7 @@ function report() {
 
     console.log('\n=== サマリ ===');
     console.log(`ファイル移動対象: ${fileMap.size}`);
-    console.log(`JS書き換え箇所: ${totalJsEdits + otherEdits + tsEdits}`);
+    console.log(`JS書き換え箇所: ${totalJsEdits + otherEdits}`);
     console.log(`HTML書き換え箇所: ${totalHtmlEdits}`);
     console.log(`Category E: ${categoryETotal}件中${categoryEOk}件一致`);
     console.log(`未対応ファイル: ${unhandled.length}件（Phase 3/4で個別対応予定。想定外の混入が無いか要確認）`);
@@ -555,7 +491,7 @@ function report() {
 // 2回目の実行を明示的なエラーで止める。
 
 const CHECKPOINT_PATH = process.env.MIGRATE_CHECKPOINT
-    ?? '/tmp/claude-1000/-workspace/48011b4b-866f-481b-95c4-70a5e4a99ff9/scratchpad/migrate-to-engine-filemap.json';
+    ?? join(__dirname, 'node_modules', 'migrate-to-engine-filemap.json');
 
 function persistFileMap(fileMap) {
     const obj = {};
@@ -634,25 +570,6 @@ function applyRewrites() {
         if (plan.edits.length === 0) continue;
         writeFileSync(abs, applyEdits(plan.code, plan.edits));
         jsEdits += plan.edits.length;
-    }
-
-    // 3) workspace/src/*.ts + startup.test.ts（移動しない、正規表現ベース）
-    const wsSrcDir = join(ROOT, 'workspace/src');
-    for (const f of existsSync(wsSrcDir) ? readdirSync(wsSrcDir) : []) {
-        const abs = join(wsSrcDir, f);
-        if (!abs.endsWith('.ts')) continue;
-        const plan = planTsRewrite(abs, fileMap);
-        if (plan.edits.length === 0) continue;
-        writeFileSync(abs, applyRawEdits(plan.code, plan.edits));
-        jsEdits += plan.edits.length;
-    }
-    const startupTest = join(ROOT, 'workspace/__tests__/src/startup.test.ts');
-    if (existsSync(startupTest)) {
-        const plan = planTsRewrite(startupTest, fileMap);
-        if (plan.edits.length > 0) {
-            writeFileSync(startupTest, applyRawEdits(plan.code, plan.edits));
-            jsEdits += plan.edits.length;
-        }
     }
 
     // 4) HTML

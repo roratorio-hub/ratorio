@@ -8,14 +8,14 @@ let MonsterObjNew: any;
 let g_MonsterMapDataArray: any;
 
 beforeAll(async () => {
-	await import('/workspace/ratorio/engine/monster/monster.h.js');
-	const monsterDat = await import('/workspace/ratorio/engine/monster/monster.dat.js');
+	await import('@engine/monster/monster.h.js');
+	const monsterDat = await import('@engine/monster/monster.dat.js');
 	MonsterObjNew = monsterDat.MonsterObjNew;
-	await import('/workspace/ratorio/engine/monster/monstermap.h.js');
-	const monsterMapDat = await import('/workspace/ratorio/engine/monster/monstermap.dat.js');
+	await import('@engine/monster/monstermap.h.js');
+	const monsterMapDat = await import('@engine/monster/monstermap.dat.js');
 	g_MonsterMapDataArray = monsterMapDat.g_MonsterMapDataArray;
 
-	const mod = await import('/workspace/ratorio/pages/js/eventsetup-melonfes2026monsterdrop.js');
+	const mod = await import('../../pages/js/eventsetup-melonfes2026monsterdrop.js');
 	BuildMelonFes2026MonsterDropEntries = mod.BuildMelonFes2026MonsterDropEntries;
 	FilterMelonFes2026MonsterDropEntries = mod.FilterMelonFes2026MonsterDropEntries;
 	SortMelonFes2026MonsterDropEntriesByLevel = mod.SortMelonFes2026MonsterDropEntriesByLevel;

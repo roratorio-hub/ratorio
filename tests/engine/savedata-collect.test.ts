@@ -145,7 +145,7 @@ describe('savedata-collect.js', () => {
 
     describe('空ユニットの除去（CSaveDataManager.doCompaction() の配列レベル除去と同じ扱い）', () => {
         it('習得スキルが1つも無い場合、LEARNED_SKILLSユニット自体を出力しない', () => {
-            expect(n_A_LearnedSkill.every((lv) => lv === 0)).toBe(true);
+            expect(n_A_LearnedSkill.every((lv: number) => lv === 0)).toBe(true);
             const units = buildSaveDataUnitsFromState();
             expect(findUnit(units, SAVE_DATA_UNIT_TYPE_LEARNED_SKILLS)).toBeUndefined();
         });
@@ -166,7 +166,7 @@ describe('savedata-collect.js', () => {
         });
 
         it('SKILL_BUFF_1STユニットはg_confDataIchiziが全て0の場合出力しない', () => {
-            expect(g_confDataIchizi.every((lv) => lv === 0)).toBe(true);
+            expect(g_confDataIchizi.every((lv: number) => lv === 0)).toBe(true);
             const units = buildSaveDataUnitsFromState();
             expect(findUnit(units, SAVE_DATA_UNIT_TYPE_SKILL_BUFF_1ST)).toBeUndefined();
         });

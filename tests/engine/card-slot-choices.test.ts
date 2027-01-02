@@ -14,9 +14,9 @@ let mod: typeof import('@engine/equip/card-slot-choices.js');
 let g_constDataManager: any;
 
 beforeAll(async () => {
-    g_constDataManager = (await import('/workspace/ratorio/engine/runtime/global.js')).g_constDataManager;
-    await import('/workspace/ratorio/engine/data/mig.enchlist.dat.js');
-    mod = await import('/workspace/ratorio/engine/equip/card-slot-choices.js');
+    g_constDataManager = (await import('@engine/runtime/global.js')).g_constDataManager;
+    await import('@engine/data/mig.enchlist.dat.js');
+    mod = await import('@engine/equip/card-slot-choices.js');
 });
 
 const findItemId = (name: string) => (ItemObjNew as any[]).findIndex((row) => row && row[8] === name);

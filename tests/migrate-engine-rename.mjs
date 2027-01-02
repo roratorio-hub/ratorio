@@ -11,8 +11,7 @@
  *
  * ステージ構成・不変条件（全ての参照サイト r について、旧解決先 T_old に対し新しい参照の
  * 解決先 T_new が必ず map(T_old) と一致すること）は migrate-engine-layout.mjs と同一。
- * B-19 の検証で判明した2つの落とし穴を最初から広く取り込んである:
- *   - tests/**\/*.ts の絶対パス指定（/workspace/ratorio/engine/X.js）
+ * B-19 で判明した以下の相対パス指定も扱う:
  *   - tests/**\/*.ts の素の相対パス（vi.mock('../../engine/util.js')）
  *
  * 使い方:
@@ -34,7 +33,6 @@ const ROOT = resolve(__dirname, '..'); // ratorio/
 const ENGINE = join(ROOT, 'engine');
 const TESTS_DIR = join(ROOT, 'tests');
 const PAGES_DIR = join(ROOT, 'pages');
-const WS_SRC_DIR = join(ROOT, 'workspace/src');
 
 const mapFileArg = process.argv[2];
 const mode = process.argv[3] || '--report';
@@ -137,14 +135,13 @@ function applyEdits(code, edits) {
     return out;
 }
 
-// ─── Stage B2: .ts ファイル（正規表現。相対指定子・vi.mock・絶対パスの3種を拾う） ──
+// ─── Stage B2: .ts ファイル（正規表現。相対指定子・vi.mockの2種を拾う） ──
 
 // `import '...'`（bare side-effect import。from句もimport()も無い）も拾う必要がある
 // （B-25適用時に tests/engine/CMobConfInput.test.ts で発覚。`import\s+(?=['"])` で
 // `import { Foo } from` 等と区別する＝直後がクォートの場合のみ側効果importとみなす）。
 const TS_SPEC_PREFIX = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+(?=['"])|vi\.mock\(\s*)/.source;
 const TS_SPEC_RE = new RegExp(`(${TS_SPEC_PREFIX})(['"])((?:\\.\\.?\\/)[^'"]*)\\2`, 'g');
-const TS_ABS_SPEC_RE = new RegExp(`(${TS_SPEC_PREFIX})(['"])(\\/workspace\\/ratorio\\/engine\\/[^'"]*)\\2`, 'g');
 
 function planTsRewrite(absFilePath, fileMap) {
     const code = readFileSync(absFilePath, 'utf8');
@@ -162,17 +159,6 @@ function planTsRewrite(absFilePath, fileMap) {
         let rel = toPosix(relative(dirname(absFilePath), newAbsTarget));
         if (!rel.startsWith('.')) rel = './' + rel;
         edits.push({ range: [valueStart, valueEnd], oldValue: value, newValue: rel, oldAbsTarget, newAbsTarget });
-    }
-    TS_ABS_SPEC_RE.lastIndex = 0;
-    while ((m = TS_ABS_SPEC_RE.exec(code))) {
-        const value = m[3];
-        const quoteStart = m.index + m[1].length;
-        const valueStart = quoteStart + 1;
-        const valueEnd = valueStart + value.length;
-        const oldAbsTarget = value; // 既に絶対パス
-        const newAbsTarget = mapAbs(fileMap, oldAbsTarget);
-        if (newAbsTarget === oldAbsTarget) continue;
-        edits.push({ range: [valueStart, valueEnd], oldValue: value, newValue: newAbsTarget, oldAbsTarget, newAbsTarget });
     }
     return { absFilePath, code, edits };
 }
@@ -347,16 +333,6 @@ function mapRootRelative(fileMap, literal) {
 
 // ─── レポート ──────────────────────────────────────────────────────────
 
-function allTargets(fileMap) {
-    const allEngineJs = listFilesRecursive(ENGINE).filter((p) => p.endsWith('.js'));
-    const wsTargets = existsSync(WS_SRC_DIR)
-        ? readdirSync(WS_SRC_DIR).filter((f) => f.endsWith('.ts')).map((f) => join(WS_SRC_DIR, f))
-        : [];
-    const startupTest = join(ROOT, 'workspace/__tests__/src/startup.test.ts');
-    if (existsSync(startupTest)) wsTargets.push(startupTest);
-    return { allEngineJs, wsTargets };
-}
-
 function report() {
     const fileMap = buildFileMap();
     const collisions = checkCollisions(fileMap);
@@ -375,7 +351,7 @@ function report() {
         process.exit(1);
     }
 
-    const { allEngineJs, wsTargets } = allTargets(fileMap);
+    const allEngineJs = listFilesRecursive(ENGINE).filter((p) => p.endsWith('.js'));
 
     console.log('\n=== Stage B: engine/ 配下 .js 全ファイルの書き換え計画 ===');
     let totalJsEdits = 0;
@@ -399,17 +375,6 @@ function report() {
     }
     console.log(`合計: ${pagesJsEdits}件`);
 
-    console.log('\n=== Stage B3: workspace/src/*.ts の書き換え計画 ===');
-    let tsEdits = 0;
-    for (const abs of wsTargets) {
-        const plan = planTsRewrite(abs, fileMap);
-        if (plan.edits.length > 0) {
-            console.log(`  ${toPosix(relative(ROOT, abs))}: ${plan.edits.length}件`);
-            tsEdits += plan.edits.length;
-        }
-    }
-    console.log(`合計: ${tsEdits}件`);
-
     console.log('\n=== Stage C: HTML の書き換え計画 ===');
     let totalHtmlEdits = 0;
     for (const p of htmlTargets()) {
@@ -430,7 +395,7 @@ function report() {
     console.log(`書き換えが必要なファイル: ${aliasFiles}`);
     console.log(`書き換え箇所の合計: ${aliasEdits}`);
 
-    console.log('\n=== Stage D2: tests/**/*.ts の相対指定子・絶対パス指定子（TS_SPEC_RE/TS_ABS_SPEC_RE）===');
+    console.log('\n=== Stage D2: tests/**/*.ts の相対指定子（TS_SPEC_RE）===');
     let tsRelEdits = 0, tsRelFiles = 0;
     for (const abs of tsTargets) {
         const plan = planTsRewrite(abs, fileMap);
@@ -457,16 +422,17 @@ function report() {
 
     console.log('\n=== サマリ ===');
     console.log(`ファイル移動対象: ${fileMap.size}`);
-    console.log(`JS書き換え箇所: ${totalJsEdits + pagesJsEdits + tsEdits}`);
+    console.log(`JS書き換え箇所: ${totalJsEdits + pagesJsEdits}`);
     console.log(`HTML書き換え箇所: ${totalHtmlEdits}`);
     console.log(`@engineエイリアス書き換え箇所: ${aliasEdits}`);
-    console.log(`tests相対/絶対指定子書き換え箇所: ${tsRelEdits}`);
+    console.log(`tests相対指定子書き換え箇所: ${tsRelEdits}`);
     console.log(`Category E: ${categoryETotal}件中${categoryEChanged}件変化`);
 }
 
 // ─── apply-moves / apply-rewrites ───────────────────────────────────────
 
-const CHECKPOINT_PATH = `/tmp/claude-1000/-workspace/0a1f8d5b-c99b-4264-b563-0c936f539981/scratchpad/migrate-rename-${basename(mapFileArg, '.json')}.checkpoint.json`;
+const CHECKPOINT_PATH = process.env.MIGRATE_CHECKPOINT
+    ?? join(__dirname, 'node_modules', `migrate-rename-${basename(mapFileArg, '.json')}.checkpoint.json`);
 
 function persistFileMap(fileMap) {
     const obj = {};
@@ -539,19 +505,6 @@ function applyRewrites() {
         jsEdits += plan.edits.length;
     }
 
-    // 4) workspace/src/*.ts + startup.test.ts（正規表現ベース）
-    const wsTargets = existsSync(WS_SRC_DIR)
-        ? readdirSync(WS_SRC_DIR).filter((f) => f.endsWith('.ts')).map((f) => join(WS_SRC_DIR, f))
-        : [];
-    const startupTest = join(ROOT, 'workspace/__tests__/src/startup.test.ts');
-    if (existsSync(startupTest)) wsTargets.push(startupTest);
-    for (const abs of wsTargets) {
-        const plan = planTsRewrite(abs, fileMap);
-        if (plan.edits.length === 0) continue;
-        writeFileSync(abs, applyRawEdits(plan.code, plan.edits));
-        jsEdits += plan.edits.length;
-    }
-
     // 5) HTML
     for (const p of htmlTargets()) {
         const plan = planHtmlRewrite(p, fileMap);
@@ -569,7 +522,7 @@ function applyRewrites() {
         aliasEdits += plan.edits.length;
     }
 
-    // 6b) tests/**/*.ts の相対指定子・絶対パス指定子
+    // 6b) tests/**/*.ts の相対指定子
     for (const abs of tsTargets) {
         const plan = planTsRewrite(abs, fileMap);
         if (plan.edits.length === 0) continue;
@@ -597,7 +550,7 @@ function applyRewrites() {
     console.log(`JS書き換え適用: ${jsEdits}箇所`);
     console.log(`HTML書き換え適用: ${htmlEdits}箇所`);
     console.log(`@engineエイリアス書き換え適用: ${aliasEdits}箇所`);
-    console.log(`tests相対/絶対指定子書き換え適用: ${tsRelEdits}箇所`);
+    console.log(`tests相対指定子書き換え適用: ${tsRelEdits}箇所`);
     console.log(`Category E書き換え適用: ${categoryEApplied}箇所`);
 
     unlinkSync(CHECKPOINT_PATH);

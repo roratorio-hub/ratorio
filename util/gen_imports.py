@@ -23,7 +23,7 @@ from collections import defaultdict
 # 定数
 # ────────────────────────────────────────────────────────────────
 
-BASE = Path('/workspace/ratorio')
+BASE = Path(__file__).resolve().parent.parent
 
 TARGET_DIRS = [
     BASE / 'engine',

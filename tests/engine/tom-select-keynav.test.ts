@@ -13,7 +13,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-// @ts-expect-error -- vendored ビルドに型定義が無い
 import TomSelect from 'tom-select/base';
 
 const LIB_DIR = join(__dirname, '../../lib/tom-select');

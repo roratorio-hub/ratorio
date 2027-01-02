@@ -3,6 +3,7 @@ import os
 import re
 import tempfile
 import unittest
+from unittest.mock import patch
 from contextlib import redirect_stderr, redirect_stdout
 
 import capability_patch as cp
@@ -469,6 +470,16 @@ class PlanTest(unittest.TestCase):
     def test_コメント行のレコードは対象にならない(self):
         _, errors = cp.plan_all(make_dat(), [{'item_name': 'コメント', 'capabilities': []}], None)
         self.assertEqual(len(errors), 1)
+
+
+class DisplayPathTest(unittest.TestCase):
+    def test_別ドライブで相対パスにできない場合は絶対パスを表示する(self):
+        path = os.path.abspath('item.dat.js')
+        with patch.object(cp.os.path, 'relpath', side_effect=ValueError('different drives')):
+            self.assertEqual(cp.display_path(path), path)
+
+    def test_同じドライブでは相対パスを表示する(self):
+        self.assertEqual(cp.display_path(os.path.abspath('item.dat.js')), 'item.dat.js')
 
 
 class CommandTest(unittest.TestCase):

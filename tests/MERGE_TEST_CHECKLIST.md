@@ -33,25 +33,24 @@
 
 ## 1. 自動ハーネスで土台を固める（手動の前に必須）
 
-ステージング vs 本番を全要素突合する自動テスト `tests/integration/staging-vs-prod.test.ts` が
+ローカル vs 本番を全要素突合する自動テスト `tests/integration/calcx.test.ts` が
 C/D（値の同一性・例外検出）の大半を機械的に潰す。**手動の前に必ず実行**。
 
 ```bash
-cd /workspace/ratorio/tests
-pnpm test:staging-diff
+cd tests
+pnpm test:integration integration/calcx.test.ts
 ```
 
 カバー内容:
 
-- [ ] **Suite1** ステージング起動・職業変更・セーブ URL 読込で未捕捉例外ゼロ
-- [ ] **Suite2** 同一セーブデータ復元後、全 `OBJID_*` 要素の値がステージング＝本番
-- [ ] **Suite3** リロード 3 回で結果が安定（ESM 初期化レース検出）
-- [ ] **Suite4** 基本 LV→職業 LV→職業変更の操作後も値が本番一致
+- [ ] **Suite1** ローカル起動・職業変更・セーブ URL 読込で未捕捉例外ゼロ
+- [ ] **Suite2** 新形式の URL を復元・再出力してクエリ文字列が一致
+- [ ] **Suite3** 同一セーブデータ復元後、全 `OBJID_*` 要素と戦闘結果がローカルと本番で一致
 
 ### 要フィクスチャ（ここが肝）
 
 `tests/integration/fixtures/sample-savedata-new.md` / `-old.md` にセーブデータ URL を入れないと
-Suite2-4 はスキップされる。**多様な URL を入れるほど C/D の自動カバー率が上がる**。
+Suite2-3 はスキップされる。**多様な URL を入れるほど C/D の自動カバー率が上がる**。
 
 最低限そろえたい構成:
 

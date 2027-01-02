@@ -7,7 +7,7 @@
  * 本テストはオフラインで完結し、分割の各コミットで即座に回せる。
  *
  * 方式:
- *   1. 作業着手前に `node make-baseline.mjs` でツリーを scratchpad にコピーしておく
+ *   1. 作業着手前に `node make-baseline.mjs` でツリーを比較用のディレクトリにコピーしておく
  *      （git のブランチ操作は禁止事項のため、ただのディレクトリコピーで比較対象を作る）
  *   2. ベースラインと現在の作業ツリーを別ポートの静的サーバーで同時に配信
  *   3. 同一 URL（フィクスチャ + デフォルト状態）で両方を開き、
@@ -32,7 +32,7 @@ const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const WORKTREE_ROOT = join(__dirname, '../..');
 
 // make-baseline.mjs の DEFAULT_BASELINE_DIR と定義を揃えてある（どちらか一方だけ変えないこと）。
-const DEFAULT_BASELINE_DIR = '/tmp/claude-1000/-workspace/ed728728-d42e-44b1-ba49-4bedcc896dd7/scratchpad/split-baseline';
+const DEFAULT_BASELINE_DIR = join(WORKTREE_ROOT, 'tests/node_modules/.cache/split-baseline');
 const BASELINE_ROOT = process.env.SPLIT_BASELINE_DIR ?? DEFAULT_BASELINE_DIR;
 
 const FIXTURES_NEW_PATH = join(__dirname, 'fixtures/sample-savedata-new.md');
