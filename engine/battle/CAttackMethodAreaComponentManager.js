@@ -49,7 +49,7 @@ import {
          SKILL_ID_DEER_BREEZE, SKILL_ID_DEER_CANON, SKILL_ID_DIAMOND_DUST,
          SKILL_ID_DOUBLE_BOWLING_BASH, SKILL_ID_EARTH_GRAVE, SKILL_ID_EARTH_QUAKE,
          SKILL_ID_EIBINNA_KYUKAKU, SKILL_ID_ELECTRIC_WALK, SKILL_ID_ETERNAL_SLASH,
-         SKILL_ID_EXPLOSIVE_POWDER, SKILL_ID_FIRE_DANCE, SKILL_ID_FIRE_DRAGON_BREATH,
+         SKILL_ID_EXPLOSIVE_POWDER, SKILL_ID_FATAL_SHADOW_CRAW, SKILL_ID_FIRE_DANCE, SKILL_ID_FIRE_DRAGON_BREATH,
          SKILL_ID_FIRE_EXPANSION, SKILL_ID_FIRE_WALK, SKILL_ID_FROST_WEAPON,
          SKILL_ID_FUMASHURIKEN_KOUCHIKU, SKILL_ID_FUMASHURIKEN_NAGE,
          SKILL_ID_FUMASHURIKEN_RANKA, SKILL_ID_FUMASHURIKEN_SHOUAKU, SKILL_ID_GENBU_FU,
@@ -4430,6 +4430,13 @@ CAttackMethodAreaComponentManager.CreateNoticeBlock = function () {
 	// スキルIDで処理分岐
 	switch (attackMethodConf.GetSkillId()) {
 
+
+	case SKILL_ID_FATAL_SHADOW_CRAW:
+		objSpan = HtmlCreateElement("span", null);
+		HtmlCreateTextNode("※「習得スキル」でダーククローのLvを設定すると、初撃から効果が適用されます。", objSpan);
+		HtmlCreateElement("br", objSpan);
+		HtmlCreateTextNode("未習得の場合のみ、モンスター状態異常設定の「ダーククロー後の状態」を参照します。", objSpan);
+		break;
 
 	//----------------------------------------------------------------
 	// ルーンナイト：イグニッションブレイク

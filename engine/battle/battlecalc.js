@@ -2833,6 +2833,7 @@ export function ComputeBattleResult(retValArray) {
 	// 必ずクリティカルするスキルのクリティカル率の補正
 	switch (n_A_ActiveSkill) {
 		case SKILL_ID_PINGPOINT_ATTACK:
+		case SKILL_ID_FATAL_SHADOW_CRAW:
 			w_Cri = 100;
 			break;
 	}
@@ -5582,10 +5583,12 @@ export function ApplyAttackDamageAmplify(mobData, dmg){
 
 	// ダーククロー後の状態における、ダメージ増加の適用
 	// （二刀左手は適用除外）
-	if (n_A_ActiveSkill === SKILL_ID_FATAL_SHADOW_CRAW) {
-		// フェイタルシャドウクローの個別処理
-		// 習得Lvのダーククロー適用後にダメージ計算される
-		dmg += Math.floor(dmg * 30 * LearnedSkillSearch(SKILL_ID_DARK_CRAW) / 100);
+	// フェイタルシャドウクローは初撃から習得Lvを適用する。
+	// 未習得なら、他の近接攻撃と同様に対象に付与済みの効果を参照する。
+	const learnedDarkClawLv = n_A_ActiveSkill === SKILL_ID_FATAL_SHADOW_CRAW
+		? LearnedSkillSearch(SKILL_ID_DARK_CRAW) : 0;
+	if (learnedDarkClawLv > 0) {
+		dmg += Math.floor(dmg * 30 * learnedDarkClawLv / 100);
 	} else if (n_B_IJYOU[MOB_CONF_DEBUF_ID_DARK_CRAW_EFFECT] && n_Enekyori == 0) {
 		if (!n_NitouCalc) {
 			// 特定の戦闘エリアでの補正
