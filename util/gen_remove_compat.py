@@ -21,9 +21,8 @@ import re
 import sys
 from pathlib import Path
 
-BASE = Path(__file__).parent.parent  # /workspace/ratorio
+BASE = Path(__file__).parent.parent
 
-WORKSPACE_INTERFACE_DTS = BASE / 'workspace/src/common.d.ts'
 
 HTML_FILES = [
     BASE / 'ro4/m/calcx.html',
@@ -63,16 +62,6 @@ def collect_html_handler_symbols() -> set:
 
     return must_keep
 
-
-def collect_workspace_interface_symbols() -> set:
-    """Collect symbol names declared in workspace/src/common.d.ts (window interface)."""
-    keep = set()
-    if not WORKSPACE_INTERFACE_DTS.exists():
-        return keep
-    content = WORKSPACE_INTERFACE_DTS.read_text(encoding='utf-8')
-    for m in re.finditer(r'declare\s+(?:function|let|class)\s+([A-Za-z_]\w*)', content):
-        keep.add(m.group(1))
-    return keep
 
 
 # ---------------------------------------------------------------------------
@@ -527,10 +516,6 @@ def main():
     html_handlers = collect_html_handler_symbols()
     print(f'  HTML handlers ({len(html_handlers)}): {sorted(html_handlers)}')
 
-    print('Collecting workspace/ interface symbols...')
-    ws_interface = collect_workspace_interface_symbols()
-    print(f'  Workspace interface ({len(ws_interface)}): {sorted(ws_interface)}')
-    html_handlers = html_handlers | ws_interface
     print(f'  Combined keep-set: {len(html_handlers)} symbols')
     print()
 

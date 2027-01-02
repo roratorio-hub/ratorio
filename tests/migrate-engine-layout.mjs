@@ -39,7 +39,6 @@ const ROOT = resolve(__dirname, '..'); // ratorio/
 const ENGINE = join(ROOT, 'engine');
 const TESTS_DIR = join(ROOT, 'tests');
 const PAGES_DIR = join(ROOT, 'pages');
-const WS_SRC_DIR = join(ROOT, 'workspace/src');
 
 const mode = process.argv[2] || '--report';
 
@@ -234,30 +233,6 @@ function applyEdits(code, edits) {
         out = out.slice(0, e.range[0]) + JSON.stringify(e.newValue) + out.slice(e.range[1]);
     }
     return out;
-}
-
-// ─── Stage B2: .ts ファイル（正規表現。espreeが型注釈を読めないため。B-14と同一） ──
-
-const TS_SPEC_RE = /(\bfrom\s+|\bimport\s*\(\s*|vi\.mock\(\s*)(['"])((?:\.\.?\/)[^'"]*)\2/g;
-
-function planTsRewrite(absFilePath, fileMap) {
-    const code = readFileSync(absFilePath, 'utf8');
-    const edits = [];
-    let m;
-    TS_SPEC_RE.lastIndex = 0;
-    while ((m = TS_SPEC_RE.exec(code))) {
-        const value = m[3];
-        const quoteStart = m.index + m[1].length;
-        const valueStart = quoteStart + 1;
-        const valueEnd = valueStart + value.length;
-        const oldAbsTarget = resolve(dirname(absFilePath), value);
-        const newAbsTarget = mapAbs(fileMap, oldAbsTarget);
-        if (newAbsTarget === oldAbsTarget) continue;
-        let rel = toPosix(relative(dirname(absFilePath), newAbsTarget));
-        if (!rel.startsWith('.')) rel = './' + rel;
-        edits.push({ range: [valueStart, valueEnd], oldValue: value, newValue: rel, oldAbsTarget, newAbsTarget });
-    }
-    return { absFilePath, code, edits };
 }
 
 function applyRawEdits(code, edits) {
@@ -469,22 +444,6 @@ function report() {
     }
     console.log(`合計: ${pagesJsEdits}件`);
 
-    console.log('\n=== Stage B3: workspace/src/*.ts の書き換え計画 ===');
-    let tsEdits = 0;
-    const wsTargets = existsSync(WS_SRC_DIR)
-        ? readdirSync(WS_SRC_DIR).filter((f) => f.endsWith('.ts')).map((f) => join(WS_SRC_DIR, f))
-        : [];
-    const startupTest = join(ROOT, 'workspace/__tests__/src/startup.test.ts');
-    if (existsSync(startupTest)) wsTargets.push(startupTest);
-    for (const abs of wsTargets) {
-        const plan = planTsRewrite(abs, fileMap);
-        if (plan.edits.length > 0) {
-            console.log(`  ${toPosix(relative(ROOT, abs))}: ${plan.edits.length}件`);
-            tsEdits += plan.edits.length;
-        }
-    }
-    console.log(`合計: ${tsEdits}件`);
-
     console.log('\n=== Stage C: HTML の書き換え計画 ===');
     let totalHtmlEdits = 0;
     for (const p of htmlTargets()) {
@@ -543,7 +502,6 @@ function report() {
     for (const abs of pagesJsTargets()) {
         if (planJsRewrite(abs, fileMap).edits.length >= 0) handled.add(toPosix(relative(ROOT, abs)));
     }
-    for (const abs of wsTargets) handled.add(toPosix(relative(ROOT, abs)));
     for (const p of htmlTargets()) handled.add(toPosix(relative(ROOT, p)));
     for (const abs of tsTestTargets()) handled.add(toPosix(relative(ROOT, abs)));
     for (const f of CATEGORY_E_FILES) handled.add(f);
@@ -554,7 +512,7 @@ function report() {
 
     console.log('\n=== サマリ ===');
     console.log(`ファイル移動対象: ${fileMap.size}`);
-    console.log(`JS書き換え箇所: ${totalJsEdits + pagesJsEdits + tsEdits}`);
+    console.log(`JS書き換え箇所: ${totalJsEdits + pagesJsEdits}`);
     console.log(`HTML書き換え箇所: ${totalHtmlEdits}`);
     console.log(`@engineエイリアス書き換え箇所: ${aliasEdits}`);
     console.log(`Category E: ${categoryETotal}件中${categoryEChanged}件変化`);
@@ -564,7 +522,7 @@ function report() {
 // ─── apply-moves / apply-rewrites ───────────────────────────────────────
 
 const CHECKPOINT_PATH = process.env.MIGRATE_CHECKPOINT
-    ?? '/tmp/claude-1000/-workspace/8de40ffc-3c9d-436a-bf45-df3b85515b9a/scratchpad/migrate-engine-layout-filemap.json';
+    ?? join(__dirname, 'node_modules', 'migrate-engine-layout-filemap.json');
 
 function persistFileMap(fileMap) {
     const obj = {};
@@ -637,19 +595,6 @@ function applyRewrites() {
         const plan = planJsRewrite(abs, fileMap);
         if (plan.edits.length === 0) continue;
         writeFileSync(abs, applyEdits(plan.code, plan.edits));
-        jsEdits += plan.edits.length;
-    }
-
-    // 4) workspace/src/*.ts + startup.test.ts（正規表現ベース）
-    const wsTargets = existsSync(WS_SRC_DIR)
-        ? readdirSync(WS_SRC_DIR).filter((f) => f.endsWith('.ts')).map((f) => join(WS_SRC_DIR, f))
-        : [];
-    const startupTest = join(ROOT, 'workspace/__tests__/src/startup.test.ts');
-    if (existsSync(startupTest)) wsTargets.push(startupTest);
-    for (const abs of wsTargets) {
-        const plan = planTsRewrite(abs, fileMap);
-        if (plan.edits.length === 0) continue;
-        writeFileSync(abs, applyRawEdits(plan.code, plan.edits));
         jsEdits += plan.edits.length;
     }
 

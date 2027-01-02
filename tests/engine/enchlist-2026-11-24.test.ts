@@ -10,9 +10,9 @@ let g_constDataManager: any;
 let collect: (enchListId: number, before: any[]) => any[][];
 
 beforeAll(async () => {
-    g_constDataManager = (await import('/workspace/ratorio/engine/runtime/global.js')).g_constDataManager;
-    await import('/workspace/ratorio/engine/data/mig.enchlist.dat.js');
-    collect = (await import('/workspace/ratorio/engine/equip/hmcard.js')).RebuildCardSelectSubCollectEnchListData;
+    g_constDataManager = (await import('@engine/runtime/global.js')).g_constDataManager;
+    await import('@engine/data/mig.enchlist.dat.js');
+    collect = (await import('@engine/equip/hmcard.js')).RebuildCardSelectSubCollectEnchListData;
 });
 
 const findItemId = (name: string) => (ItemObjNew as any[]).findIndex((row) => row && row[8] === name);

@@ -24,8 +24,6 @@ const EXTRA_FILES = ['assets/toast.js'];
 
 // classic script（type="module" でない <script>）が定義する真のグローバルを収集する対象
 const CLASSIC_DIRS = ['lib'];
-// TypeScript 層（workspace/）が window に生やすシンボルを収集する対象
-const TS_DIR = 'workspace/src';
 
 // ブラウザ / JS 組み込み。ESLint の globals パッケージが無いため明示列挙する。
 const BUILTINS = new Set([
@@ -85,7 +83,7 @@ for (const f of EXTRA_FILES) {
     if (existsSync(p)) files.push(p);
 }
 
-// ── classic script / TypeScript 層が生やすグローバルの収集 ──
+// ── classic scriptが生やすグローバルの収集 ──
 function collectHostGlobals() {
     const names = new Set();
     let classicFiles = [];
@@ -97,24 +95,6 @@ function collectHostGlobals() {
         let m;
         const re = /^\s*(?:function\s+([A-Za-z_$][\w$]*)|var\s+([A-Za-z_$][\w$]*)\s*=)/gm;
         while ((m = re.exec(src))) names.add(m[1] || m[2]);
-    }
-    // workspace TS が window に生やすシンボル（Layer1 から bare 参照される）
-    const tsDir = join(ROOT, TS_DIR);
-    if (existsSync(tsDir)) {
-        let tsFiles = [];
-        (function w(d) {
-            for (const e of readdirSync(d)) {
-                const p = join(d, e);
-                if (statSync(p).isDirectory()) w(p);
-                else if (e.endsWith('.ts')) tsFiles.push(p);
-            }
-        })(tsDir);
-        const re = /\(\s*window\s+as\s+any\s*\)\.([A-Za-z_$][\w$]*)\s*=|declare\s+function\s+([A-Za-z_$][\w$]*)/g;
-        for (const f of tsFiles) {
-            let m;
-            const src = readFileSync(f, 'utf8');
-            while ((m = re.exec(src))) names.add(m[1] || m[2]);
-        }
     }
     return names;
 }
@@ -131,7 +111,7 @@ if (resurrected.length) {
     process.exit(1);
 }
 
-// engine-registry / bridge 経由で登録される Workspace I/F（window 残置の2件を含む）
+// engine-registry / bridge 経由で登録される 関数（window 残置の2件を含む）
 const REGISTRY_IF = new Set(['StAllCalc', 'AutoCalc']);
 
 // ── ESLint scope 解析で未解決 read を抽出 ──
@@ -169,7 +149,7 @@ for (const f of files) {
         if (m.fatal) { parseErrors++; continue; }
         const n = m.message;
         if (BUILTINS.has(n)) continue;
-        if (hostGlobals.has(n)) continue;    // classic script / TS 層のグローバル
+        if (hostGlobals.has(n)) continue;    // classic scriptのグローバル
         if (REGISTRY_IF.has(n)) continue;
         if (DEAD_CODE_ALLOWLIST.has(n)) continue;
         (hits[n] ||= []).push(`${rel}:${m.line}`);

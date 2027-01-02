@@ -320,7 +320,6 @@ function planStageF(relPath) {
     const abs = join(ROOT, relPath);
     const code = readFileSync(abs, 'utf8');
     const replaced = code
-        .split('/workspace/ratorio/roro/other/js/').join('/workspace/ratorio/pages/js/')
         .split('roro/other/').join('pages/');
     return { abs, code, replaced, changed: replaced !== code };
 }
@@ -488,7 +487,7 @@ function report() {
 // ─── apply-moves / apply-rewrites ───────────────────────────────────────
 
 const CHECKPOINT_PATH = process.env.MIGRATE_CHECKPOINT
-    ?? '/tmp/claude-1000/-workspace/48011b4b-866f-481b-95c4-70a5e4a99ff9/scratchpad/migrate-roro-dissolve-filemap.json';
+    ?? join(__dirname, 'node_modules', 'migrate-roro-dissolve-filemap.json');
 
 function persistFileMap(fileMap) {
     const obj = {};
