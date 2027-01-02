@@ -404,7 +404,7 @@ export function ClearCardSlot(eqpRgnId) {
  * @param itemId 変更後のアイテムＩＤ
  *-----------------------------------------------------------------------------------------------
  ************************************************************************************************/
-export function RebuildCardSelect(eqpRgnId, itemId) {
+export function RebuildCardSelect(eqpRgnId, itemId, cardChoices) {
 
 	var objidPrifix = "";
 	var objSelect = null;
@@ -484,7 +484,7 @@ export function RebuildCardSelect(eqpRgnId, itemId) {
 
 
 	// 選択肢を求めて、欄を構築する
-	BuildUpCardSlots(eqpRgnId, CollectCardSlotChoices(eqpRgnId, itemId), objArySlots);
+	BuildUpCardSlots(eqpRgnId, cardChoices ?? CollectCardSlotChoices(eqpRgnId, itemId), objArySlots);
 
 }
 

@@ -591,9 +591,18 @@ CMonsterMapAreaComponentManager.GetMonsterId = function () {
  */
 CMonsterMapAreaComponentManager.ChangeSelect = function (categoryId, mapId, monsterId, bResetWhenFailed) {
 	const selectedArray = [];
-	selectedArray.push(CMonsterMapAreaComponentManager.customSelectCategory.ChangeSelectedDataId(categoryId, bResetWhenFailed));
-	selectedArray.push(CMonsterMapAreaComponentManager.customSelectMap.ChangeSelectedDataId(mapId, bResetWhenFailed));
-	selectedArray.push(CMonsterMapAreaComponentManager.customSelectMonster.ChangeSelectedDataId(monsterId, bResetWhenFailed));
+	// ロード中は地域→マップ→モンスターの各段階で戦闘計算を行わない。
+	// 選択肢の連動はそのまま行い、対人・手入力・攻撃設定がそろってからロード側で計算する。
+	const monster = CMonsterMapAreaComponentManager.customSelectMonster;
+	const recalculate = monster.bRecalculate;
+	monster.bRecalculate = false;
+	try {
+		selectedArray.push(CMonsterMapAreaComponentManager.customSelectCategory.ChangeSelectedDataId(categoryId, bResetWhenFailed));
+		selectedArray.push(CMonsterMapAreaComponentManager.customSelectMap.ChangeSelectedDataId(mapId, bResetWhenFailed));
+		selectedArray.push(monster.ChangeSelectedDataId(monsterId, bResetWhenFailed));
+	} finally {
+		monster.bRecalculate = recalculate;
+	}
 	CMonsterMapAreaComponentManager.RebuildControls();
 	// バリカタ情報をサジェストする
 	CMonsterMapAreaComponentManager.updateMonsterSuggest(monsterId);

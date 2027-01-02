@@ -90,6 +90,114 @@ async function outputQuery(page: Page): Promise<string> {
     return url.split('?')[1] ?? '';
 }
 
+describe('ブラウザの保存枠からの復元', () => {
+    it('速度ポーションなしのセーブに戻すと、直前のポーションが残らない', async () => {
+        const page = await openCalcx();
+        try {
+            const initial = await outputQuery(page);
+            await page.fill('#OBJID_INPUT_SAVE_NAME_MIG', '未使用');
+            await page.click('#OBJID_BUTTON_SAVE_SAVE_DATA_MIG');
+            await page.selectOption('#OBJID_SPEED_POT', '1');
+            expect(await page.inputValue('#OBJID_SPEED_POT')).toBe('1');
+            await page.click('#OBJID_BUTTON_LOAD_SAVE_DATA_MIG');
+            await waitForCalcxIdle(page);
+            expect(await page.inputValue('#OBJID_SPEED_POT')).toBe('0');
+            expect(await outputQuery(page)).toBe(initial);
+        } finally {
+            await page.context().close();
+        }
+    });
+
+    it('連続ロードで検索欄を再利用し、地域の先頭候補とカード欄の選択を保つ', async () => {
+        const page = await openCalcx();
+        const errors: string[] = [];
+        page.on('pageerror', error => errors.push(error.message));
+        try {
+            await loadUrl(page, entries[6].query);
+            const initial = await page.evaluateHandle(() => {
+                const select = (selector: string) => document.querySelector(selector) as HTMLSelectElement;
+                return { job: select('#OBJID_SELECT_JOB').nextElementSibling, card: select('#OBJID_ARMS_RIGHT_CARD_1') };
+            });
+            for (const i of [0, 1, 4, 6]) {
+                await loadUrl(page, entries[i].query);
+                const result = await page.evaluate(({ job, card }) => {
+                    type Searchable = HTMLSelectElement & { tomselect?: { getValue(): string } };
+                    const category = document.querySelector<HTMLSelectElement>('.OBJID_MONSTER_MAP_CATEGORY')!;
+                    const fields = Array.from(document.querySelectorAll<Searchable>('select.tomselected'));
+                    return {
+                        sameJob: !!job && job === document.querySelector('#OBJID_SELECT_JOB')?.nextElementSibling,
+                        sameCard: card === document.querySelector('#OBJID_ARMS_RIGHT_CARD_1'),
+                        first: category.options[0].value,
+                        mismatches: fields.filter(el => el.value !== el.tomselect?.getValue()).map(el => el.id),
+                    };
+                }, initial);
+                expect(result.sameJob && result.sameCard).toBe(true);
+                expect(result.first).toMatch(/^\d+$/);
+                expect(result.mismatches).toEqual([]);
+                expect(await outputQuery(page)).toBe(entries[i].query);
+            }
+            expect(errors).toEqual([]);
+        } finally {
+            await page.context().close();
+        }
+    }, 90000);
+
+    it('全項目の自動再計算が有効でも、復元中にカードごとの変更通知を出さない', async () => {
+        const page = await openCalcx();
+        try {
+            const { query } = entries[0];
+            await loadUrl(page, query);
+            const expectedCards = await snapshotCards(page);
+            const expectedResult = await page.textContent('#BATTLE_RESULT_BASIC');
+            await page.selectOption('#OBJID_SELECT_SAVE_DATA_MIG', '1');
+            await page.fill('#OBJID_INPUT_SAVE_NAME_MIG', '装備あり');
+            await page.click('#OBJID_BUTTON_SAVE_SAVE_DATA_MIG');
+
+            // 別の初期状態から読み込んで、以前の画面の値が残るだけのケースを除く。
+            await gotoCalcx(page, `${baseUrl}/ro4/m/calcx.html`);
+            await page.check('#OBJID_SWITCH_SAVE_CTRL_MIG');
+            await page.check('#OBJID_SWITCH_ATTACK_SETTING_MIG');
+            await page.selectOption('#OBJID_INPUT_ATTACK_METHOD_AUTO_CALC', '3');
+            await page.selectOption('#OBJID_SELECT_SAVE_DATA_MIG', '1');
+            // このページ内だけで計測する。装備と攻撃方法の確定時に各1回、途中の仮装備では計算しない。
+            const statusCalls = await page.evaluateHandle(`(async () => {
+                const bridge = await import('/engine/bridge/stallcalc-bridge.js');
+                const shell = await import('/engine/status/stallcalc-shell.js');
+                const calls = { count: 0 };
+                bridge.__registerFootFunctions({ StAllCalc(...args) {
+                    calls.count++;
+                    return shell.StAllCalc(...args);
+                } });
+                return calls;
+            })()`);
+            const changes = await page.evaluateHandle(() => {
+                const ids: string[] = [];
+                document.addEventListener('change', (event) => {
+                    const id = (event.target as HTMLElement).id;
+                    if (/_CARD_\d$/.test(id)) ids.push(id);
+                }, true);
+                return ids;
+            });
+            await page.click('#OBJID_BUTTON_LOAD_SAVE_DATA_MIG');
+            await waitForCalcxIdle(page);
+            expect(await statusCalls.jsonValue()).toEqual({ count: 2 });
+            expect(await page.inputValue('#OBJID_INPUT_SAVE_NAME_MIG')).toBe('装備あり');
+            expect(await snapshotCards(page)).toEqual(expectedCards);
+            expect(await page.textContent('#BATTLE_RESULT_BASIC')).toBe(expectedResult);
+            expect(await outputQuery(page)).toBe(query);
+            expect(await changes.jsonValue()).toEqual([]);
+            // 復元後の手動操作では引き続き再計算する。
+            const recalculate = await page.evaluate(`
+                import('/engine/monster/CMonsterMapAreaComponentManager.js')
+                    .then(m => m.CMonsterMapAreaComponentManager.customSelectMonster.bRecalculate)
+            `);
+            expect(recalculate).toBe(true);
+        } finally {
+            await page.context().close();
+        }
+    }, 120000);
+});
+
 describe('ランダムオプション表示のままセーブデータをロードする', () => {
     if (entries.length === 0) {
         it('フィクスチャなし', () => { console.warn('sample-savedata-new.md にエントリがありません'); });

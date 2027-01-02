@@ -11,7 +11,6 @@ import { IsSameJobClass } from "../data/mig.job.h.js";
 import { g_timeItemConf, g_timeItemConfEffective } from "../runtime/global.js";
 import { g_pureStatus } from "../chara/hmjob.js";
 import { n_A_Arrow, n_A_BaseLV } from "../runtime/ro4-state.js";
-import { toSafeBigInt } from "../runtime/util.js";
 import { SplitBaseLvOverEx } from "../equip/item-sp-baselv-ex.js";
 import { ARROW_ID_ZOKUSE_ZIDO_YA_ATK30, ArrowOBJNew } from "../equip/arrow.dat.js";
 import { CardObjNew } from "../equip/card.dat.js";
@@ -249,7 +248,7 @@ export function GetEquippedSPSubEquip(spid, invalidItemIdArray, bListUp, bExact)
 			}
 
 			// 純粋なステータスが30上がる度に条件を取得
-			let base_flag = toSafeBigInt(ITEM_SP_PURE_STR_BY_30_OFFSET);
+			const base_flag = ITEM_SP_PURE_STR_BY_30_OFFSET;
 			if (spDefRemain > base_flag) {
 				spDefPureStatusBy = parseInt(spDefRemain / base_flag);
 				if (1 <= spDefPureStatusBy && spDefPureStatusBy <= 6) {
@@ -477,7 +476,7 @@ export function GetEquippedSPSubShadow(spid, invalidItemIdArray, bListUp, bExact
 			}
 
 			// 純粋なステータスが30上がる度に条件を取得
-			let base_flag = toSafeBigInt(ITEM_SP_PURE_STR_BY_30_OFFSET);
+			const base_flag = ITEM_SP_PURE_STR_BY_30_OFFSET;
 			if (spDefRemain > base_flag) {
 				spDefPureStatusBy = parseInt(spDefRemain / base_flag);
 				if (1 <= spDefPureStatusBy && spDefPureStatusBy <= 6) {
@@ -823,7 +822,7 @@ export function GetEquippedSPSubSPCardAndElse(spid, invalidCardIdArray, bListUp)
 			}
 
 			// 純粋なステータスが30上がる度に条件を取得
-			let base_flag = toSafeBigInt(ITEM_SP_PURE_STR_BY_30_OFFSET);
+			const base_flag = ITEM_SP_PURE_STR_BY_30_OFFSET;
 			if (spDefRemain > base_flag) {
 				spDefPureStatusBy = parseInt(spDefRemain / base_flag);
 				if (1 <= spDefPureStatusBy && spDefPureStatusBy <= 6) {
@@ -990,7 +989,7 @@ export function GetEquippedSPSubSPCardAndElse(spid, invalidCardIdArray, bListUp)
 			}
 
 			// 純粋なステータスが30上がる度に条件を取得
-			let base_flag = toSafeBigInt(ITEM_SP_PURE_STR_BY_30_OFFSET);
+			const base_flag = ITEM_SP_PURE_STR_BY_30_OFFSET;
 			if (spDefRemain > base_flag) {
 				spDefPureStatusBy = parseInt(spDefRemain / base_flag);
 				if (1 <= spDefPureStatusBy && spDefPureStatusBy <= 6) {
@@ -1175,7 +1174,7 @@ export function GetEquippedSPSubSPPet(spid, invalidPetIdArray, bListUp) {
 		spDefValue = petData[ PET_DATA_INDEX_SPBEGIN + spDefIdx + 1 ];
 
 		// 純粋なステータスが30上がる度に条件を取得
-		let base_flag = toSafeBigInt(ITEM_SP_PURE_STR_BY_30_OFFSET);
+		const base_flag = ITEM_SP_PURE_STR_BY_30_OFFSET;
 		if (spDefRemain > base_flag) {
 			spDefPureStatusBy = parseInt(spDefRemain / base_flag);
 			if (1 <= spDefPureStatusBy && spDefPureStatusBy <= 6) {
@@ -1742,7 +1741,7 @@ export function CheckSpDefRefineOver(spDefRemain, eqpRefined) {
 export function CheckSpDefTransendenceOver(spDefRemain, eqpTranscendence) {
 	var baseFlag, requireTranscendence;
 	// 超越条件が指定されている場合
-	baseFlag = toSafeBigInt(ITEM_SP_TRANSCENDENCE_1);
+	baseFlag = ITEM_SP_TRANSCENDENCE_1;
 	if (spDefRemain >= baseFlag) {
 		// BigInt の場合、小数点以下が自動的に切り捨てられる
 		requireTranscendence = parseInt(spDefRemain / baseFlag);
@@ -1768,7 +1767,7 @@ export function CheckSpDefTransendenceOver(spDefRemain, eqpTranscendence) {
 export function CheckSpDefEquipmentLocation(spDefRemain, location) {
 	var baseFlag, requireEquipLocation;
 	// アイテムSPで装備部位が指定されている場合
-	baseFlag = toSafeBigInt(ITEM_SP_EQUIPMENT_LOCATION_BODY);
+	baseFlag = ITEM_SP_EQUIPMENT_LOCATION_BODY;
 	if (spDefRemain >= baseFlag) {
 		// BigInt の場合、小数点以下が自動的に切り捨てられる
 		requireEquipLocation = parseInt(spDefRemain / baseFlag);
