@@ -538,7 +538,7 @@ describe('ro4/m/calcx.html 起動テスト', () => {
 
             result = await page.evaluate(async () => {
                 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-                const fail = { found: false, headBefore: 0, headAfter: 0 };
+                const fail = { found: false, headBefore: 0, headAfter: 0, tsBefore: -1, tsAfter: -1 };
                 const job = document.getElementById('OBJID_SELECT_JOB') as
                     (HTMLSelectElement & { tomselect?: { setValue(v: string): void } }) | null;
                 if (!job) return fail;
