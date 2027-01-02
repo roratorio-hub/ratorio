@@ -352,43 +352,28 @@ export class CSaveController {
 		return this.getDisplayName(index);
 	}
 
-	/**
-	 * URLへデータを出力する.
-	 * @returns {string} データURL文字列（クエリ部分のみ）
-	 */
+	/** 計算済みの状態を、旧版の loadFromURL でも読み込めるゼロ圧縮形式で返す。 */
+	static #encodeBase () {
+		const manager = this.getSaveDataManagerCur();
+		return this.bJSON ? manager.encodeToJSON() : CSaveDataConverter.CompressDataTextMIG(manager.encodeToURL());
+	}
+
+	/** Clip 側で計算済み。個別に dx 化せず、出力時の Zstd で本体・各履歴の共通部分を参照させる。 */
+	static encodeForClip () {
+		return this.bJSON ? this.encodeToURL() : this.#encodeBase();
+	}
+
+	/** URLへデータを出力する。 */
 	static encodeToURL (Chart = false) {
 		try {
 			calc();
-			if (!CSaveController.#saveDataManagerCur){
-				CSaveController.#saveDataManagerCur = new CSaveDataManager();
-			}
-
-			let baseData;
-			if (CSaveController.bJSON) {
-				// basedata をシリアライズ
-				baseData = CSaveController.#saveDataManagerCur.encodeToJSON();
-			}
-			else {
-				baseData = CSaveController.#saveDataManagerCur.encodeToURL();
-				baseData = CSaveDataConverter.CompressDataTextMIG(baseData);
-			}
-
-			// chartdata をシリアライズ
-			let chartData = null;
-			const hasClipData = g_Chart != null && g_Chart.data?.datasets?.[0]?.data?.length > 0;
-			if (hasClipData && Chart !== false) {
+			const baseData = this.#encodeBase();
+			let chartData;
+			if (Chart !== false && g_Chart?.data?.datasets?.[0]?.data?.length > 0) {
 				if (confirm("【重要】クリップデータを保存しますか？")) {
 					chartData = this.#serializeChartData(g_Chart);
-					if (chartData.length > 4000) {
-						if (!confirm("【重要】URLが長くなりアドレスバーから読み込めない恐れがあります。\n\nURL入力ボタンからなら読み込めます。このままクリップデータを保存しますか？")) {
-							chartData = null;
-						}
-					}
 				}
 			}
-
-			console.debug('[encodeToURL]', 'Base Data Size:', baseData.length);
-			console.debug('[encodeToURL]', 'Chart Data Size:', chartData ? chartData.length : 0);
 
 			// 1度だけ JSON 化
 			const dataObj = {
@@ -397,16 +382,16 @@ export class CSaveController {
 			};
 
 			const jsonString = JSON.stringify(dataObj);
-
-			console.debug('[encodeToURL]', 'jsonString for AI:', jsonString);
-
 			const inputBytes = this.stringToByteArray(jsonString);
 
 			const compressed = zstdCompressSync(inputBytes);
-			console.debug('[encodeToURL]', 'Compressed Data Size:', compressed.length);
 			const base64String = uint8ArrayToBase64(compressed);
-			return `dx${base64String}`;
-
+			const query = `dx${base64String}`;
+			// 実際に出力するクエリが長い場合だけ、クリップなしでの再出力を選べるようにする。
+			if (chartData && query.length > 4000 && !confirm("【重要】URLが長くなりアドレスバーから読み込めない恐れがあります。\n\nURL入力ボタンからなら読み込めます。このままクリップデータを保存しますか？")) {
+				return this.encodeToURL(false);
+			}
+			return query;
 		} catch (ex) {
 			console.error('[encodeToURL]', ex);
 			return "";

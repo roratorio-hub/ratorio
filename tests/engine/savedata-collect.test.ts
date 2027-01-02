@@ -21,8 +21,9 @@ vi.mock('@engine/monster/monster.dat.js', async (importActual) => {
 // 参照するため、職データを先にロードしておく（tests/engine/BuffJobSpecificSelf.test.ts と同型）。
 import '@engine/data/mig.job.dat.js';
 import {
-    buildSaveDataUnitsFromState, extractSaveModelFromState,
+    buildSaveDataUnitsFromState, extractSaveModelFromState, omitEmptyEquipment,
 } from '@engine/savedata/savedata-collect.js';
+import { ITEM_ID_NOEQUIP_HEAD_TOP, ITEM_ID_NOEQUIP_HEAD_MID, ITEM_ID_NOEQUIP_HEAD_UNDER, ITEM_ID_NOEQUIP_ACCESSORY } from '@engine/equip/item.dat.js';
 import { EQUIP_REGION_ID_ARMS } from '@engine/const/EnumEquipRegionId.js';
 import { ResetEquipSlotState, SetSlotCardId } from '@engine/equip/equip-slot-state.js';
 import { CSaveDataConst } from '@engine/savedata/CSaveDataConst.js';
@@ -494,6 +495,32 @@ describe('savedata-collect.js', () => {
                 u.constructor.type === SAVE_DATA_UNIT_TYPE_EQUIPABLE
                 && Number(u.getProp(CSaveDataConst.propNameEquipItemDefID)) === defId);
         }
+
+        it('装備なしは精錬・超越欄のない部位だけを省き、カード等を含む定義を保持する', () => {
+            const K = CSaveDataConst;
+            const equip = Array(12).fill(0).map((_, i) => 100 + i);
+            equip[2] = ITEM_ID_NOEQUIP_HEAD_TOP;
+            equip[3] = ITEM_ID_NOEQUIP_HEAD_MID;
+            equip[4] = ITEM_ID_NOEQUIP_HEAD_UNDER;
+            equip[9] = equip[10] = ITEM_ID_NOEQUIP_ACCESSORY;
+            set_n_A_Equip(equip);
+            const full = buildSaveDataUnitsFromState();
+            const withCard = findEquipableByDefId(full, 10)!;
+            withCard.setProp(K.propNameCardID1, 123);
+            withCard.doCompaction();
+            const units = omitEmptyEquipment(full);
+            const region = units.find((u: any) => u.constructor.type === SAVE_DATA_UNIT_TYPE_EQUIP_REGIONS
+                && Number(u.getProp(K.propNameDataKind)) === K.eqpRgnKindItem)!;
+            expect(units.length).toBe(full.length - 3);
+            for (const id of [4, 5, 11]) expect(findEquipableByDefId(units, id)).toBeUndefined();
+            expect(findEquipableByDefId(units, 3)).toBeDefined();
+            expect(findEquipableByDefId(units, 10)?.getProp(K.propNameCardID1)).toBe(123n);
+            expect(region.getProp(K.propNameEqpRgnHeadMid)).toBe(0n);
+            expect(region.getProp(K.propNameEqpRgnHeadUnder)).toBe(0n);
+            expect(region.getProp(K.propNameEqpRgnAccessory1)).toBe(10n);
+            expect(region.getProp(K.propNameEqpRgnAccessory2)).toBe(0n);
+            expect(region.getProp(K.propNameEqpRgnArrow)).toBe(11n);
+        });
 
         it('アイテム装備は11部位すべてに装備定義ID(eqpRgnId+1)を割り当てる（itemIdが0の部位はisEmptyUnit()によりユニット自体が出力されない）', () => {
             // 全11部位を装備済みにする（1つでも0のままだとそのユニットはisEmptyUnit()で

@@ -463,7 +463,7 @@ export class CSaveDataManager {
 		// 変換だったが、メンバ変数の配列を置き換える点は変わらないため、データ追記は
 		// これ以降に行う。B-33 B2-2で装備/シャドウ装備/プレイヤー状態異常も
 		// buildSaveDataUnitsFromState() 側に統合済み）。
-		this.#saveDataUnitArray = buildSaveDataUnitsFromState();
+		this.#saveDataUnitArray = buildSaveDataUnitsFromState({ omitEmpty: !funcModifyCharaUnit });
 
 		// CHARAユニットの差し替え（職業変更「維持ON」用。旧: SaveSystem()のfuncSaveDataModify
 		// 経由でSaveData[1]（職業ID）/[11]（自動レベル調整）を書き換えていた処理の置き換え）
@@ -741,6 +741,10 @@ export class CSaveDataManager {
 		g_objCharaConfDebuff.RefreshControlCSS();
 		// SKILL_BUFF_MUSIC（演奏/踊り系スキル）は機能削除済み — ユニットのパースは互換のため残るが適用しない
 		funcCallApplyBuffLv(this, SAVE_DATA_UNIT_TYPE_SKILL_BUFF_GUILD, n_A_PassSkill4);
+		// 食品・速度ポーションがすべて未使用ならユニット自体が省略される。
+		if (idxMap.get(SAVE_DATA_UNIT_TYPE_ITEM_BUFF) === undefined) {
+			HtmlSetObjectValueById("OBJID_SPEED_POT", 0);
+		}
 		funcCallApplyCompositBuff(this, SAVE_DATA_UNIT_TYPE_ITEM_BUFF, n_A_PassSkill7);
 		funcCallApplyTimeBuffID(this, SAVE_DATA_UNIT_TYPE_TIME_BUFF, g_timeItemConf);
 		funcCallApplyAutoSpell(this, SAVE_DATA_UNIT_TYPE_AUTO_SPELLS, n_A_PassSkill5);
@@ -1069,7 +1073,11 @@ export class CSaveDataManager {
 			return;
 		}
 		const objIDRefinedMap = objIDRefinedMapMap.get(equipRegionKind);
+		// 素手など装備定義のない部位には値が設定されない。復元前に前回の超越段階を消す。
 		const objIDTranscendenceMap = objIDTranscendenceMapMap.get(equipRegionKind);
+		if (objIDTranscendenceMap) {
+			for (const id of objIDTranscendenceMap.values()) HtmlSetObjectValueById(id, 0);
+		}
 
 		// 装備領域データユニットを取得
 		const saveDataUnitEqpRgn = this.#saveDataUnitArray[idxUnitEqpRgn];

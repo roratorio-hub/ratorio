@@ -450,7 +450,7 @@ export function buildHistoryPanel(restoredChartData = null) {
             mgr.ReCalcManager();
             calc();
             LoadTomSelect();
-            const metadata = { "memo": "", "url": registryGet('CSaveController').encodeToURL() };
+            const metadata = { "memo": "", "url": registryGet('CSaveController').encodeForClip() };
             if (HtmlGetObjectCheckedById("clip_with_memo", false)) {
                 const memo = prompt("clipメモ");
                 if (memo) metadata["memo"] = memo;
