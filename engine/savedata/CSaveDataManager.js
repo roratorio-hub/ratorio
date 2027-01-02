@@ -741,6 +741,10 @@ export class CSaveDataManager {
 		g_objCharaConfDebuff.RefreshControlCSS();
 		// SKILL_BUFF_MUSIC（演奏/踊り系スキル）は機能削除済み — ユニットのパースは互換のため残るが適用しない
 		funcCallApplyBuffLv(this, SAVE_DATA_UNIT_TYPE_SKILL_BUFF_GUILD, n_A_PassSkill4);
+		// 食品・速度ポーションがすべて未使用ならユニット自体が省略される。
+		if (idxMap.get(SAVE_DATA_UNIT_TYPE_ITEM_BUFF) === undefined) {
+			HtmlSetObjectValueById("OBJID_SPEED_POT", 0);
+		}
 		funcCallApplyCompositBuff(this, SAVE_DATA_UNIT_TYPE_ITEM_BUFF, n_A_PassSkill7);
 		funcCallApplyTimeBuffID(this, SAVE_DATA_UNIT_TYPE_TIME_BUFF, g_timeItemConf);
 		funcCallApplyAutoSpell(this, SAVE_DATA_UNIT_TYPE_AUTO_SPELLS, n_A_PassSkill5);
