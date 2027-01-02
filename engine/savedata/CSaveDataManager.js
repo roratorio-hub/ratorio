@@ -81,7 +81,7 @@ import { RefreshMobConfPlayerControlCSS, RefreshMobConfPlayerSelectAreaHeader, n
 import { SetEquipRndOptTable } from "../equip/rndopttype.h.js";
 import { serializeSaveDataUnitsToJSON } from "./CSaveDataUnitJsonCodec.js";
 import { buildSaveDataUnitsFromState } from "./savedata-collect.js";
-import { RebuildSlotDisplay, RefreshRndOptEnablity, RefreshSlotDisplay, SaveSlotStateShadowCardAll } from "../equip/slotpager.js";
+import { RebuildSlotDisplay, RefreshRndOptEnablity, SaveSlotStateShadowCardAll } from "../equip/slotpager.js";
 import { HtmlGetObjectValueByIdAsInteger, HtmlSetObjectCheckedById, HtmlSetObjectValueById, HtmlSelectObjectValueAsInteger, SetStatefullData, floorBigInt32, floorBigInt40 } from "../runtime/util.js";
 import { Click_A1 } from "../ui/BuffJobSpecificSelf.js";
 import { Click_A4 } from "../ui/BuffGuildAndGospel.js";
@@ -1138,8 +1138,6 @@ export class CSaveDataManager {
 			if (eqpRgnID === undefined) {
 				continue;
 			}
-			RebuildSlotDisplay(eqpRgnID, itemID);
-
 			// カードデータの読み込み
 			const cardCategoryIDArray = [
 				saveDataUnitItemDef.getProp(CSaveDataConst.propNameCardCategoryID1),
@@ -1155,7 +1153,7 @@ export class CSaveDataManager {
 			];
 			const slotChoices = CollectCardSlotChoices(eqpRgnID, itemID);
 			// change を発火すると1枠ごとに途中の装備で再計算される。
-			// 実在する組み合わせに直して正本に書き、表示は下の RefreshSlotDisplay でまとめて行う。
+			// 実在する組み合わせに直して正本に書き、表示はランダムオプションの復元後にまとめる。
 			for (let idxSlot = 0; idxSlot < slotChoices.length; idxSlot++) {
 				const { cardId, enchListId } = NormalizeCardSelection(
 					slotChoices[idxSlot], Number(cardIDArray[idxSlot] ?? 0), Number(cardCategoryIDArray[idxSlot] ?? 0)
@@ -1186,8 +1184,8 @@ export class CSaveDataManager {
 				SetEquipRndOptTable(eqpRgnID, idxSlot, rndOptIDArray[idxSlot], rndOptValueArray[idxSlot])
 			}
 
-			// 表示中の欄へ、正本の値を反映する
-			RefreshSlotDisplay(eqpRgnID);
+			// 選択肢は正規化に使ったものを再利用し、復元済みの値で表示を一度だけ構築する。
+			RebuildSlotDisplay(eqpRgnID, itemID, slotChoices);
 		}
 	}
 

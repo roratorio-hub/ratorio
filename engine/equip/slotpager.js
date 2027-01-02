@@ -174,10 +174,10 @@ export function RefreshSlotDisplay(eqpRgnId) {
  *-----------------------------------------------------------------------------------------------
  * @return なし
  ************************************************************************************************/
-export function RebuildSlotDisplay(eqpRgnId, itemId) {
+export function RebuildSlotDisplay(eqpRgnId, itemId, cardChoices) {
 
 	if (GetSlotMode() == SLOTPAGER_MODE_CARD) {
-		RebuildCardSelect(eqpRgnId, itemId);
+		RebuildCardSelect(eqpRgnId, itemId, cardChoices);
 		SetCardSlotEnability(eqpRgnId);
 	}
 	else {

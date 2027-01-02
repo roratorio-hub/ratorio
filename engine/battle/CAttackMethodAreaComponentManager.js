@@ -734,7 +734,8 @@ CAttackMethodAreaComponentManager.RefreshControls = function () {
 	// オブジェクトのアクティブ状態の復元
 	//--------------------------------
 
-	if (objActive) {
+	// 同じ要素への focus() でもレイアウトが同期される。欄の再構築で外れたときだけ戻す。
+	if (objActive && objActive !== document.activeElement) {
 		objActive.focus();
 	}
 };
