@@ -124,7 +124,7 @@ export function SetSuperNoviceFullWeapon(bFull) {
  * ステータスや装備などを初期化して職業変更する
  * @param {string} jobId
  */
-export function changeJobSettings(jobId) {
+export function changeJobSettings(jobId, { restoring = false } = {}) {
 	const selectJobElem = document.getElementById("OBJID_SELECT_JOB");
 	if (selectJobElem) {
 		// 職業IDが引数で渡されなかった時用のコード
@@ -205,7 +205,7 @@ export function changeJobSettings(jobId) {
 	if (n_Nitou) {
 		set_n_Nitou(false);
 	}
-	OnChangeArmsTypeLeft(ITEM_KIND_NONE);
+	OnChangeArmsTypeLeft(ITEM_KIND_NONE, { restoring });
 
 	// 武器種類選択セレクトボックスの設定
 	//var jobData = g_constDataManager.GetDataObject(CONST_DATA_KIND_JOB, jobId);
@@ -228,7 +228,7 @@ export function changeJobSettings(jobId) {
 		}
 	}
 	// 武器選択セレクトボックスの設定
-	OnChangeArmsTypeRight(ITEM_KIND_NONE);
+	OnChangeArmsTypeRight(ITEM_KIND_NONE, { restoring });
 	// 防具選択欄を再構築
 	RebuildArmorsSelect();
 	// シャドウ装備
@@ -256,7 +256,7 @@ export function changeJobSettings(jobId) {
  *-----------------------------------------------------------------------------------------------
  * @return なし
  ************************************************************************************************/
-export function OnChangeArmsTypeRight(itemKind){
+export function OnChangeArmsTypeRight(itemKind, { restoring = false } = {}){
 
 	var idx = 0;
 
@@ -386,7 +386,7 @@ export function OnChangeArmsTypeRight(itemKind){
 
 			// 二刀流が解除される場合は、左手装備をクリア
 			if (n_Nitou) {
-				OnChangeArmsTypeLeft(ITEM_KIND_NONE);
+				OnChangeArmsTypeLeft(ITEM_KIND_NONE, { restoring });
 			}
 
 			set_n_Nitou(false);
@@ -411,6 +411,10 @@ export function OnChangeArmsTypeRight(itemKind){
 		if (!n_Nitou) {
 			HtmlRemoveAllChild(document.getElementById("OBJID_SPAN_SWAP_ARMS"));
 		}
+
+		// ロードではこの後に実際の武器・カードを設定し、全装備の復元後に StAllCalc する。
+		// 選択肢の先頭を仮装備して再計算すると、途中の値で攻撃欄まで作り直してしまう。
+		if (restoring) return;
 
 		// 装備を更新（選択セレクトボックスの先頭要素）
 		OnChangeEquip(EQUIP_REGION_ID_ARMS, parseInt(eval(_cf.OBJID_ARMS_RIGHT.value)));
@@ -518,7 +522,7 @@ export function RebuildArmsRightSelect() {
  *-----------------------------------------------------------------------------------------------
  * @return なし
  ************************************************************************************************/
-export function OnChangeArmsTypeLeft(itemKind){
+export function OnChangeArmsTypeLeft(itemKind, { restoring = false } = {}){
 
 	var idx = 0;
 
@@ -634,6 +638,8 @@ export function OnChangeArmsTypeLeft(itemKind){
 
 	// 左手武器選択欄の再構築
 	RebuildArmsLeftSelect();
+	// 右手と同様、ロード中は仮の左手装備を計算しない。スロットは ClearEquip で初期化済み。
+	if (restoring) return;
 	OnChangeEquip(EQUIP_REGION_ID_ARMS_LEFT, HtmlGetObjectValueById("OBJID_ARMS_LEFT", ITEM_ID_SUDE));
 
 	// 左手武器、および盾のカード欄を再構築

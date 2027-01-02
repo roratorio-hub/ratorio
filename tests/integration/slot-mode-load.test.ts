@@ -125,6 +125,17 @@ describe('ブラウザの保存枠からの復元', () => {
             await page.check('#OBJID_SWITCH_ATTACK_SETTING_MIG');
             await page.selectOption('#OBJID_INPUT_ATTACK_METHOD_AUTO_CALC', '3');
             await page.selectOption('#OBJID_SELECT_SAVE_DATA_MIG', '1');
+            // このページ内だけで計測する。装備と攻撃方法の確定時に各1回、途中の仮装備では計算しない。
+            const statusCalls = await page.evaluateHandle(`(async () => {
+                const bridge = await import('/engine/bridge/stallcalc-bridge.js');
+                const shell = await import('/engine/status/stallcalc-shell.js');
+                const calls = { count: 0 };
+                bridge.__registerFootFunctions({ StAllCalc(...args) {
+                    calls.count++;
+                    return shell.StAllCalc(...args);
+                } });
+                return calls;
+            })()`);
             const changes = await page.evaluateHandle(() => {
                 const ids: string[] = [];
                 document.addEventListener('change', (event) => {
@@ -135,6 +146,7 @@ describe('ブラウザの保存枠からの復元', () => {
             });
             await page.click('#OBJID_BUTTON_LOAD_SAVE_DATA_MIG');
             await waitForCalcxIdle(page);
+            expect(await statusCalls.jsonValue()).toEqual({ count: 2 });
             expect(await page.inputValue('#OBJID_INPUT_SAVE_NAME_MIG')).toBe('装備あり');
             expect(await snapshotCards(page)).toEqual(expectedCards);
             expect(await page.textContent('#BATTLE_RESULT_BASIC')).toBe(expectedResult);

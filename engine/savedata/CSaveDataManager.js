@@ -951,7 +951,7 @@ export class CSaveDataManager {
 		// 職業選択セレクトボックスの設定
 		HtmlSetObjectValueById(objID, propValue);
 		// セレクトボックスの value は mig ID の数値文字列
-		changeJobSettings(String(propValue));
+		changeJobSettings(String(propValue), { restoring: true });
 
 		// スパノビ　全武器チェック
 		if (IsSameJobClass(JOB_ID_SUPERNOVICE) || IsSameJobClass(JOB_ID_SUPERNOVICE_PLUS)) {
@@ -1094,7 +1094,7 @@ export class CSaveDataManager {
 				// 装備アイテム、かつ、（右手武器、または、左手武器）の場合は、武器種別変更の専用処理を行う
 				case CSaveDataConst.propNameEqpRgnArmsRight: {
 					if (equipRegionKind == CSaveDataConst.eqpRgnKindItem) {
-						OnChangeArmsTypeRight(ItemObjNew[itemID][ITEM_DATA_INDEX_KIND]);
+						OnChangeArmsTypeRight(ItemObjNew[itemID][ITEM_DATA_INDEX_KIND], { restoring: true });
 						HtmlSetObjectValueById(objID, itemID);
 						SetStatefullData("DATA_" + objID, itemID);
 					}
@@ -1103,7 +1103,7 @@ export class CSaveDataManager {
 
 				case CSaveDataConst.propNameEqpRgnArmsLeft: {
 					if (equipRegionKind == CSaveDataConst.eqpRgnKindItem) {
-						OnChangeArmsTypeLeft(ItemObjNew[itemID][ITEM_DATA_INDEX_KIND]);
+						OnChangeArmsTypeLeft(ItemObjNew[itemID][ITEM_DATA_INDEX_KIND], { restoring: true });
 						HtmlSetObjectValueById(objID, itemID);
 						SetStatefullData("DATA_" + objID, itemID);
 					}
